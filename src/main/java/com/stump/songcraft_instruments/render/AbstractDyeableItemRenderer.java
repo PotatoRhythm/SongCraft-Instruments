@@ -18,6 +18,11 @@ public abstract class AbstractDyeableItemRenderer<T extends BlockItem & GeoItem>
         super(model);
     }
 
+    /** The colour of an undyed item: match its block entity's default */
+    protected int getDefaultDyeColor() {
+        return 0xFFFFFF;
+    }
+
     @Override
     public void renderRecursively(PoseStack poseStack, T animatable, GeoBone bone,
             RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
@@ -26,7 +31,7 @@ public abstract class AbstractDyeableItemRenderer<T extends BlockItem & GeoItem>
         // Also tints Dyeable_ bones, for dyeable parts that animate separately
         if (bone.getName().startsWith("Dyeable")) {
 
-            int color = 0xFFFFFF;
+            int color = getDefaultDyeColor();
 
             if (getCurrentItemStack() != null) {
                 CompoundTag tag = getCurrentItemStack().getTag();

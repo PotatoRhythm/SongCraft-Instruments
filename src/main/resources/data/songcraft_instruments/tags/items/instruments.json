@@ -36,19 +36,6 @@
 
         "songcraft_instruments:note_block_instrument",
 
-        "songcraft_instruments:gw2_bass",
-        "songcraft_instruments:gw2_bell",
-        "songcraft_instruments:gw2_flute",
-        "songcraft_instruments:gw2_harp",
-        "songcraft_instruments:gw2_horn",
-        "songcraft_instruments:gw2_lute",
-        "songcraft_instruments:gw2_minstrel",
-        "songcraft_instruments:gw2_organ",
-        "songcraft_instruments:gw2_pell",
-        "songcraft_instruments:gw2_piano",
-        "songcraft_instruments:gw2_quaggan_organ",
-        "songcraft_instruments:gw2_verdarach",
-        "songcraft_instruments:gw2_frame_drum",
-        "songcraft_instruments:gw2_drumset"
+        "songcraft_instruments:gw2_bass"
     ]
 }

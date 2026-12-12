@@ -29,7 +29,7 @@ public class C2SNoteSoundPacket extends C2SNotePacket<NoteSound> {
                         noteButton.getSoundSourcePos(),
                         pitch,
                         noteButton.instrumentScreen.volume,
-                        ParticleColorUtil.getNoteRGB(sound.index, pitch),
+                        ParticleColorUtil.getNoteRGB(sound.gridIndex(), pitch),
                         noteButton.instrumentScreen.getInstrumentId(),
                         Optional.ofNullable(noteButton.getIdentifier())
                 )

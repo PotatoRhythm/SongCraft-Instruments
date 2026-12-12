@@ -104,6 +104,12 @@ public class AratakisGreatAndGloriousDrumScreen extends InstrumentScreen {
             
             private static boolean donRight = false, kaRight = false;
 
+            // Drum hits ring out whatever the pedal does
+            @Override
+            protected boolean usesSustainPedal() {
+                return false;
+            }
+
             @Override
             protected @Nullable NoteButton handleMidiPress(int note, int key) {
                 final boolean isKa = (ddt() == DominantGloriousDrumType.KA) || ((ddt() == DominantGloriousDrumType.BOTH) && (note >= 12));

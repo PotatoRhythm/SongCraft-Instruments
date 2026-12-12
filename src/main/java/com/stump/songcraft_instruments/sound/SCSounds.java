@@ -13,9 +13,13 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashMap;
+import java.util.function.Function;
 
 public class SCSounds {
     
+    /** MIDI notes of the C a grid's bottom-left note sounds at, for {@code baseNote}. Grids start at C3 (48) by default */
+    private static final int C1 = 24, C2 = 36, C4 = 60, C5 = 72;
+
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, SCInstrumentMod.MODID);
     public static void register(final IEventBus bus) {
         SOUNDS.register(bus);
@@ -28,21 +32,22 @@ public class SCSounds {
         ZITHER_NEW_NOTE_SOUNDS = nsr(loc("floral_zither_new")).registerGrid(),
         ZITHER_OLD_NOTE_SOUNDS = nsr(loc("floral_zither_old")).registerGrid(),
 
-        UKULELE = nsr(loc("ukulele")).registerGrid(),
+        UKULELE = nsr(loc("ukulele")).baseNote(C4).registerGrid(),
         DJEM_DJEM_DRUM = nsr(loc("djem_djem_drum")).registerGrid(2, 4),
 
         KEYBOARD_GW2 = nsr(loc("keyboard_gw2")).stereo().registerGrid(),
-        KEYBOARD_YAMAHA_C5 = nsr(loc("keyboard_yamaha_c5")).stereo().registerGrid(),
+        // Every natural note of an 88 key piano from C1 to C8; A0 and B0 are pitched from C1
+        KEYBOARD_YAMAHA_C5 = nsr(loc("keyboard_yamaha_c5")).stereo().registerExtendedGrid(2, 50),
         HEARTOPIA = nsr(loc("keyboard_heartopia")).stereo().registerGrid(),
-        KEYBOARD_ELECTRIC = nsr(loc("keyboard_electric")).stereo().registerGrid(),
-        KEYBOARD_HARPSICHORD = nsr(loc("keyboard_harpsichord")).stereo().registerGrid(),
+        KEYBOARD_ELECTRIC = nsr(loc("keyboard_electric")).stereo().registerExtendedGrid(2, 50),
+        KEYBOARD_HARPSICHORD = nsr(loc("keyboard_harpsichord")).stereo().registerExtendedGrid(2, 50),
 
         // Heartopia instrument (the piano is HEARTOPIA above)
         HEARTOPIA_HARP = nsr(loc("heartopia_harp")).stereo().registerGrid(),
-        HEARTOPIA_KALIMBA = nsr(loc("heartopia_kalimba")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        HEARTOPIA_KALIMBA = nsr(loc("heartopia_kalimba")).baseNote(C4).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         HEARTOPIA_LYRE = nsr(loc("heartopia_lyre")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
-        HEARTOPIA_HANG = nsr(loc("heartopia_hang")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
-        HEARTOPIA_ACOUSTIC_BASS = nsr(loc("heartopia_acoustic_bass")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        HEARTOPIA_HANG = nsr(loc("heartopia_hang")).baseNote(C4).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        HEARTOPIA_ACOUSTIC_BASS = nsr(loc("heartopia_acoustic_bass")).baseNote(C2).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         HEARTOPIA_LUTE = nsr(loc("heartopia_lute")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         HEARTOPIA_CAJON = nsr(loc("heartopia_cajon")).stereo().registerGrid(2, 4),
         HEARTOPIA_CONGA_BONGOS = nsr(loc("heartopia_conga_bongos")).stereo().registerGrid(2, 4),
@@ -50,14 +55,14 @@ public class SCSounds {
         // Sky instrument
         SKY_PIANO = nsr(loc("sky_piano")).stereo().registerGrid(),
         SKY_GRAND_PIANO = nsr(loc("sky_grand_piano")).stereo().registerGrid(),
-        SKY_WINTER_PIANO = nsr(loc("sky_winter_piano")).stereo().registerGrid(),
+        SKY_WINTER_PIANO = nsr(loc("sky_winter_piano")).baseNote(C4).stereo().registerGrid(),
         SKY_GUITAR = nsr(loc("sky_guitar")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         SKY_TOY_UKULELE = nsr(loc("sky_toy_ukulele")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         SKY_PIPA = nsr(loc("sky_pipa")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
-        SKY_KALIMBA = nsr(loc("sky_kalimba")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
-        SKY_XYLOPHONE = nsr(loc("sky_xylophone")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
-        SKY_CONTRABASS = nsr(loc("sky_contrabass")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
-        SKY_BIRD_CALL = nsr(loc("sky_bird_call")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        SKY_KALIMBA = nsr(loc("sky_kalimba")).baseNote(C4).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        SKY_XYLOPHONE = nsr(loc("sky_xylophone")).baseNote(C5).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        SKY_CONTRABASS = nsr(loc("sky_contrabass")).baseNote(C1).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        SKY_BIRD_CALL = nsr(loc("sky_bird_call")).baseNote(C4).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         SKY_CRAB_CALL = nsr(loc("sky_crab_call")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         SKY_FISH_CALL = nsr(loc("sky_fish_call")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         SKY_JELLY_CALL = nsr(loc("sky_jelly_call")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
@@ -68,7 +73,7 @@ public class SCSounds {
 
         // Easter egg voices of the microphone, see MicrophoneEasterEggs.
         // Unlike its other voices, these are short one-shots rather than held notes.
-        MICROPHONE_CAT = nsr(loc("microphone_cat")).registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        MICROPHONE_CAT = nsr(loc("microphone_cat")).baseNote(C4).registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         MICROPHONE_DOG = nsr(loc("microphone_dog")).registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         SKY_SMALL_BELL = nsr(loc("sky_small_bell")).stereo().registerGrid(2, 4),
         SKY_HANDPAN = nsr(loc("sky_handpan")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
@@ -78,55 +83,55 @@ public class SCSounds {
         SKY_DUNDUN = nsr(loc("sky_dundun")).stereo().registerGrid(2, 4),
         SKY_FORTUNE_DRUM = nsr(loc("sky_fortune_drum")).stereo().registerGrid(2, 2),
         SKY_CYMBALS = nsr(loc("sky_cymbals")).stereo().registerGrid(2, 2),
-        SKY_BASS_SYNTH = nsr(loc("sky_bass_synth")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
-        SKY_CHIME_SYNTH = nsr(loc("sky_chime_synth")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        SKY_BASS_SYNTH = nsr(loc("sky_bass_synth")).baseNote(C1).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        SKY_CHIME_SYNTH = nsr(loc("sky_chime_synth")).baseNote(C5).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         SKY_TR_909 = nsr(loc("sky_tr_909")).stereo().registerGrid(2, 4),
         SKY_DANCE = nsr(loc("sky_dance")).stereo().registerGrid(2, 3),
 
         FF14_HARP = nsr(loc("ff14_harp")).registerGrid(),
-        FF14_PIANO = nsr(loc("ff14_piano")).registerGrid(),
-        FF14_LUTE = nsr(loc("ff14_lute")).registerGrid(),
-        FF14_FIDDLE = nsr(loc("ff14_fiddle")).registerGrid(),
+        FF14_PIANO = nsr(loc("ff14_piano")).baseNote(C4).registerGrid(),
+        FF14_LUTE = nsr(loc("ff14_lute")).baseNote(C2).registerGrid(),
+        FF14_FIDDLE = nsr(loc("ff14_fiddle")).baseNote(C2).registerGrid(),
         FF14_TIMPANI = nsr(loc("ff14_timpani")).registerGrid(),
         FF14_BONGO = nsr(loc("ff14_bongo")).registerGrid(2, 4),
         // The bass drum, snare drum and cymbal, a row each from the bottom
         FF14_MARCHING_DRUMS = nsr(loc("ff14_marching_drums")).registerGrid(),
         FF14_DRUM_KIT = nsr(loc("ff14_drum_kit")).registerGrid(2, 4),
-        FF14_MUTED_GUITAR = nsr(loc("ff14_muted_guitar")).registerGrid(),
+        FF14_MUTED_GUITAR = nsr(loc("ff14_muted_guitar")).baseNote(C2).registerGrid(),
         FF14_SPECIAL_GUITAR = nsr(loc("ff14_special_guitar")).registerGrid(),
 
         WWM_1 = nsr(loc("wwm_1")).stereo().registerGrid(),
         WWM_2 = nsr(loc("wwm_2")).stereo().registerGrid(),
         WWM_3 = nsr(loc("wwm_3")).stereo().registerGrid(),
-        WWM_6 = nsr(loc("wwm_6")).stereo().registerGrid(),
-        WWM_7 = nsr(loc("wwm_7")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        WWM_6 = nsr(loc("wwm_6")).baseNote(C2).stereo().registerGrid(),
+        WWM_7 = nsr(loc("wwm_7")).baseNote(C4).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
 
 
-        GUITAR = nsr(loc("guitar")).registerGrid(),
-        GUITAR_STEEL = nsr(loc("guitar_steel")).stereo().registerGrid(),
+        GUITAR = nsr(loc("guitar")).baseNote(C2).registerGrid(),
+        GUITAR_STEEL = nsr(loc("guitar_steel")).baseNote(C2).stereo().registerGrid(),
 
-        GUITAR_CLEAN = nsr(loc("guitar_clean")).stereo().registerGrid(),
-        GUITAR_HARMONICS = nsr(loc("guitar_harmonics")).stereo().registerGrid(),
+        GUITAR_CLEAN = nsr(loc("guitar_clean")).stereo().registerExtendedGrid(1, 28),
+        GUITAR_HARMONICS = nsr(loc("guitar_harmonics")).baseNote(C4).stereo().registerGrid(),
 
-        BASS_ACOUSTIC = nsr(loc("bass_acoustic")).stereo().registerGrid(),
-        BASS_FINGER = nsr(loc("bass_finger")).stereo().registerGrid(),
-        BASS_SLAP = nsr(loc("bass_slap")).stereo().registerGrid(),
-        BASS_PICKED = nsr(loc("bass_picked")).stereo().registerGrid(),
+        BASS_ACOUSTIC = nsr(loc("bass_acoustic")).baseNote(C1).stereo().registerGrid(),
+        BASS_FINGER = nsr(loc("bass_finger")).baseNote(C1).stereo().registerGrid(),
+        BASS_SLAP = nsr(loc("bass_slap")).baseNote(C1).stereo().registerGrid(),
+        BASS_PICKED = nsr(loc("bass_picked")).baseNote(C1).stereo().registerGrid(),
 
-        SHAMISEN = nsr(loc("shamisen")).stereo().registerGrid(),
+        SHAMISEN = nsr(loc("shamisen")).baseNote(C2).stereo().registerGrid(),
         KOTO = nsr(loc("koto")).registerGrid(),
 
-        PIPA_REGULAR = nsr(loc("pipa_regular")).registerGrid(),
-        PIPA_TERMOLO = nsr(loc("pipa_tremolo")).registerGrid(),
+        PIPA_REGULAR = nsr(loc("pipa_regular")).baseNote(C2).registerGrid(),
+        PIPA_TERMOLO = nsr(loc("pipa_tremolo")).baseNote(C2).registerGrid(),
 
         VIOLIN_PIZZICATO = nsr(loc("violin_pizzicato")).stereo().registerGrid(),
 
-        GW2_BASS = nsr(loc("gw2_bass")).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
-        GW2_BELL = nsr(loc("gw2_bell")).registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        GW2_BASS = nsr(loc("gw2_bass")).baseNote(C1).stereo().registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
+        GW2_BELL = nsr(loc("gw2_bell")).baseNote(C5).registerGrid(GridInstrumentScreen.DEF_COLUMNS, 2),
         GW2_HARP = nsr(loc("gw2_harp")).stereo().registerGrid(),
         GW2_LUTE = nsr(loc("gw2_lute")).stereo().registerGrid(),
         GW2_MINSTREL = nsr(loc("gw2_minstrel")).stereo().registerGrid(),
-        GW2_PELL = nsr(loc("gw2_pell")).stereo().registerGrid(),
+        GW2_PELL = nsr(loc("gw2_pell")).baseNote(C4).stereo().registerGrid(),
         GW2_FRAME_DRUM = nsr(loc("gw2_frame_drum")).stereo().registerGrid(2, 5),
 
         GLORIOUS_DRUM = nsr(loc("glorious_drum"))
@@ -270,7 +275,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        BASS_CHOIR = hnsr(loc("microphone_bass_choir"))
+        BASS_CHOIR = hnsr(loc("microphone_bass_choir")).baseNote(C2)
             .holdBuilder(SCSounds::threeOctaveSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -317,7 +322,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        SAXOPHONE_BARITONE = hnsr(loc("saxophone_baritone"))
+        SAXOPHONE_BARITONE = hnsr(loc("saxophone_baritone")).baseNote(C2)
             .holdBuilder(SCSounds::threeOctaveSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -345,8 +350,8 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
         TROMBONE_PHGM = hnsr(loc("trombone_phgm"))
-            .holdBuilder(SCSounds::threeOctaveSoundBuilder)
-            .attackBuilder(SCSounds::threeOctaveSoundBuilder)
+            .holdBuilder(extendedSoundBuilder(1, 28))
+            .attackBuilder(extendedSoundBuilder(1, 28))
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
             .releaseFadeOut(FADE_TIME / 8)
@@ -363,7 +368,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(2.5f),
-        GW2_FLUTE = hnsr(loc("gw2_flute"))
+        GW2_FLUTE = hnsr(loc("gw2_flute")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -372,7 +377,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        GW2_VERDARACH = hnsr(loc("gw2_verdarach"))
+        GW2_VERDARACH = hnsr(loc("gw2_verdarach")).baseNote(C1)
             .holdBuilder(SCSounds::threeOctaveSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -381,7 +386,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(1f),
-        GW2_ORGAN = hnsr(loc("gw2_organ"))
+        GW2_ORGAN = hnsr(loc("gw2_organ")).baseNote(C2)
             .holdBuilder(SCSounds::threeOctaveSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -390,7 +395,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(2.5f),
-        GW2_QUAGGAN_ORGAN = hnsr(loc("gw2_quaggan_organ"))
+        GW2_QUAGGAN_ORGAN = hnsr(loc("gw2_quaggan_organ")).baseNote(C2)
             .holdBuilder(SCSounds::threeOctaveSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -401,8 +406,8 @@ public class SCSounds {
             .register(HOLD_DURATION),
 
         GUITAR_DISTORTION = hnsr(loc("guitar_distortion"))
-            .holdBuilder(SCSounds::threeOctaveSoundBuilder)
-            .attackBuilder(SCSounds::threeOctaveSoundBuilder)
+            .holdBuilder(extendedSoundBuilder(1, 28))
+            .attackBuilder(extendedSoundBuilder(1, 28))
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
             // About 1.5 s to fade out from full volume when released
@@ -411,7 +416,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        HEARTOPIA_BAGPIPES = hnsr(loc("heartopia_bagpipes"))
+        HEARTOPIA_BAGPIPES = hnsr(loc("heartopia_bagpipes")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -421,7 +426,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        HEARTOPIA_CELLO = hnsr(loc("heartopia_cello"))
+        HEARTOPIA_CELLO = hnsr(loc("heartopia_cello")).baseNote(C2)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -431,7 +436,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        HEARTOPIA_VIOLIN = hnsr(loc("heartopia_violin"))
+        HEARTOPIA_VIOLIN = hnsr(loc("heartopia_violin")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -441,7 +446,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        HEARTOPIA_OCARINA = hnsr(loc("heartopia_ocarina"))
+        HEARTOPIA_OCARINA = hnsr(loc("heartopia_ocarina")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -451,7 +456,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        HEARTOPIA_SOPRANO_RECORDER = hnsr(loc("heartopia_soprano_recorder"))
+        HEARTOPIA_SOPRANO_RECORDER = hnsr(loc("heartopia_soprano_recorder")).baseNote(C5)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -471,7 +476,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        HEARTOPIA_CONCERTINA = hnsr(loc("heartopia_concertina"))
+        HEARTOPIA_CONCERTINA = hnsr(loc("heartopia_concertina")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -481,7 +486,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        HEARTOPIA_XIAO = hnsr(loc("heartopia_xiao"))
+        HEARTOPIA_XIAO = hnsr(loc("heartopia_xiao")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -491,7 +496,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        HEARTOPIA_CONCH_SHELLS = hnsr(loc("heartopia_conch_shells"))
+        HEARTOPIA_CONCH_SHELLS = hnsr(loc("heartopia_conch_shells")).baseNote(C4)
             .holdBuilder(SCSounds::oneOctaveSoundBuilder)
             .attackBuilder(SCSounds::oneOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -501,7 +506,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_CELLO = hnsr(loc("sky_cello"))
+        SKY_CELLO = hnsr(loc("sky_cello")).baseNote(C2)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -511,7 +516,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_VIOLIN = hnsr(loc("sky_violin"))
+        SKY_VIOLIN = hnsr(loc("sky_violin")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -521,7 +526,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_TRANSVERSE_FLUTE = hnsr(loc("sky_transverse_flute"))
+        SKY_TRANSVERSE_FLUTE = hnsr(loc("sky_transverse_flute")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -541,7 +546,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_AURORA = hnsr(loc("sky_aurora"))
+        SKY_AURORA = hnsr(loc("sky_aurora")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -551,7 +556,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_FLUTE = hnsr(loc("sky_flute"))
+        SKY_FLUTE = hnsr(loc("sky_flute")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -561,7 +566,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_PANFLUTE = hnsr(loc("sky_panflute"))
+        SKY_PANFLUTE = hnsr(loc("sky_panflute")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -571,7 +576,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_OCARINA = hnsr(loc("sky_ocarina"))
+        SKY_OCARINA = hnsr(loc("sky_ocarina")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -581,7 +586,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_MANTA_OCARINA = hnsr(loc("sky_manta_ocarina"))
+        SKY_MANTA_OCARINA = hnsr(loc("sky_manta_ocarina")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -591,7 +596,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_HORN = hnsr(loc("sky_horn"))
+        SKY_HORN = hnsr(loc("sky_horn")).baseNote(C2)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -601,7 +606,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_TRUMPET = hnsr(loc("sky_trumpet"))
+        SKY_TRUMPET = hnsr(loc("sky_trumpet")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -611,7 +616,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SKY_HARMONICA = hnsr(loc("sky_harmonica"))
+        SKY_HARMONICA = hnsr(loc("sky_harmonica")).baseNote(C4)
             .holdBuilder(SCSounds::twoOctaveSoundBuilder)
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -621,9 +626,10 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        SYNTH_SINE = hnsr(loc("synth_sine"))
-            .holdBuilder(SCSounds::threeOctaveSoundBuilder)
-            .attackBuilder(SCSounds::threeOctaveSoundBuilder)
+        // Generated in game rather than shipped as files (see GeneratedSynthSounds)
+        SYNTH_SINE = hnsr(loc("synth_sine")).baseNote(C4)
+            .holdBuilder(extendedSoundBuilder(3, 50))
+            .attackBuilder(extendedSoundBuilder(3, 50))
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
             // About 0.5 s to fade out from full volume when released
@@ -632,9 +638,10 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
+        // Generated in game rather than shipped as files (see GeneratedSynthSounds)
         SYNTH_SQUARE = hnsr(loc("synth_square"))
-            .holdBuilder(SCSounds::threeOctaveSoundBuilder)
-            .attackBuilder(SCSounds::threeOctaveSoundBuilder)
+            .holdBuilder(extendedSoundBuilder(2, 50))
+            .attackBuilder(extendedSoundBuilder(2, 50))
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
             // About 0.5 s to fade out from full volume when released
@@ -643,9 +650,10 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
+        // Generated in game rather than shipped as files (see GeneratedSynthSounds)
         SYNTH_SAW = hnsr(loc("synth_saw"))
-            .holdBuilder(SCSounds::threeOctaveSoundBuilder)
-            .attackBuilder(SCSounds::threeOctaveSoundBuilder)
+            .holdBuilder(extendedSoundBuilder(2, 50))
+            .attackBuilder(extendedSoundBuilder(2, 50))
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
             // About 0.5 s to fade out from full volume when released
@@ -654,9 +662,10 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
+        // Generated in game rather than shipped as files (see GeneratedSynthSounds)
         SYNTH_TRIANGLE = hnsr(loc("synth_triangle"))
-            .holdBuilder(SCSounds::threeOctaveSoundBuilder)
-            .attackBuilder(SCSounds::threeOctaveSoundBuilder)
+            .holdBuilder(extendedSoundBuilder(2, 50))
+            .attackBuilder(extendedSoundBuilder(2, 50))
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
             // About 0.5 s to fade out from full volume when released
@@ -666,7 +675,7 @@ public class SCSounds {
             .register(HOLD_DURATION),
 
 
-        FF14_FLUTE = hnsr(loc("ff14_flute"))
+        FF14_FLUTE = hnsr(loc("ff14_flute")).baseNote(C4)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -675,7 +684,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_OBOE = hnsr(loc("ff14_oboe"))
+        FF14_OBOE = hnsr(loc("ff14_oboe")).baseNote(C4)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -693,7 +702,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_FIFE = hnsr(loc("ff14_fife"))
+        FF14_FIFE = hnsr(loc("ff14_fife")).baseNote(C5)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -702,7 +711,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_PANPIPES = hnsr(loc("ff14_panpipes"))
+        FF14_PANPIPES = hnsr(loc("ff14_panpipes")).baseNote(C4)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -720,7 +729,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_TROMBONE = hnsr(loc("ff14_trombone"))
+        FF14_TROMBONE = hnsr(loc("ff14_trombone")).baseNote(C2)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -729,7 +738,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_TUBA = hnsr(loc("ff14_tuba"))
+        FF14_TUBA = hnsr(loc("ff14_tuba")).baseNote(C1)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -738,7 +747,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_HORN = hnsr(loc("ff14_horn"))
+        FF14_HORN = hnsr(loc("ff14_horn")).baseNote(C2)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -774,7 +783,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_CELLO = hnsr(loc("ff14_cello"))
+        FF14_CELLO = hnsr(loc("ff14_cello")).baseNote(C2)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -783,7 +792,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_DOUBLE_BASS = hnsr(loc("ff14_double_bass"))
+        FF14_DOUBLE_BASS = hnsr(loc("ff14_double_bass")).baseNote(C1)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -803,7 +812,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_CLEAN_GUITAR = hnsr(loc("ff14_clean_guitar"))
+        FF14_CLEAN_GUITAR = hnsr(loc("ff14_clean_guitar")).baseNote(C2)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -813,7 +822,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_OVERDRIVEN_GUITAR = hnsr(loc("ff14_overdriven_guitar"))
+        FF14_OVERDRIVEN_GUITAR = hnsr(loc("ff14_overdriven_guitar")).baseNote(C2)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -823,7 +832,7 @@ public class SCSounds {
             .fullHoldFadeoutTime(2)
             .decays(7)
             .register(HOLD_DURATION),
-        FF14_POWER_CHORDS_GUITAR = hnsr(loc("ff14_power_chords_guitar"))
+        FF14_POWER_CHORDS_GUITAR = hnsr(loc("ff14_power_chords_guitar")).baseNote(C1)
             .holdBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
@@ -834,7 +843,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        WWM_4 = hnsr(loc("wwm_4"))
+        WWM_4 = hnsr(loc("wwm_4")).baseNote(C4)
             .holdBuilder(SCSounds::threeOctaveSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -844,7 +853,7 @@ public class SCSounds {
             .decays(7)
             .register(HOLD_DURATION),
 
-        WWM_5 = hnsr(loc("wwm_5"))
+        WWM_5 = hnsr(loc("wwm_5")).baseNote(C4)
             .holdBuilder(SCSounds::threeOctaveSoundBuilder)
             .attackBuilder(SCSounds::threeOctaveSoundBuilder)
             .holdDelay(.03f)
@@ -869,6 +878,15 @@ public class SCSounds {
     /**
      * For sounds that only come in mono, such as the FF14 instrument's
      */
+    /**
+     * Builds a 3-octave grid whose samples reach past it: {@code count} natural notes,
+     * starting {@code lowerRows} octaves below the grid's bottom row
+     * @see NoteSoundRegistrar#registerExtendedGrid
+     */
+    private static Function<NoteSoundRegistrar, NoteSound[]> extendedSoundBuilder(final int lowerRows, final int count) {
+        return (builder) -> builder.stereo().registerExtendedGrid(lowerRows, count);
+    }
+
     private static NoteSound[] threeOctaveMonoSoundBuilder(final NoteSoundRegistrar builder) {
         return builder.registerGrid(GridInstrumentScreen.DEF_COLUMNS, 3);
     }

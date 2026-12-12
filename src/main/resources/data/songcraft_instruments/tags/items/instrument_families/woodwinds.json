@@ -1,10 +1,5 @@
 {
     "values": [
-        "songcraft_instruments:saxophone",
-
-        "songcraft_instruments:gw2_verdarach",
-        "songcraft_instruments:gw2_flute",
-        "songcraft_instruments:gw2_organ",
-        "songcraft_instruments:gw2_quaggan_organ"
+        "songcraft_instruments:saxophone"
     ]
 }

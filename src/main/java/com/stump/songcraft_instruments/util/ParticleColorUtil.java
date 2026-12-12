@@ -91,8 +91,8 @@ public final class ParticleColorUtil {
 
     private static final int[] SCALE_PATTERN = {0, 2, 4, 5, 7, 9, 11};
     private static int getSemitoneFromButton(int index) {
-        int octave = index / 7;
-        int step = index % 7;
+        int octave = Math.floorDiv(index, 7);
+        int step = Math.floorMod(index, 7);
         return SCALE_PATTERN[step] + (octave * 12);
     }
 }

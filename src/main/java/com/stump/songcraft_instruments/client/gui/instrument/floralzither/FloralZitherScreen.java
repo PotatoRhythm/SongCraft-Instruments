@@ -1,6 +1,5 @@
 package com.stump.songcraft_instruments.client.gui.instrument.floralzither;
 
-import com.stump.songcraft_instruments.client.util.TogglablePedalSound;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.SoundTypeOption;
 import com.stump.songcraft_instruments.client.config.ModClientConfigs;
 import com.stump.songcraft_instruments.client.config.enumType.ZitherSoundType;
@@ -23,8 +22,7 @@ public class FloralZitherScreen extends GridInstrumentScreen {
     @Override
     public SoundTypeOption<ZitherSoundType> soundTypeOption() {
         return new SoundTypeOption<>(ZitherSoundType.values(), ModClientConfigs.ZITHER_SOUND_TYPE,
-            "button.songcraft_instruments.zither.soundType",
-            new TogglablePedalSound<>(ZitherSoundType.NEW, ZitherSoundType.OLD));
+            "button.songcraft_instruments.zither.soundType");
     }
 
     

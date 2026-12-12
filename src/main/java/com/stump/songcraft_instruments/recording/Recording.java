@@ -20,8 +20,9 @@ public final class Recording {
         PERFORMER = 2,
         // Dampens end here
         PITCH = 3,
-        // In percent
+        // In percent. Releases have none (0)
         VOLUME = 4,
+        // Releases have none (0)
         PARTICLE_COLOR = 5,
         // Indices into the instrument ID and sound type palettes
         INSTRUMENT_ID = 6,
@@ -31,10 +32,11 @@ public final class Recording {
         HELD_PHASE = 9
     ;
     public static final int
-        DAMPEN_LENGTH = 3, REGULAR_LENGTH = 9, HELD_LENGTH = 10;
+        DAMPEN_LENGTH = 3, REGULAR_LENGTH = 9, HELD_LENGTH = 10, RELEASE_LENGTH = REGULAR_LENGTH;
 
-    // Note types, matching the ordinals of WritableNoteType
-    public static final int TYPE_REGULAR = 0, TYPE_HELD = 1, TYPE_DAMPEN = 2;
+    // Note types, matching the ordinals of WritableNoteType.
+    // A release stops one regular note of its performer early, matched by sound and pitch
+    public static final int TYPE_REGULAR = 0, TYPE_HELD = 1, TYPE_DAMPEN = 2, TYPE_RELEASE = 3;
     public static final int PHASE_ATTACK = 0, PHASE_RELEASE = 1;
 
     /**

@@ -63,6 +63,19 @@ public class NoteSound {
 
     public final int index;
     public final ResourceLocation baseSoundLocation;
+    /**
+     * For a grid instrument whose samples reach below its note grid, how many rows (octaves of 7 natural notes)
+     * of its sound array come before the grid's bottom row
+     * @see NoteSoundRegistrar#registerExtendedGrid
+     */
+    public int lowerRows = 0;
+    /**
+     * The MIDI note this sound's grid starts at: the pitch its bottom-left note sounds at (C3 is 48).
+     * MIDI notes play at their own pitch when {@code midi_true_pitch} is on.
+     * @see NoteSoundRegistrar#baseNote
+     */
+    public int gridBaseNote = DEFAULT_GRID_BASE_NOTE;
+    public static final int DEFAULT_GRID_BASE_NOTE = 48;
 
     public SoundEvent mono;
     public SoundEvent stereo;
@@ -75,6 +88,14 @@ public class NoteSound {
     public NoteSound(int index, ResourceLocation baseSoundLocation) {
         this.index = index;
         this.baseSoundLocation = baseSoundLocation;
+    }
+
+    /**
+     * @return The index of this sound counted from its grid's bottom row, as a {@link #index} is for most instruments;
+     * negative for samples below the grid
+     */
+    public int gridIndex() {
+        return index - lowerRows * 7;
     }
 
     public static int getMinPitch() {
@@ -210,7 +231,7 @@ public class NoteSound {
                 return;
         }
 
-        final float mcPitch = getPitchByNoteOffset(clampPitch(meta.pitch()));
+        final float mcPitch = getPitchByNoteOffset(clampPlayPitch(meta.pitch()));
 
         // Relays of the note (by a looper's or player's speakers) share all but the position.
         // A player's own copy names them by entity ID, while relays name them by initiator ID
@@ -256,13 +277,13 @@ public class NoteSound {
     @OnlyIn(Dist.CLIENT)
     public void playLocally(int notePitch, float volume, BlockPos pos, double playDistSqr,
             ResourceLocation instrumentId, Optional<NoteButtonIdentifier> noteIdentifier) {
-        final float mcPitch = getPitchByNoteOffset(clampPitch(notePitch));
+        final float mcPitch = getPitchByNoteOffset(clampPlayPitch(notePitch));
 
         final NoteSoundMetadata meta = new NoteSoundMetadata(
                 pos,
                 notePitch,
                 (int)(volume * 100),
-                ParticleColorUtil.getNoteRGB(index, notePitch),
+                ParticleColorUtil.getNoteRGB(gridIndex(), notePitch),
                 instrumentId,
                 noteIdentifier
         );
@@ -290,7 +311,7 @@ public class NoteSound {
                 pos,
                 0,
                 (int)(volume * 100),
-                ParticleColorUtil.getNoteRGB(index, 0),
+                ParticleColorUtil.getNoteRGB(gridIndex(), 0),
                 baseSoundLocation,
                 Optional.empty()
         );
@@ -346,6 +367,14 @@ public class NoteSound {
     public static int clampPitch(final int pitch) {
         return Mth.clamp(pitch, getMinPitch(), getMaxPitch());
     }
+    /**
+     * Clamps the pitch a note is played at, which MIDI may take far past the instrument's own range,
+     * to what OpenAL can play: no faster than 10 times a sound's speed, just over 39 semitones up.
+     */
+    public static int clampPlayPitch(final int pitch) {
+        return Mth.clamp(pitch, MIN_PLAY_PITCH, MAX_PLAY_PITCH);
+    }
+    public static final int MIN_PLAY_PITCH = -60, MAX_PLAY_PITCH = 39;
     /**
      * Converts the given note offset to Minecraft pitch.
      * @apiNote Formula taken from

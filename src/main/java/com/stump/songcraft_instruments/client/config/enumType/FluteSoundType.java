@@ -15,6 +15,7 @@ public enum FluteSoundType implements LayoutSoundType {
     SKY_FLUTE(2, () -> new SoundOption(SCSounds.SKY_FLUTE)),
     SKY_TRANSVERSE_FLUTE(2, () -> new SoundOption(SCSounds.SKY_TRANSVERSE_FLUTE)),
     FF14_FLUTE(3, () -> new SoundOption(SCSounds.FF14_FLUTE)),
+    GW2_FLUTE(2, () -> new SoundOption(SCSounds.GW2_FLUTE)),
     FF14_FIFE(3, () -> new SoundOption(SCSounds.FF14_FIFE)),
     HATO_SOPRANO_RECORDER(2, () -> new SoundOption(SCSounds.HEARTOPIA_SOPRANO_RECORDER)),
     FF14_OBOE(3, () -> new SoundOption(SCSounds.FF14_OBOE)),

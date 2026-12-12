@@ -38,7 +38,7 @@ import java.util.zip.GZIPOutputStream;
  *   byte flags: bits 0-1 type, bit 2 held release, bit 3 same performer as the previous note,
  *               bits 4-7 same sound / pitch / volume / color as the performer's previous note
  *   [varint performer] [varint instrument, varint sound type] varint sound index [zigzag pitch] [zigzag volume] [varint color]
- *   (dampens end after the performer)
+ *   (dampens end after the performer; releases after the pitch, and aren't a previous note to the notes after them)
  * </pre>
  */
 public final class RecordingCodec {
@@ -143,7 +143,7 @@ public final class RecordingCodec {
         final Map<Integer, Integer> colorIndices = new HashMap<>();
         for (int i = 0; i < recording.noteCount(); i++) {
             final int[] note = recording.note(i);
-            if (note[Recording.TYPE] != Recording.TYPE_DAMPEN && !colorIndices.containsKey(note[Recording.PARTICLE_COLOR])) {
+            if (hasVolumeAndColor(note[Recording.TYPE]) && !colorIndices.containsKey(note[Recording.PARTICLE_COLOR])) {
                 colorIndices.put(note[Recording.PARTICLE_COLOR], colors.size());
                 colors.add(note[Recording.PARTICLE_COLOR]);
             }
@@ -174,9 +174,9 @@ public final class RecordingCodec {
                         flags |= FLAG_SAME_SOUND;
                     if (previous[Recording.PITCH] == note[Recording.PITCH])
                         flags |= FLAG_SAME_PITCH;
-                    if (previous[Recording.VOLUME] == note[Recording.VOLUME])
+                    if (hasVolumeAndColor(type) && previous[Recording.VOLUME] == note[Recording.VOLUME])
                         flags |= FLAG_SAME_VOLUME;
-                    if (previous[Recording.PARTICLE_COLOR] == note[Recording.PARTICLE_COLOR])
+                    if (hasVolumeAndColor(type) && previous[Recording.PARTICLE_COLOR] == note[Recording.PARTICLE_COLOR])
                         flags |= FLAG_SAME_COLOR;
                 }
             }
@@ -199,6 +199,8 @@ public final class RecordingCodec {
             writeVarInt(out, note[Recording.SOUND_INDEX]);
             if ((flags & FLAG_SAME_PITCH) == 0)
                 writeVarInt(out, zigzag(note[Recording.PITCH]));
+            if (type == Recording.TYPE_RELEASE)
+                continue;
             if ((flags & FLAG_SAME_VOLUME) == 0)
                 writeVarInt(out, zigzag(note[Recording.VOLUME]));
             if ((flags & FLAG_SAME_COLOR) == 0)
@@ -206,6 +208,13 @@ public final class RecordingCodec {
 
             previousByPerformer.put(performer, note);
         }
+    }
+
+    /**
+     * @return Whether notes of the type store a volume and particle color. Dampens and releases only stop notes
+     */
+    private static boolean hasVolumeAndColor(final int type) {
+        return (type == Recording.TYPE_REGULAR) || (type == Recording.TYPE_HELD);
     }
 
     private static void writeStrings(final DataOutputStream out, final List<String> strings) throws IOException {
@@ -311,7 +320,7 @@ public final class RecordingCodec {
 
             final int flags = in.readUnsignedByte();
             final int type = flags & FLAG_TYPE_MASK;
-            check(type <= Recording.TYPE_DAMPEN, "note type");
+            check(type <= Recording.TYPE_RELEASE, "note type");
 
             final int performer = ((flags & FLAG_SAME_PERFORMER) != 0) ? previousPerformer : readVarInt(in);
             check(performer >= 0 && performer < performerCount, "note performer");
@@ -334,6 +343,13 @@ public final class RecordingCodec {
 
             final int soundIndex = readVarInt(in);
             final int pitch = samePitch ? previous[Recording.PITCH] : unzigzag(readVarInt(in));
+
+            if (type == Recording.TYPE_RELEASE) {
+                check(!(sameVolume || sameColor), "release with a volume or color");
+                notes.add(new int[] {tick, type, performer, pitch, 0, 0, instrument, soundType, soundIndex});
+                continue;
+            }
+
             final int volume = sameVolume ? previous[Recording.VOLUME] : unzigzag(readVarInt(in));
 
             final int color;

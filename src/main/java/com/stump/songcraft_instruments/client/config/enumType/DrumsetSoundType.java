@@ -12,7 +12,8 @@ public enum DrumsetSoundType implements SoundType {
     STANDARD(() -> new SoundOption(SCSounds.DRUMSET_STANDARD)),
     POWER(() -> new SoundOption(SCSounds.DRUMSET_POWER)),
     ORCHESTRAL(() -> new SoundOption(SCSounds.DRUMSET_ORCHESTRAL)),
-    COZY(() -> new SoundOption(SCSounds.DRUMSET_COZY));
+    COZY(() -> new SoundOption(SCSounds.DRUMSET_COZY)),
+    GW2(() -> new SoundOption(SCSounds.DRUMSET_GW2));
 
     private final Supplier<SoundOption> soundArr;
     private DrumsetSoundType(final Supplier<SoundOption> soundType) {

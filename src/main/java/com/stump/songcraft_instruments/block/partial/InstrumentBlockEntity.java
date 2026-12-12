@@ -20,9 +20,15 @@ public class InstrumentBlockEntity extends BlockEntity {
 
     public InstrumentBlockEntity(BlockEntityType<?> pType, BlockPos pPos, BlockState pBlockState) {
         super(pType, pPos, pBlockState);
+        dyeColor = getDefaultDyeColor();
     }
 
-    private int dyeColor = 0xFFFFFF;
+    private int dyeColor;
+
+    /** The colour Dyeable bones show until the instrument is dyed. White leaves the texture as painted. */
+    public int getDefaultDyeColor() {
+        return 0xFFFFFF;
+    }
 
     public int getDyeColor() {
         return dyeColor;
@@ -52,7 +58,7 @@ public class InstrumentBlockEntity extends BlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
 
-        dyeColor = tag.getInt("DyeColor");
+        dyeColor = tag.contains("DyeColor") ? tag.getInt("DyeColor") : getDefaultDyeColor();
     }
 
     @Override

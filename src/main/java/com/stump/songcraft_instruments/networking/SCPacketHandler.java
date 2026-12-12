@@ -30,6 +30,7 @@ public class SCPacketHandler {
         S2CLooperParticlePacket.class, C2SColorSetAcceptPacket.class, C2SActiveColorSetPacket.class, C2SInstrumentVolumePacket.class,
         S2CColorSetAddPacket.class, S2CColorSetConfirmationPacket.class,
         S2CLooperDampenPacket.class,
+        C2SNoteReleasePacket.class, S2CNoteReleasePacket.class,
         // Sync stuff
         DoesLooperExistPacket.class, LooperUnplayablePacket.class, SyncModTagPacket.class,
         LooperPlayStatePacket.class, LooperConnectionsPacket.class, LooperRestartPacket.class,
@@ -44,7 +45,7 @@ public class SCPacketHandler {
     }
 
 
-    private static final String PROTOCOL_VERSION = "1.1.0";
+    private static final String PROTOCOL_VERSION = "1.2.0";
 
     private static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
         new ResourceLocation(SCInstrumentMod.MODID, "main"),

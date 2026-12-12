@@ -42,7 +42,6 @@ public class ModItems {
         ITEMS.register(bus);
     }
 
-
     private static final LinkedHashMap<ResourceKey<CreativeModeTab>, ArrayList<RegistryObject<Item>>> CREATIVE_TABS_MAP = new LinkedHashMap<>();
     private static ArrayList<RegistryObject<Item>> getCreativeItems(final ResourceKey<CreativeModeTab> tabKey) {
         if (!CREATIVE_TABS_MAP.containsKey(tabKey))
@@ -59,7 +58,6 @@ public class ModItems {
         SCCreativeModeTabs.INSTRUMENTS_TAB.getKey(),
         CreativeModeTabs.FUNCTIONAL_BLOCKS
     };
-
 
     public static final RegistryObject<Item>
         WINDSONG_LYRE = register("windsong_lyre", () ->
@@ -244,73 +242,6 @@ public class ModItems {
                             (player) -> sendOpenPacket(player, loc("gw2_bass"))
                 )
         ),
-        GW2_BELL = register("gw2_bell", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_bell"))
-                )
-        ),
-        GW2_FLUTE = register("gw2_flute", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_flute"))
-                )
-        ),
-        GW2_HARP = register("gw2_harp", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_harp"))
-                )
-        ),
-        GW2_HORN = register("gw2_horn", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_horn"))
-                )
-        ),
-        GW2_LUTE = register("gw2_lute", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_lute"))
-                )
-        ),
-        GW2_MINSTREL = register("gw2_minstrel", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_minstrel"))
-                )
-        ),
-        GW2_ORGAN = register("gw2_organ", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_organ"))
-                )
-        ),
-        GW2_PELL = register("gw2_pell", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_pell"))
-                )
-        ),
-        GW2_PIANO = register("gw2_piano", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_piano"))
-                )
-        ),
-        GW2_QUAGGAN_ORGAN = register("gw2_quaggan_organ", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_quaggan_organ"))
-                )
-        ),
-        GW2_VERDARACH = register("gw2_verdarach", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_verdarach"))
-                )
-        ),
-
-        GW2_FRAME_DRUM = register("gw2_frame_drum", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_frame_drum"))
-                )
-        ),
-
-        GW2_DRUMSET = register("gw2_drumset", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("gw2_drumset"))
-                )
-        ),
 
         LOOPER = registerBlockItem(
                 ModBlocks.LOOPER,
@@ -370,7 +301,6 @@ public class ModItems {
         return new ResourceLocation(SCInstrumentMod.MODID, path);
     }
 
-
     // private static RegistryObject<Item> registerBlockItem(final RegistryObject<Block> block) {
     //     return registerBlockItem(block, DEFAULT_INSTRUMENT_BLOCK_TABS);
     // }
@@ -415,7 +345,6 @@ public class ModItems {
     private static RegistryObject<Item> register(String name, Supplier<Item> supplier) {
         return register(name, supplier, DEFAULT_INSTRUMENTS_TABS);
     }
-
 
     @SubscribeEvent
     public static void addCreative(final BuildCreativeModeTabContentsEvent event) {

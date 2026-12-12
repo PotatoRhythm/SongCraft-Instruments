@@ -65,7 +65,8 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
         registerInstrument("pipa_tremolo", 20, 0.583f, false, false);
 
         registerInstrument("keyboard_gw2", 20, 0.396f, false, true);
-        registerInstrument("keyboard_yamaha_c5", 20, 0.573f, false, true);
+        // 50 natural notes, C1 to C8 (see SCSounds#KEYBOARD_YAMAHA_C5)
+        registerInstrument("keyboard_yamaha_c5", 49, 0.573f, false, true);
         registerInstrument("keyboard_heartopia", 20, 1f, false, true);
 
         registerInstrument("heartopia_harp", 20, 1f, false, true);
@@ -126,10 +127,10 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
         registerInstrument("sky_moth_call", 13, 0.635f, false, true);
         registerInstrument("sky_bass_synth", 13, 1f, false, true);
         registerInstrument("sky_chime_synth", 13, 0.774f, false, true);
-        registerInstrument("synth_sine", 20, 0.603f, true, true);
-        registerInstrument("synth_square", 20, 1f, true, true);
-        registerInstrument("synth_saw", 20, 1f, true, true);
-        registerInstrument("synth_triangle", 20, 0.464f, true, true);
+        registerGeneratedSynth("synth_sine", 49, 0.603f);
+        registerGeneratedSynth("synth_square", 49, 1f);
+        registerGeneratedSynth("synth_saw", 49, 1f);
+        registerGeneratedSynth("synth_triangle", 49, 0.464f);
         registerInstrument("sky_tr_909", 7, 1f, false, true);
         registerInstrument("sky_dance", 5, 1f, false, true);
 
@@ -168,11 +169,11 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
         registerInstrument("wwm_5", 20, 1f, true, true);
         registerInstrument("wwm_6", 20, 0.706f, false, true);
         registerInstrument("wwm_7", 13, 0.948f, false, true);
-        registerInstrument("keyboard_electric", 20, 0.943f, false, true);
-        registerInstrument("keyboard_harpsichord", 20, 0.886f, false, true);
+        registerInstrument("keyboard_electric", 49, 0.943f, false, true);
+        registerInstrument("keyboard_harpsichord", 49, 0.886f, false, true);
 
         registerInstrument("trumpet_westgate_studios", 20, 0.493f, true, true);
-        registerInstrument("trombone_phgm", 20, 0.399f, true, true);
+        registerInstrument("trombone_phgm", 27, 0.399f, true, true);
 
         registerInstrument("saxophone_baritone", 20, 0.639f, true, true);
         registerInstrument("saxophone_tenor", 20, 0.739f, true, true);
@@ -180,8 +181,8 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
         registerInstrument("guitar", 20, 0.35f, false, false);
         registerInstrument("guitar_steel", 20, 0.525f, false, true);
 
-        registerInstrument("guitar_clean", 20, 0.328f, false, true);
-        registerInstrument("guitar_distortion", 20, 0.386f, true, true);
+        registerInstrument("guitar_clean", 27, 0.328f, false, true);
+        registerInstrument("guitar_distortion", 27, 0.386f, true, true);
         registerInstrument("guitar_harmonics", 20, 0.306f, false, true);
 
         registerInstrument("bass_acoustic", 20, 0.815f, false, true);
@@ -374,6 +375,31 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
                     add(attackStereoEvent, definition().with(
                             trimmedSound(attackStereoPath, volume)
                     ));
+                }
+            }
+        }
+    }
+
+    /**
+     * Registers a held, stereo synth whose sounds are generated in game rather than shipped as files
+     * (see GeneratedSynthSounds), under sounds/generated/{instrumentName}.
+     * Its files keep the volume trims of the sound files it used to ship, listed under its own name in SoundVolumeTrims.
+     */
+    private void registerGeneratedSynth(String instrumentName, int maxNotes, float volume) {
+        for (int i = 0; i <= maxNotes; i++) {
+            for (final String phase : new String[] {"attack", "hold"}) {
+                for (final boolean stereo : new boolean[] {false, true}) {
+                    final String file = instrumentName + "/" + phase + "/" + i + (stereo ? STEREO_SUFFIX : "");
+                    final String generatedFile = "generated/" + file;
+                    fileHelper.trackGenerated(new ResourceLocation("songcraft_instruments", generatedFile),
+                            PackType.CLIENT_RESOURCES, ".ogg", "sounds");
+
+                    SoundDefinition.Sound sound = sound("songcraft_instruments:" + generatedFile)
+                            .volume(volume * SoundVolumeTrims.of(file));
+                    if (!stereo)
+                        sound = sound.attenuationDistance(MONO_DISTANCE);
+
+                    add(instrumentName + "_" + phase + "_note_" + i + (stereo ? "_stereo" : ""), definition().with(sound));
                 }
             }
         }

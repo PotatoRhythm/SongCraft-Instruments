@@ -1,6 +1,7 @@
 package com.stump.songcraft_instruments.mixins.required;
 
 import com.stump.songcraft_instruments.sound.ChannelTwinSounds;
+import com.stump.songcraft_instruments.sound.GeneratedSynthSounds;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -13,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Map;
 
 /**
- * Lists the missing Mono/Stereo twins of the mod's sound files, so sounds.json can use them (see {@link ChannelTwinSounds}).
+ * Lists the missing Mono/Stereo twins of the mod's sound files (see {@link ChannelTwinSounds})
+ * and its generated sounds (see {@link GeneratedSynthSounds}), so sounds.json can use them.
  */
 @Mixin(targets = "net.minecraft.client.sounds.SoundManager$Preparations")
 public class SoundManagerPreparationsMixin {
@@ -22,6 +24,6 @@ public class SoundManagerPreparationsMixin {
 
     @Inject(method = "listResources", at = @At("TAIL"))
     private void songcraft_instruments$listMissingTwins(ResourceManager resourceManager, CallbackInfo ci) {
-        soundCache = ChannelTwinSounds.withMissingTwins(soundCache);
+        soundCache = GeneratedSynthSounds.withGeneratedSounds(ChannelTwinSounds.withMissingTwins(soundCache));
     }
 }

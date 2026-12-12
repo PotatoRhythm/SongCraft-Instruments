@@ -5,10 +5,9 @@ import com.mojang.math.Axis;
 import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
 import com.stump.songcraft_instruments.client.gui.instrument.animalcall.AnimalCallScreen;
+import com.stump.songcraft_instruments.client.gui.instrument.drumset.DrumsetScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.flute.FluteScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.gw2_bass.Gw2BassScreen;
-import com.stump.songcraft_instruments.client.gui.instrument.gw2_flute.Gw2FluteScreen;
-import com.stump.songcraft_instruments.client.gui.instrument.gw2_horn.Gw2HornScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.microphone.MicrophoneScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.microphone.MicrophoneStandScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.nightwind_horn.NightwindHornScreen;
@@ -75,7 +74,8 @@ public class GenericInstrumentSway {
         MicrophoneScreen.INSTRUMENT_ID,
         MicrophoneStandScreen.INSTRUMENT_ID,
         SaxophoneScreen.INSTRUMENT_ID,
-        Gw2BassScreen.INSTRUMENT_ID
+        Gw2BassScreen.INSTRUMENT_ID,
+        DrumsetScreen.INSTRUMENT_ID
     );
     /** Instruments played with the mouth or chin, whose players keep their head still */
     private static final Set<ResourceLocation> STILL_HEAD = Set.of(
@@ -85,8 +85,6 @@ public class GenericInstrumentSway {
         AnimalCallScreen.INSTRUMENT_ID,
         TromboneScreen.INSTRUMENT_ID,
         NightwindHornScreen.INSTRUMENT_ID,
-        Gw2FluteScreen.INSTRUMENT_ID,
-        Gw2HornScreen.INSTRUMENT_ID,
         ViolinScreen.INSTRUMENT_ID
     );
 

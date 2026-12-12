@@ -6,8 +6,6 @@ import com.stump.songcraft_instruments.client.gui.instrument.djemdjemdrum.DjemDj
 import com.stump.songcraft_instruments.client.gui.instrument.drumset.DrumsetNoteLabel;
 import com.stump.songcraft_instruments.client.gui.instrument.gloriousdrum.DominantGloriousDrumType;
 import com.stump.songcraft_instruments.client.gui.instrument.gloriousdrum.GloriousDrumNoteLabel;
-import com.stump.songcraft_instruments.client.gui.instrument.gw2_drumset.Gw2DrumsetNoteLabel;
-import com.stump.songcraft_instruments.client.gui.instrument.gw2_frame_drum.Gw2FrameDrumNoteLabel;
 import com.stump.songcraft_instruments.client.gui.instrument.ukelele.Ukulele3rdOctaveType;
 import com.stump.songcraft_instruments.client.gui.options.MidiOptionsScreen;
 import com.stump.songcraft_instruments.client.util.ClientUtil;
@@ -38,20 +36,20 @@ public class ModClientConfigs {
     public static final EnumValue<NoteGridLabel> GRID_LABEL_TYPE;
     public static final EnumValue<NoteIconStyle> NOTE_ICON_STYLE;
     public static final EnumValue<ControlModeType> CONTROL_MODE;
+    public static final EnumValue<MidiOutOfRangeType> MIDI_OUT_OF_RANGE;
+    public static final EnumValue<SustainPedalMode> SUSTAIN_PEDAL;
 
     public static final BooleanValue
         STOP_MUSIC_ON_PLAY, SHARED_INSTRUMENT,
         RENDER_BACKGROUND, ACCEPTED_DISCLAIMER, ACCURATE_NOTES,
-        MIDI_ENABLED, FIXED_TOUCH, ACCEPT_ALL_CHANNELS,
+        MIDI_ENABLED, FIXED_TOUCH, ACCEPT_ALL_CHANNELS, MIDI_TRUE_PITCH,
         SERVER_AUDIO, SOUND_PHYSICS_ENABLED
     ;
 
     public static final EnumValue<ZitherSoundType> ZITHER_SOUND_TYPE;
     public static final EnumValue<GloriousDrumNoteLabel> GLORIOUS_DRUM_LABEL_TYPE;
     public static final EnumValue<DjemDjemDrumNoteLabel> DJEM_DJEM_DRUM_LABEL_TYPE;
-    public static final EnumValue<Gw2FrameDrumNoteLabel> GW2_FRAME_DRUM_LABEL_TYPE;
     public static final EnumValue<DrumsetNoteLabel> DRUMSET_LABEL_TYPE;
-    public static final EnumValue<Gw2DrumsetNoteLabel> GW2_DRUMSET_LABEL_TYPE;
     public static final EnumValue<DominantGloriousDrumType> DOMINANT_DRUM_TYPE;
     public static final EnumValue<Ukulele3rdOctaveType> UKULELE_3RD_OCTAVE_TYPE;
 
@@ -127,9 +125,7 @@ public class ModClientConfigs {
         ZITHER_SOUND_TYPE = configBuilder.defineEnum("zither_sound_type", ZitherSoundType.NEW);
         GLORIOUS_DRUM_LABEL_TYPE = configBuilder.defineEnum("glorious_drum_label_type", GloriousDrumNoteLabel.KEYBOARD_LAYOUT);
         DJEM_DJEM_DRUM_LABEL_TYPE = configBuilder.defineEnum("djem_djem_drum_label_type", DjemDjemDrumNoteLabel.KEYBOARD_LAYOUT);
-        GW2_FRAME_DRUM_LABEL_TYPE = configBuilder.defineEnum("gw2_frame_drum_label_type", Gw2FrameDrumNoteLabel.KEYBOARD_LAYOUT);
         DRUMSET_LABEL_TYPE = configBuilder.defineEnum("drumset_label_type", DrumsetNoteLabel.KEYBOARD_LAYOUT);
-        GW2_DRUMSET_LABEL_TYPE = configBuilder.defineEnum("gw2_drumset_label_type", Gw2DrumsetNoteLabel.KEYBOARD_LAYOUT);
         KEYBOARD_SOUND_TYPE = configBuilder.defineEnum("keyboard_sound_type", KeyboardSoundType.YAMAHA_C5);
         DRUMSET_SOUND_TYPE = configBuilder.defineEnum("drumset_sound_type", DrumsetSoundType.STANDARD);
         GUITAR_SOUND_TYPE = configBuilder.defineEnum("guitar_sound_type", GuitarSoundType.EMI);
@@ -165,6 +161,21 @@ public class ModClientConfigs {
             "Defines whether the velocity of a note press will not affect the instrument's volume"
         ).define("fixed_touch", false);
         ACCEPT_ALL_CHANNELS = configBuilder.define("accept_all_channels", true);
+
+        MIDI_TRUE_PITCH = configBuilder.comment(
+            "Plays MIDI notes at their own pitch, starting each sound's grid at the note it sounds.",
+            "When off, every grid starts at C3 (MIDI note 48) whatever its sounds' pitch."
+        ).define("midi_true_pitch", true);
+        MIDI_OUT_OF_RANGE = configBuilder.comment(
+            "What grid instruments do with MIDI notes past the pitches their samples cover:",
+            "STRETCH pitches the nearest sample as far as audio allows (about 3 octaves up) and skips notes beyond; FOLD stretches up to an octave past the samples",
+            "and moves notes further out by octaves; IGNORE skips them."
+        ).defineEnum("midi_out_of_range", MidiOutOfRangeType.STRETCH);
+        SUSTAIN_PEDAL = configBuilder.comment(
+            "How a MIDI sustain pedal holds notes after their keys are let go:",
+            "NORMAL rings notes on while the pedal is down, like a piano; without it, letting go of a key stops its note.",
+            "INVERTED rings notes on while the pedal is up, so without a pedal every note rings out."
+        ).defineEnum("sustain_pedal", SustainPedalMode.NORMAL);
 
         OCTAVE_SHIFT = configBuilder.defineInRange("midi_octave_shift",
             0, MidiOptionsScreen.MIN_OCTAVE_SHIFT, MidiOptionsScreen.MAX_OCTAVE_SHIFT

@@ -1,6 +1,8 @@
 package com.stump.songcraft_instruments.client.gui.options;
 
 import com.stump.songcraft_instruments.client.config.ModClientConfigs;
+import com.stump.songcraft_instruments.client.config.enumType.MidiOutOfRangeType;
+import com.stump.songcraft_instruments.client.config.enumType.SustainPedalMode;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentScreen;
 import com.stump.songcraft_instruments.client.gui.options.partial.AbstractInstrumentOptionsScreen;
 import com.stump.songcraft_instruments.client.gui.widget.SliderButton;
@@ -176,6 +178,35 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
 
         rowHelper.addChild(acceptAllChannels);
         rowHelper.addChild(midiChannel);
+
+        final CycleButton<Boolean> truePitch = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF)
+            .withInitialValue(ModClientConfigs.MIDI_TRUE_PITCH.get())
+            .withTooltip((value) -> Tooltip.create(Component.translatable("button.songcraft_instruments.midi_true_pitch.tooltip")))
+            .create(0, 0,
+                getSmallButtonWidth(), getButtonHeight(),
+                Component.translatable("button.songcraft_instruments.midi_true_pitch"), this::onTruePitchChanged
+            );
+        final CycleButton<MidiOutOfRangeType> outOfRange = CycleButton.<MidiOutOfRangeType>builder((type) -> Component.translatable(type.getKey()))
+            .withValues(MidiOutOfRangeType.values())
+            .withInitialValue(ModClientConfigs.MIDI_OUT_OF_RANGE.get())
+            .withTooltip((value) -> Tooltip.create(Component.translatable(value.getKey() + ".tooltip")))
+            .create(0, 0,
+                getSmallButtonWidth(), getButtonHeight(),
+                Component.translatable("button.songcraft_instruments.midi_out_of_range"), this::onOutOfRangeChanged
+            );
+
+        rowHelper.addChild(truePitch);
+        rowHelper.addChild(outOfRange);
+
+        final CycleButton<SustainPedalMode> sustainPedal = CycleButton.<SustainPedalMode>builder((mode) -> Component.translatable(mode.getKey()))
+            .withValues(SustainPedalMode.values())
+            .withInitialValue(ModClientConfigs.SUSTAIN_PEDAL.get())
+            .withTooltip((value) -> Tooltip.create(Component.translatable(value.getKey() + ".tooltip")))
+            .create(0, 0,
+                getBigButtonWidth(), getButtonHeight(),
+                Component.translatable("button.songcraft_instruments.sustain_pedal"), this::onSustainPedalChanged
+            );
+        rowHelper.addChild(sustainPedal, 2);
     }
 
 
@@ -224,6 +255,15 @@ public class MidiOptionsScreen extends AbstractInstrumentOptionsScreen {
     }
     protected void onAcceptAllChannelsChanged(final CycleButton<Boolean> button, final boolean value) {
         ModClientConfigs.ACCEPT_ALL_CHANNELS.set(value);
+    }
+    protected void onTruePitchChanged(final CycleButton<Boolean> button, final boolean value) {
+        ModClientConfigs.MIDI_TRUE_PITCH.set(value);
+    }
+    protected void onOutOfRangeChanged(final CycleButton<MidiOutOfRangeType> button, final MidiOutOfRangeType value) {
+        ModClientConfigs.MIDI_OUT_OF_RANGE.set(value);
+    }
+    protected void onSustainPedalChanged(final CycleButton<SustainPedalMode> button, final SustainPedalMode value) {
+        ModClientConfigs.SUSTAIN_PEDAL.set(value);
     }
     protected void onMidiChannelChanged(final AbstractSliderButton button, final int value) {
         if (ModClientConfigs.MIDI_CHANNEL.get() != value)

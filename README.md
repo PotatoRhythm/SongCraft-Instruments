@@ -37,21 +37,16 @@ This mod is a heavily modified continuation of the Genshin Instruments and Even 
 - Animal Call
 - Synth
 - Bell
-- Guild Wars 2 Instruments
-  - Flute
-  - Magnanimous Choir Bell
-  - Marriner's Horn
-  - Musical Bass Guitar
-  - Musical Frame Drum
-  - Musical Harp
-  - Musical Lute
-  - Musical Minstrel
-  - Musical Verdarach
-  - Pipe Organ
-  - Quaggan Organ
-  - Unbreakable Choir Bell
-  - Black Lion Drum Set
-  - Ornate Grand Piano
+- Guild Wars 2 Musical Bass Guitar
+- Guild Wars 2 sounds, as sound options on the instruments above:
+  - Harp: Musical Harp, Musical Minstrel
+  - Guitar: Musical Lute
+  - Flute: Flute
+  - Trombone: Mariner's Horn, Musical Verdarach
+  - Bell: Magnanimous Choir Bell, Unbreakable Choir Bell
+  - Keyboard: Ornate Grand Piano, Pipe Organ, Quaggan Organ
+  - Drumset: Black Lion Drum Set
+  - Drum: Musical Frame Drum
 
 ## Commands / Config:
 **Commands**

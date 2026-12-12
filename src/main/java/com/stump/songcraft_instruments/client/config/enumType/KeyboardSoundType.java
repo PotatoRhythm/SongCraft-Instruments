@@ -15,8 +15,11 @@ public enum KeyboardSoundType implements LayoutSoundType {
     SKY_GRAND_PIANO(3, () -> new SoundOption(SCSounds.SKY_GRAND_PIANO)),
     SKY_WINTER_PIANO(3, () -> new SoundOption(SCSounds.SKY_WINTER_PIANO)),
     FF14_PIANO(3, () -> new SoundOption(SCSounds.FF14_PIANO)),
+    GW2_PIANO(3, () -> new SoundOption(SCSounds.KEYBOARD_GW2)),
     ELECTRIC(3, () -> new SoundOption(SCSounds.KEYBOARD_ELECTRIC)),
-    HARPSICHORD(3, () -> new SoundOption(SCSounds.KEYBOARD_HARPSICHORD));
+    HARPSICHORD(3, () -> new SoundOption(SCSounds.KEYBOARD_HARPSICHORD)),
+    GW2_PIPE_ORGAN(3, () -> new SoundOption(SCSounds.GW2_ORGAN)),
+    GW2_QUAGGAN_ORGAN(3, () -> new SoundOption(SCSounds.GW2_QUAGGAN_ORGAN));
 
     private final int rows;
     private final Supplier<SoundOption> soundArr;

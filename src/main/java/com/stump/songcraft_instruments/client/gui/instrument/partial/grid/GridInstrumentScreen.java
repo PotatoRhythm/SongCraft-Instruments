@@ -379,6 +379,14 @@ public abstract class GridInstrumentScreen extends InstrumentScreen implements I
         }
         return opt.getNoteSounds();
     }
+    /**
+     * @return How many rows of this instrument's sound array come before its grid's bottom row
+     * @see NoteSound#lowerRows
+     */
+    public int getLowerSampleRows() {
+        final NoteSound[] sounds = getInitSounds();
+        return ((sounds == null) || (sounds.length == 0)) ? 0 : sounds[0].lowerRows;
+    }
 
     @Override
     public void setHeldNoteSounds(HeldNoteSound[] heldSounds) {

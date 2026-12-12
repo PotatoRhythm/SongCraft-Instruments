@@ -1,6 +1,7 @@
 package com.stump.songcraft_instruments.client.gui.instrument.partial.grid;
 
 import com.stump.songcraft_instruments.client.config.ModClientConfigs;
+import com.stump.songcraft_instruments.client.config.enumType.MidiOutOfRangeType;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.note.NoteButton;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.note.grid.NoteGridButton;
 import com.stump.songcraft_instruments.client.midi.InstrumentMidiReceiver;
@@ -26,6 +27,20 @@ public class GridInstrumentMidiReceiver extends InstrumentMidiReceiver {
 
     protected int maxMidiNote() {
         return LabelUtil.NOTES_PER_SCALE * gridInstrument().rows();
+    }
+
+    /**
+     * @return The pitch the sound's grid starts at, so MIDI notes play at their own pitch
+     * @see NoteSound#gridBaseNote
+     */
+    @Override
+    protected int getBaseMidiNote() {
+        final NoteSound[] sounds = gridInstrument().getInitSounds();
+
+        if (!ModClientConfigs.MIDI_TRUE_PITCH.get() || (sounds == null) || (sounds.length == 0))
+            return super.getBaseMidiNote();
+
+        return sounds[0].gridBaseNote;
     }
 
     @Override
@@ -87,11 +102,13 @@ public class GridInstrumentMidiReceiver extends InstrumentMidiReceiver {
         final NoteSound[] sounds = screen.getInitSounds();
 
         if (sounds == null || sounds.length == 0) {
-            int newPitch = NoteSound.clampPitch(
+            final Integer newPitch = toPlayablePitch(
                     basePitch
                             + midiOverflow.pitchOffset()
                             + ModClientConfigs.TRANSPOSE.get()
             );
+            if (newPitch == null)
+                return null;
 
             noteBtn.play(midiOverflow.newNoteSound(), newPitch);
 
@@ -102,16 +119,33 @@ public class GridInstrumentMidiReceiver extends InstrumentMidiReceiver {
             );
         }
 
+        // The overflow's pitch offset is from the grid's lowest or highest note
         final int overflowSoundPitch =
                 midiOverflow.type() == MidiOverflowResult.OverflowType.BOTTOM
-                        ? getSampleChromaticPitch(0)
-                        : getSampleChromaticPitch(sounds.length - 1);
+                        ? minMidiNote()
+                        : maxMidiNote() - 1;
 
-        final int targetPitch =
+        int targetPitch =
                 overflowSoundPitch
                         + midiOverflow.pitchOffset()
                         + basePitch
                         + ModClientConfigs.TRANSPOSE.get();
+
+        // Notes past the samples' range
+        final int lowestPitch = getSampleChromaticPitch(0),
+            highestPitch = getSampleChromaticPitch(sounds.length - 1);
+
+        switch (ModClientConfigs.MIDI_OUT_OF_RANGE.get()) {
+            case IGNORE -> {
+                if ((targetPitch < lowestPitch) || (targetPitch > highestPitch))
+                    return null;
+            }
+            case FOLD -> targetPitch = foldIntoRange(targetPitch,
+                lowestPitch - MidiOutOfRangeType.FOLD_STRETCH_LIMIT,
+                highestPitch + MidiOutOfRangeType.FOLD_STRETCH_LIMIT
+            );
+            case STRETCH -> {}
+        }
 
         // Find the available sample closest to the desired pitch.
         NoteSound closestSound = null;
@@ -135,12 +169,41 @@ public class GridInstrumentMidiReceiver extends InstrumentMidiReceiver {
         if (closestSound == null)
             return null;
 
-        int newPitch = targetPitch - closestPitch;
-        newPitch = NoteSound.clampPitch(newPitch);
+        final Integer newPitch = toPlayablePitch(targetPitch - closestPitch);
+        if (newPitch == null)
+            return null;
 
         noteBtn.play(closestSound, newPitch);
 
         return new PressedMIDINote(newPitch, noteBtn, closestSound);
+    }
+
+    /**
+     * Fits a sample's pitch offset to what OpenAL can play (at most 10x a sample's speed).
+     * Past that, Stretch plays nothing rather than a wrong pitch, and Fold moves the note by octaves.
+     * @return The pitch offset to play, or null to play nothing
+     */
+    @Nullable
+    private static Integer toPlayablePitch(final int pitch) {
+        if ((pitch >= NoteSound.MIN_PLAY_PITCH) && (pitch <= NoteSound.MAX_PLAY_PITCH))
+            return pitch;
+
+        if (ModClientConfigs.MIDI_OUT_OF_RANGE.get() == MidiOutOfRangeType.STRETCH)
+            return null;
+
+        return foldIntoRange(pitch, NoteSound.MIN_PLAY_PITCH, NoteSound.MAX_PLAY_PITCH);
+    }
+
+    /**
+     * @return The given pitch, moved by whole octaves to within the given range
+     */
+    private static int foldIntoRange(int pitch, final int min, final int max) {
+        while (pitch < min)
+            pitch += 12;
+        while (pitch > max)
+            pitch -= 12;
+
+        return pitch;
     }
 
     private int getSampleChromaticPitch(int index) {
@@ -149,7 +212,7 @@ public class GridInstrumentMidiReceiver extends InstrumentMidiReceiver {
         };
 
         final int column = index % gridInstrument().columns();
-        final int row = index / gridInstrument().columns();
+        final int row = index / gridInstrument().columns() - gridInstrument().getLowerSampleRows();
 
         return row * 12 + naturalNotePitches[column];
     }

@@ -5,6 +5,7 @@ import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentS
 import com.stump.songcraft_instruments.client.gui.instrument.partial.note.NoteButton;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.note.render.NoteButtonRenderer;
 import com.stump.songcraft_instruments.client.keyMaps.InstrumentKeyMappings;
+import com.stump.songcraft_instruments.sound.NoteSound;
 import com.stump.songcraft_instruments.sound.SCSounds;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import net.minecraft.network.chat.Component;
@@ -22,15 +23,23 @@ public class DjemDjemDrumNoteButton extends NoteButton {
     public final int index;
 
     public DjemDjemDrumNoteButton(InstrumentScreen instrumentScreen, int row, int column) {
+        this(instrumentScreen, row, column, SCSounds.DJEM_DJEM_DRUM[getIndex(row, column)], getIndex(row, column));
+    }
+
+    /**
+     * For pads that play another sound, whose layout may be wider than the Djem Djem Drum's 4 columns
+     * @param index The pad's own index, which tells it apart from the other pads
+     */
+    protected DjemDjemDrumNoteButton(InstrumentScreen instrumentScreen, int row, int column, NoteSound sound, int index) {
         super(
-            SCSounds.DJEM_DJEM_DRUM[getIndex(row, column)],
+            sound,
             ModClientConfigs.DJEM_DJEM_DRUM_LABEL_TYPE.get().getLabelSupplier(),
             instrumentScreen
         );
 
         this.row = row;
         this.column = column;
-        index = getIndex(row, column);
+        this.index = index;
     }
 
     private static int getIndex(int row, int column) {
@@ -62,7 +71,7 @@ public class DjemDjemDrumNoteButton extends NoteButton {
 
     public Component getGenshinNotation() {
         return Component.translatable(
-            "songcraft_instruments.label.genshin_notation.djem_djem_drum." + GENSHIN_NOTATIONS[column]
+            "songcraft_instruments.label.genshin_notation.djem_djem_drum." + GENSHIN_NOTATIONS[column % GENSHIN_NOTATIONS.length]
         );
     }
 

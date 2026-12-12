@@ -13,8 +13,11 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.apache.commons.lang3.NotImplementedException;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class InstrumentMidiReceiver {
@@ -27,6 +30,18 @@ public abstract class InstrumentMidiReceiver {
     }
 
     private final Map<Byte, PressedMIDINote> pressedMidiNotes = new HashMap<>();
+    /**
+     * Notes whose keys were let go while the sustain pedal kept them ringing, by MIDI note
+     */
+    private final Map<Byte, PressedMIDINote> sustainedMidiNotes = new HashMap<>();
+
+    /**
+     * Whether the MIDI sustain pedal is down. Kept across instruments, since the pedal stays where it is
+     * when an instrument is opened
+     */
+    private static boolean sustainPedalDown = false;
+
+    private static final int CONTROL_CHANGE = 0xB0, NOTE_ON = 0x90, NOTE_OFF = 0x80, SUSTAIN_PEDAL_CONTROL = 64;
 
     /**
      * Fires when a MIDI note is being pressed successfully, only if this is {@link InstrumentScreen#isMidiInstrument a midi instrument}.
@@ -53,6 +68,8 @@ public abstract class InstrumentMidiReceiver {
     
 
     public void onMidi(final MidiEvent event) {
+        if (handleSustainPedal(event))
+            return;
         if (!canPerformMidi(event))
             return;
 
@@ -100,6 +117,12 @@ public abstract class InstrumentMidiReceiver {
             if (pressedMidiNote != null) {
                 // Remember the note to later release it
                 pressedMidiNotes.put(midiNote, pressedMidiNote);
+
+                // The key's new note takes over from the one the pedal was holding,
+                // which stopping would also stop when they're the same sound and pitch
+                final PressedMIDINote sustained = sustainedMidiNotes.remove(midiNote);
+                if ((sustained != null) && !isSameNote(sustained, pressedMidiNote))
+                    stopNote(sustained);
             }
         }
 
@@ -131,51 +154,133 @@ public abstract class InstrumentMidiReceiver {
         if (message.length != 3)
             return false;
 
-        final PressedMIDINote prevNoteBtn = pressedMidiNotes.get(message[1]);
-        NoteButton prevButton = null;
-        boolean isHoldableBtn = false;
-
-        // Release the previously pressed note
-        if (prevNoteBtn != null) {
-            prevButton = prevNoteBtn.pressedNote();
-            isHoldableBtn = prevButton instanceof IHoldableNoteButton;
-
-            if (!isHoldableBtn) {
-                prevButton.release();
-            }
-
-            pressedMidiNotes.remove(message[1]);
-        }
-
-
         // Ignore last 4 bits (channel bits)
-        final int eventType = (message[0] >> 4) << 4;
-        final int midiChannel = message[0] - eventType;
+        final int eventType = message[0] & 0xF0;
+        final int midiChannel = message[0] & 0x0F;
 
-        // For some reason, velocity 0 = note off??????
-        // LMFAO
-        if (eventType == -112 && message[2] != 0) {
-            // Press
-            if (!ModClientConfigs.ACCEPT_ALL_CHANNELS.get())
-                return midiChannel == ModClientConfigs.MIDI_CHANNEL.get();
+        if ((eventType != NOTE_ON) && (eventType != NOTE_OFF))
+            return false;
+        // A note on with velocity 0 is a note off
+        final boolean isPress = (eventType == NOTE_ON) && (message[2] != 0);
 
-            return true;
-        }
-        if (eventType == -128 || eventType == -112) {
-            // Release
-            if (isHoldableBtn) {
-                IHoldableNoteButton heldBtn = (IHoldableNoteButton)prevButton;
+        // Let go of the key's previous note. A press without a release in between lets go of it too
+        final PressedMIDINote prevNote = pressedMidiNotes.remove(message[1]);
+        if (prevNote != null)
+            onKeyReleased(message[1], prevNote);
 
-                heldBtn.releaseHeld(
-                    prevNoteBtn.notePitch(),
-                    true,
-                    heldBtn.toHeldSound(prevNoteBtn.sound())
-                );
-            }
-        }
+        if (!isPress)
+            return false;
 
-        return false;
+        if (!ModClientConfigs.ACCEPT_ALL_CHANNELS.get())
+            return midiChannel == ModClientConfigs.MIDI_CHANNEL.get();
+
+        return true;
     }
+
+
+    //#region Sustain pedal
+
+    /**
+     * @return Whether this instrument's notes are held by the sustain pedal. Drums let every hit ring out instead.
+     */
+    protected boolean usesSustainPedal() {
+        return true;
+    }
+
+    /**
+     * @return Whether notes keep ringing after their keys are let go, per the pedal and the {@link ModClientConfigs#SUSTAIN_PEDAL setting}
+     */
+    private boolean isSustaining() {
+        return usesSustainPedal() && ModClientConfigs.SUSTAIN_PEDAL.get().sustains(sustainPedalDown);
+    }
+
+    /**
+     * Keeps track of the sustain pedal while no instrument is open
+     * @return Whether the event was of the sustain pedal
+     */
+    public static boolean trackSustainPedal(final MidiEvent event) {
+        final byte[] message = event.message.getMessage();
+
+        if ((message.length != 3) || ((message[0] & 0xF0) != CONTROL_CHANGE) || (message[1] != SUSTAIN_PEDAL_CONTROL))
+            return false;
+
+        if (!ModClientConfigs.ACCEPT_ALL_CHANNELS.get() && ((message[0] & 0x0F) != ModClientConfigs.MIDI_CHANNEL.get()))
+            return true;
+
+        sustainPedalDown = message[2] >= 64;
+        return true;
+    }
+
+    /**
+     * Stops the notes the pedal was holding once it lets go of them
+     * @return Whether the event was of the sustain pedal
+     */
+    private boolean handleSustainPedal(final MidiEvent event) {
+        final boolean wasSustaining = isSustaining();
+        if (!trackSustainPedal(event))
+            return false;
+
+        if (wasSustaining && !isSustaining())
+            releaseSustainedNotes();
+
+        return true;
+    }
+
+    private void onKeyReleased(final byte midiNote, final PressedMIDINote note) {
+        if (!isSustaining()) {
+            stopNote(note);
+            return;
+        }
+
+        // Only the key goes up; the note rings on until the pedal lets go of it
+        if (!(note.pressedNote() instanceof IHoldableNoteButton))
+            note.pressedNote().release();
+
+        final PressedMIDINote replaced = sustainedMidiNotes.put(midiNote, note);
+        if ((replaced != null) && !isSameNote(replaced, note))
+            stopNote(replaced);
+    }
+
+    /**
+     * Stops every note the pedal is holding, whose keys are no longer pressed
+     */
+    public void releaseSustainedNotes() {
+        final List<PressedMIDINote> sustained = new ArrayList<>(sustainedMidiNotes.values());
+        sustainedMidiNotes.clear();
+        sustained.forEach(this::stopNote);
+    }
+    /**
+     * Forgets the notes the pedal is holding, for when they were stopped another way, like by dampening
+     */
+    public void forgetSustainedNotes() {
+        sustainedMidiNotes.clear();
+    }
+
+    /**
+     * Stops a note whose key was let go: a held note is released, and a regular note fades out,
+     * unless this instrument lets its notes ring out
+     */
+    private void stopNote(final PressedMIDINote note) {
+        final NoteButton button = note.pressedNote();
+
+        if (button instanceof IHoldableNoteButton heldBtn) {
+            heldBtn.releaseHeld(note.notePitch(), true, heldBtn.toHeldSound(note.sound()));
+            return;
+        }
+
+        button.release();
+        if (usesSustainPedal() && (note.sound() != null))
+            button.stopNote(note.sound(), note.notePitch());
+    }
+
+    /**
+     * @return Whether both notes are of the same sound and pitch, which stopping one stops both of
+     */
+    private static boolean isSameNote(final PressedMIDINote a, final PressedMIDINote b) {
+        return (a.notePitch() == b.notePitch()) && Objects.equals(a.sound(), b.sound());
+    }
+
+    //#endregion
 
     /**
      * Handles changing the volume of the instrument
@@ -260,19 +365,31 @@ public abstract class InstrumentMidiReceiver {
             return new MidiOverflowResult(
                 getLowestNote().getSound(),
                 note - minMidiNote(),
-                note + 12,
+                toOctaveInRange(note),
                 OverflowType.BOTTOM
             );
         } else if (note >= maxMidiNote()) {
             return new MidiOverflowResult(
                 getHighestNote().getSound(),
                 note - maxMidiNote() + 1,
-                note - 12,
+                toOctaveInRange(note),
                 OverflowType.TOP
             );
         }
 
         return null;
+    }
+
+    /**
+     * @return The given note, moved by whole octaves into the nearest octave of this instrument's range
+     */
+    private int toOctaveInRange(final int note) {
+        if (note < minMidiNote())
+            return note + Math.floorDiv(minMidiNote() - note + 11, 12) * 12;
+        if (note >= maxMidiNote())
+            return note - Math.floorDiv(note - maxMidiNote() + 12, 12) * 12;
+
+        return note;
     }
 
 
@@ -283,8 +400,8 @@ public abstract class InstrumentMidiReceiver {
 
 
     /**
-     * Extends the usual limitation of octaves by 2 by adjusting the pitch higher/lower
-     * when necessary
+     * Extends the usual limitation of octaves to every note a MIDI device can send,
+     * by pitching the instrument's nearest sound higher/lower
      * @see InstrumentMidiReceiver#handleMidiOverflow
      */
     public boolean allowMidiOverflow() {
@@ -292,19 +409,25 @@ public abstract class InstrumentMidiReceiver {
     }
 
     protected int maxMidiOverflow() {
-        return maxMidiNote() + 12;
+        return maxMidiNote() + 128;
     }
     protected int minMidiOverflow() {
-        return minMidiNote() - 12;
+        return minMidiNote() - 128;
     }
 
 
     /**
-     * @return The MIDI note adjusted by -48, as well as the preferred shift accounted.
-     * Assumes middle C is 60 as per MIDI specifications.
+     * @return The MIDI note relative to {@link #getBaseMidiNote() the instrument's lowest C},
+     * as well as the preferred shift accounted. Assumes middle C is 60 as per MIDI specifications.
      */
     protected int getLowC(final int note) {
-        return note - ModClientConfigs.OCTAVE_SHIFT.get() * 12 - 48;
+        return note - ModClientConfigs.OCTAVE_SHIFT.get() * 12 - getBaseMidiNote();
+    }
+    /**
+     * @return The MIDI note the instrument's lowest C plays at. C3 (48) unless overridden.
+     */
+    protected int getBaseMidiNote() {
+        return NoteSound.DEFAULT_GRID_BASE_NOTE;
     }
 
 }

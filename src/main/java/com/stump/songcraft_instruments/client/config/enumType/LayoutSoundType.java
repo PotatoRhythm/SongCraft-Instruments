@@ -1,5 +1,8 @@
 package com.stump.songcraft_instruments.client.config.enumType;
 
+import com.stump.songcraft_instruments.client.gui.instrument.partial.note.render.DrumIcon;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * A sound type that knows how it's laid out on its instrument's screen:
  * how many rows of notes it fills in the note grid, or that it's played on pads instead.
@@ -25,5 +28,12 @@ public interface LayoutSoundType extends SoundType {
      */
     default boolean isPads() {
         return rows() <= PADS;
+    }
+
+    /**
+     * @return The icon of each pad, in sound order, or null to show the Djem Djem Drum's column icons
+     */
+    default @Nullable DrumIcon[] padIcons() {
+        return null;
     }
 }

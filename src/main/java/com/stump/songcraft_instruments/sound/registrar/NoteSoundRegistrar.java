@@ -54,6 +54,16 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     }
 
 
+    /**
+     * Sets the MIDI note the grid's bottom-left note sounds at, e.g. 36 for C2. Defaults to C3 (48).
+     * @see NoteSound#gridBaseNote
+     */
+    public NoteSoundRegistrar baseNote(final int midiNote) {
+        paramsMap.put("BASE_NOTE", midiNote);
+        return getThis();
+    }
+
+
     @Override
     public NoteSound[] register(final NoteSound[] noteSounds) {
         SOUNDS_REGISTRY.put(baseSoundLocation, noteSounds);
@@ -80,9 +90,27 @@ public class NoteSoundRegistrar extends ChainableNoteSoundRegistrar<NoteSound, N
     public NoteSound[] registerGrid() {
         return registerGrid(GridInstrumentScreen.DEF_COLUMNS, GridInstrumentScreen.DEF_ROWS);
     }
+    /**
+     * Registers the sounds of a grid instrument whose samples reach past its grid:
+     * natural notes laid out like the grid's rows, starting {@code lowerRows} octaves below its bottom row.
+     * Notes past the grid are played by MIDI, from the sample nearest to them.
+     * @param count The number of natural notes
+     */
+    public NoteSound[] registerExtendedGrid(final int lowerRows, final int count) {
+        final NoteSound[] sounds = new NoteSound[count];
+
+        for (int i = 0; i < sounds.length; i++) {
+            sounds[i] = createNote(i);
+            sounds[i].lowerRows = lowerRows;
+        }
+
+        return register(sounds);
+    }
 
     protected NoteSound createNote(ResourceLocation soundLocation, int index, Map<String, Object> paramMap) {
         final NoteSound sound = new NoteSound(index, baseSoundLocation);
+        if (paramMap.get("BASE_NOTE") instanceof Integer baseNote)
+            sound.gridBaseNote = baseNote;
 
         setSoundField((soundEvent) -> sound.mono = soundEvent, soundLocation);
         if (getBool(paramMap, "HAS_STEREO")) {

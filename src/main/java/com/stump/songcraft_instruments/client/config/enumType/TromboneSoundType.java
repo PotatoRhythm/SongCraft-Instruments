@@ -14,7 +14,9 @@ public enum TromboneSoundType implements LayoutSoundType {
     WESTGATE(3, () -> new SoundOption(SCSounds.TRUMPET_WESTGATE_STUDIOS)),
     SKY_TRUMPET(2, () -> new SoundOption(SCSounds.SKY_TRUMPET)),
     FF14_TRUMPET(3, () -> new SoundOption(SCSounds.FF14_TRUMPET)),
-    FF14_TUBA(3, () -> new SoundOption(SCSounds.FF14_TUBA));
+    FF14_TUBA(3, () -> new SoundOption(SCSounds.FF14_TUBA)),
+    GW2_HORN(3, () -> new SoundOption(SCSounds.GW2_HORN)),
+    GW2_VERDARACH(3, () -> new SoundOption(SCSounds.GW2_VERDARACH));
 
     private final int rows;
     private final Supplier<SoundOption> soundArr;

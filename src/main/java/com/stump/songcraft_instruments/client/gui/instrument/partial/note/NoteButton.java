@@ -8,8 +8,11 @@ import com.stump.songcraft_instruments.client.gui.instrument.partial.note.render
 import com.stump.songcraft_instruments.client.util.ClientUtil;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
 import com.stump.songcraft_instruments.networking.buttonidentifier.NoteButtonIdentifier;
+import com.stump.songcraft_instruments.networking.packet.instrument.c2s.C2SNoteReleasePacket;
 import com.stump.songcraft_instruments.networking.packet.instrument.c2s.C2SNoteSoundPacket;
 import com.stump.songcraft_instruments.sound.NoteSound;
+import com.stump.songcraft_instruments.sound.NoteSoundInstances;
+import com.stump.songcraft_instruments.sound.held.InitiatorID;
 import com.stump.songcraft_instruments.util.CommonUtil;
 import com.stump.songcraft_instruments.util.LabelUtil;
 import com.mojang.logging.LogUtils;
@@ -159,7 +162,7 @@ public abstract class NoteButton extends AbstractButton {
      * @return The sound index of this note
      */
     public int soundIndex() {
-        return getSound().index;
+        return getSound().gridIndex();
     }
     
     // Note labeling
@@ -327,6 +330,23 @@ public abstract class NoteButton extends AbstractButton {
 
     protected void sendNotePlayPacket(final NoteSound sound, final int pitch) {
         SCPacketHandler.sendToServer(new C2SNoteSoundPacket(this, sound, pitch));
+    }
+
+    /**
+     * Fades out this player's notes of the given sound and pitch, for everyone hearing them,
+     * as a piano's note stops when its key is let go. Their other notes keep ringing.
+     * @param pitch The pitch the note was played with
+     */
+    public void stopNote(final NoteSound sound, final int pitch) {
+        final Player player = Minecraft.getInstance().player;
+        if (player == null)
+            return;
+
+        // Without server audio, our own notes play locally, and the server's release won't reach them
+        if (!ModClientConfigs.SERVER_AUDIO.get())
+            NoteSoundInstances.release(player.getId(), InitiatorID.fromEntity(player), sound, pitch);
+
+        SCPacketHandler.sendToServer(new C2SNoteReleasePacket(sound, pitch, instrumentScreen.getInstrumentId()));
     }
 
 

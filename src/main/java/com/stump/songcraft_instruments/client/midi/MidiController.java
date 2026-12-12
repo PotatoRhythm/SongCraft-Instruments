@@ -134,8 +134,10 @@ public abstract class MidiController {
 
                 @Override
                 public void send(MidiMessage message, long timeStamp) {
-                    // We only want this to run on the render thread, not the MIDI one
-                    LogicalSidedProvider.WORKQUEUE.get(LogicalSide.CLIENT).executeBlocking(() -> {
+                    // We only want this to run on the render thread, not the MIDI one.
+                    // Don't block the MIDI thread waiting for it, or each note of a chord
+                    // would wait for the previous one's frame and get spread across frames.
+                    LogicalSidedProvider.WORKQUEUE.get(LogicalSide.CLIENT).execute(() -> {
                         try {
                             MinecraftForge.EVENT_BUS.post(new MidiEvent(message, timeStamp));
                         } catch (Exception ignored) {}

@@ -5,6 +5,7 @@ import com.stump.songcraft_instruments.block.blockentity.speaker.Speaker;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
 import com.stump.songcraft_instruments.networking.packet.instrument.NoteSoundMetadata;
 import com.stump.songcraft_instruments.networking.packet.instrument.s2c.S2CLooperDampenPacket;
+import com.stump.songcraft_instruments.networking.packet.instrument.s2c.S2CNoteReleasePacket;
 import com.stump.songcraft_instruments.networking.packet.instrument.s2c.S2CLooperParticlePacket;
 import com.stump.songcraft_instruments.networking.packet.instrument.util.HeldNoteSoundPacketUtil;
 import com.stump.songcraft_instruments.networking.packet.instrument.util.HeldSoundPhase;
@@ -138,6 +139,10 @@ public class LooperPlayback {
                 case Recording.TYPE_DAMPEN:
                     dampenSounds(getPerformerInitiatorID(note[Recording.PERFORMER]));
                     break;
+
+                case Recording.TYPE_RELEASE:
+                    releaseNoteSound(recording, note);
+                    break;
             }
         } catch (Exception e) {
             LOGGER.error("Attempted to play a looper note at {}, but met with an exception", looper.getSoundPos(), e);
@@ -210,6 +215,23 @@ public class LooperPlayback {
                             cached.initiator().equals(initiator)
             );
         }
+    }
+
+    /**
+     * Stops a regular note of a performer early, along with its copies relayed by speakers
+     */
+    private void releaseNoteSound(final Recording recording, final int[] note) {
+        final ResourceLocation soundLocation = ResourceLocation.tryParse(recording.soundType(note));
+        final NoteSound sound = (soundLocation == null) ? null
+            : getRecordedSound(NoteSoundRegistrar.getSounds(soundLocation), note);
+        if (sound == null)
+            return;
+
+        S2CNoteReleasePacket.sendToLevel(
+            new S2CNoteReleasePacket(Optional.empty(), getPerformerInitiatorID(note[Recording.PERFORMER]),
+                sound, note[Recording.PITCH]),
+            (ServerLevel) looper.getHostLevel()
+        );
     }
 
     /**

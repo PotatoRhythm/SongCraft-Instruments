@@ -14,7 +14,9 @@ import java.util.function.Supplier;
 public enum BellSoundType implements LayoutSoundType {
     SKY_BELLS(LayoutSoundType.PADS, () -> new SoundOption(SCSounds.SKY_BELLS)),
     SKY_SMALL_BELL(LayoutSoundType.PADS, () -> new SoundOption(SCSounds.SKY_SMALL_BELL)),
-    WWM_FANGXIANG_CHIMES(3, () -> new SoundOption(SCSounds.WWM_2));
+    WWM_FANGXIANG_CHIMES(3, () -> new SoundOption(SCSounds.WWM_2)),
+    GW2_MAGNANIMOUS_CHOIR_BELL(2, () -> new SoundOption(SCSounds.GW2_BELL)),
+    GW2_UNBREAKABLE_CHOIR_BELL(3, () -> new SoundOption(SCSounds.GW2_PELL));
 
     private final int rows;
     private final Supplier<SoundOption> soundArr;

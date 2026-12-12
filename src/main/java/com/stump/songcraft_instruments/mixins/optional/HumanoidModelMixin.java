@@ -1,5 +1,6 @@
 package com.stump.songcraft_instruments.mixins.optional;
 
+import com.stump.songcraft_instruments.client.DrummerMotion;
 import com.stump.songcraft_instruments.client.GenericInstrumentSway;
 import com.stump.songcraft_instruments.client.MicrophoneSway;
 import net.minecraft.client.model.HumanoidModel;
@@ -26,6 +27,7 @@ public abstract class HumanoidModelMixin {
     private void moveHeadWithInstrument(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                                         float netHeadYaw, float headPitch, CallbackInfo ci) {
         GenericInstrumentSway.moveHead((HumanoidModel<?>) (Object) this, entity);
+        DrummerMotion.moveHead((HumanoidModel<?>) (Object) this, entity);
         MicrophoneSway.liftShoulders((HumanoidModel<?>) (Object) this, entity);
     }
 }

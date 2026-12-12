@@ -1,7 +1,6 @@
 package com.stump.songcraft_instruments.networking.buttonidentifier;
 
 import com.stump.songcraft_instruments.client.gui.instrument.drumset.DrumsetNoteButton;
-import com.stump.songcraft_instruments.client.gui.instrument.gw2_drumset.Gw2DrumsetNoteButton;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -12,10 +11,6 @@ public class DrumsetNoteIdentifier extends NoteButtonIdentifier {
 
     @OnlyIn(Dist.CLIENT)
     public DrumsetNoteIdentifier(final DrumsetNoteButton note) {
-        index = note.index;
-    }
-    @OnlyIn(Dist.CLIENT)
-    public DrumsetNoteIdentifier(final Gw2DrumsetNoteButton note) {
         index = note.index;
     }
 

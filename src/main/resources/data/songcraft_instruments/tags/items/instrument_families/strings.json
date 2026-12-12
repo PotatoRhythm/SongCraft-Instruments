@@ -13,9 +13,6 @@
         "songcraft_instruments:electric_guitar",
         "songcraft_instruments:bass_guitar",
 
-        "songcraft_instruments:gw2_bass",
-        "songcraft_instruments:gw2_harp",
-        "songcraft_instruments:gw2_lute",
-        "songcraft_instruments:gw2_minstrel"
+        "songcraft_instruments:gw2_bass"
     ]
 }

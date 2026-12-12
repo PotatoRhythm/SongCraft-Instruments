@@ -2,8 +2,6 @@
     "values": [
         "songcraft_instruments:nightwind_horn",
 
-        "songcraft_instruments:trombone",
-
-        "songcraft_instruments:gw2_horn"
+        "songcraft_instruments:trombone"
     ]
 }

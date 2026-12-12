@@ -10,6 +10,7 @@ import com.stump.songcraft_instruments.recording.RecordingBuilder;
 import com.stump.songcraft_instruments.recording.RecordingCodec;
 import com.stump.songcraft_instruments.sound.NoteSound;
 import com.stump.songcraft_instruments.sound.held.HeldNoteSound;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -55,6 +56,20 @@ public class LooperRecordWriter {
             soundMeta.pitch(), soundMeta.volume(), particleRgb,
             soundMeta.instrumentId().toString(), sound.baseSoundLocation().toString(), sound.index(),
             (phase == HeldSoundPhase.RELEASE) ? Recording.PHASE_RELEASE : Recording.PHASE_ATTACK
+        );
+        looper.setChanged();
+    }
+
+    /**
+     * Writes the early stop of a regular note, as when its MIDI key is let go
+     */
+    public void writeRelease(NoteSound sound, int pitch, ResourceLocation instrumentId, int timestamp, UUID performer) {
+        final RecordingBuilder draft = looper.getDraft();
+        if (draft == null)
+            return;
+
+        draft.addRelease(timestamp, getPerformerIndex(draft, performer), pitch,
+            instrumentId.toString(), sound.baseSoundLocation.toString(), sound.index
         );
         looper.setChanged();
     }

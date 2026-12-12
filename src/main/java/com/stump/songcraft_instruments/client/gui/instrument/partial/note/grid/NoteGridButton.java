@@ -84,7 +84,8 @@ public class NoteGridButton extends NoteButton {
      * as an array index
      */
     public int posToIndex() {
-        return column + NoteGrid.getFlippedRow(row, gridInstrument().rows()) * gridInstrument().columns();
+        return column + (NoteGrid.getFlippedRow(row, gridInstrument().rows()) + gridInstrument().getLowerSampleRows())
+            * gridInstrument().columns();
     }
     /**
      * Evaluates the sound at the current position.
@@ -93,7 +94,7 @@ public class NoteGridButton extends NoteButton {
      * @see NoteGridButton#posToIndex
      */
     protected static NoteSound getSoundFromArr(GridInstrumentScreen gridInstrument, NoteSound[] sounds, int column, int row) {
-        return sounds[column + NoteGrid.getFlippedRow(row, gridInstrument.rows()) * gridInstrument.columns()];
+        return sounds[column + (NoteGrid.getFlippedRow(row, gridInstrument.rows()) + sounds[0].lowerRows) * gridInstrument.columns()];
     }
 
 
@@ -257,7 +258,7 @@ public class NoteGridButton extends NoteButton {
     }
     private int getSampleChromaticPitch(int index) {
         final int column = index % gridInstrument().columns();
-        final int row = index / gridInstrument().columns();
+        final int row = index / gridInstrument().columns() - gridInstrument().getLowerSampleRows();
 
         return row * 12 + NATURAL_NOTE_PITCHES[column];
     }

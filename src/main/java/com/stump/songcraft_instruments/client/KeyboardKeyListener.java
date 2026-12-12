@@ -25,7 +25,7 @@ public class KeyboardKeyListener {
 
     @SubscribeEvent
     public static void onNoteSoundPlayed(final NoteSoundPlayedEvent event) {
-        getKeys(event).ifPresent((keys) -> keys.tap(getKey(event, event.sound().index)));
+        getKeys(event).ifPresent((keys) -> keys.tap(getKey(event, event.sound().gridIndex())));
     }
 
     @SubscribeEvent

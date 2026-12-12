@@ -3,6 +3,7 @@ package com.stump.songcraft_instruments.client.gui.instrument.drumset;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.stump.songcraft_instruments.client.config.ModClientConfigs;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.note.NoteButton;
+import com.stump.songcraft_instruments.client.gui.instrument.partial.note.render.DrumIcon;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.note.render.NoteButtonRenderer;
 import com.stump.songcraft_instruments.client.keyMaps.InstrumentKeyMappings;
 import com.stump.songcraft_instruments.networking.buttonidentifier.DrumsetNoteIdentifier;
@@ -36,13 +37,22 @@ public class DrumsetNoteButton extends NoteButton {
         return index;
     }
 
+    /**
+     * The icon of each button, in the order of every drumset sound type:
+     * bass, snare, cross-stick, ghost, high tom, low tom (bottom row),
+     * bass 2, snare 2, ghost 2, mid tom (middle row),
+     * crash, ride, closed, open and foot hi-hat (top row)
+     */
+    private static final DrumIcon[] ICONS = {
+            DrumIcon.BASS, DrumIcon.SLAP, DrumIcon.RIM_LEFT, DrumIcon.SLAP, DrumIcon.TONE, DrumIcon.TONE,
+            DrumIcon.BASS, DrumIcon.SLAP, DrumIcon.SLAP, DrumIcon.TONE,
+            DrumIcon.METAL, DrumIcon.METAL, DrumIcon.METAL, DrumIcon.METAL, DrumIcon.METAL
+    };
+
     @Override
     protected NoteButtonRenderer initNoteRenderer() {
         return new NoteButtonRenderer(this, () ->
-                instrumentScreen.getResourceFromRoot(
-                        "note/label/" + (index % 4) + ".png",
-                        false
-                )
+                instrumentScreen.getResourceFromRoot(ICONS[index].getPath(), false)
         );
     }
 }

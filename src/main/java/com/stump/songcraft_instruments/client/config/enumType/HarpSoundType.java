@@ -14,8 +14,10 @@ import java.util.function.Supplier;
 public enum HarpSoundType implements LayoutSoundType {
     HATO_HARP(3, () -> new SoundOption(SCSounds.HEARTOPIA_HARP)),
     FF14_HARP(3, () -> new SoundOption(SCSounds.FF14_HARP)),
+    GW2_HARP(3, () -> new SoundOption(SCSounds.GW2_HARP)),
     WWM_KONGHOU(3, () -> new SoundOption(SCSounds.WWM_1)),
-    HATO_LYRE(2, () -> new SoundOption(SCSounds.HEARTOPIA_LYRE));
+    HATO_LYRE(2, () -> new SoundOption(SCSounds.HEARTOPIA_LYRE)),
+    GW2_MINSTREL(3, () -> new SoundOption(SCSounds.GW2_MINSTREL));
 
     private final int rows;
     private final Supplier<SoundOption> soundArr;

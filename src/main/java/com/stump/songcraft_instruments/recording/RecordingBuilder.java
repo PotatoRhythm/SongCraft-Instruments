@@ -64,6 +64,18 @@ public final class RecordingBuilder {
         notes.add(new int[] {timestamp, Recording.TYPE_DAMPEN, performer});
     }
 
+    /**
+     * Adds a release of a regular note played with the given sound and pitch
+     */
+    public void addRelease(final int timestamp, final int performer, final int pitch,
+                           final String instrumentId, final String soundType, final int soundIndex) {
+        notes.add(new int[] {
+            timestamp, Recording.TYPE_RELEASE, performer,
+            pitch, 0, 0,
+            paletteIndex(instrumentIds, instrumentId), paletteIndex(soundTypes, soundType), soundIndex
+        });
+    }
+
     public void addNote(final int timestamp, final int performer,
                         final int pitch, final int volume, final int particleColor,
                         final String instrumentId, final String soundType, final int soundIndex) {

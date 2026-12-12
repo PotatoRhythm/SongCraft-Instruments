@@ -60,14 +60,15 @@ public class KeyboardKeys {
 
 
     /**
-     * @param soundIndex The index of the played sound within its 7x3 note grid sound array
+     * @param soundIndex The index of the played sound within its 7x3 note grid sound array;
+     * negative for samples below the grid
      * @param pitch The semitones the sound was pitched by
      * @return The key that plays the given note. Notes past the keyboard's 3 octaves
      * play the key of the same note in the nearest octave.
      */
     public static int keyOf(final int soundIndex, final int pitch) {
-        final int row = soundIndex / NATURAL_NOTE_PITCHES.length;
-        final int column = soundIndex % NATURAL_NOTE_PITCHES.length;
+        final int row = Math.floorDiv(soundIndex, NATURAL_NOTE_PITCHES.length);
+        final int column = Math.floorMod(soundIndex, NATURAL_NOTE_PITCHES.length);
         final int semitone = row * KEYS_PER_OCTAVE + NATURAL_NOTE_PITCHES[column] + pitch;
 
         final int octave = Math.max(0, Math.min(OCTAVES - 1, Math.floorDiv(semitone, KEYS_PER_OCTAVE)));

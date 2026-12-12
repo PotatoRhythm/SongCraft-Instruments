@@ -154,11 +154,13 @@ final class SoundVolumeTrims {
         add("glorious_drum",
                 "don=-5.9 ka=-5.9");
         add("guitar_clean",
-                "0=-3.1 0.stereo=-3.1 1=-2.9 1.stereo=-3.0 2=-2.8 2.stereo=-2.8 3=-2.6 3.stereo=-2.6 4=-2.5 " +
-                "4.stereo=-2.5 5=-2.3 5.stereo=-2.4 6=-2.1 6.stereo=-2.2 7=-2.0 7.stereo=-2.0 8=-4.1 " +
-                "8.stereo=-4.2 9=-1.7 9.stereo=-1.7 10=-1.5 10.stereo=-1.5 11=-1.4 11.stereo=-1.4 12=-1.2 " +
-                "12.stereo=-1.3 13=-1.1 13.stereo=-1.1 14=-0.9 14.stereo=-1.0 15=-0.8 15.stereo=-0.9 16=-0.6 " +
-                "16.stereo=-0.6 17=-0.5 17.stereo=-0.5 18=-0.3 18.stereo=-0.4 19=-0.2 19.stereo=-0.2");
+                "0=-2.8 0.stereo=-2.7 1=-2.8 1.stereo=-2.7 2=-2.8 2.stereo=-2.7 3=-2.8 3.stereo=-2.7 4=-2.8 " +
+                "4.stereo=-2.7 5=-1.9 5.stereo=-1.8 6=-3.1 6.stereo=-3.1 7=-3.1 7.stereo=-3.1 8=-2.9 " +
+                "8.stereo=-3.0 9=-2.8 9.stereo=-2.8 10=-2.6 10.stereo=-2.6 11=-2.5 11.stereo=-2.5 12=-2.3 " +
+                "12.stereo=-2.4 13=-2.1 13.stereo=-2.2 14=-2.0 14.stereo=-2.0 15=-4.1 15.stereo=-4.2 16=-1.7 " +
+                "16.stereo=-1.7 17=-1.5 17.stereo=-1.5 18=-1.4 18.stereo=-1.4 19=-1.2 19.stereo=-1.3 20=-1.1 " +
+                "20.stereo=-1.1 21=-0.9 21.stereo=-1.0 22=-0.8 22.stereo=-0.9 23=-0.6 23.stereo=-0.6 24=-0.5 " +
+                "24.stereo=-0.5 25=-0.3 25.stereo=-0.4 26=-0.2 26.stereo=-0.2");
         add("gw2_bass",
                 "0=-3.3 0.stereo=-3.5 1=-3.3 1.stereo=-3.4 2=-3.3 2.stereo=-3.4 3=-3.3 3.stereo=-3.8 4=-3.3 " +
                 "4.stereo=-3.8 5=-3.3 5.stereo=-3.5 6=-3.3 6.stereo=-3.5 7=-3.3 7.stereo=-3.6 8=-3.3 " +
@@ -376,24 +378,95 @@ final class SoundVolumeTrims {
                 "13.stereo=-1.3 14=-1.3 14.stereo=-1.3 15=-1.3 15.stereo=-1.3 16=-1.3 16.stereo=-1.3 17=-1.3 " +
                 "17.stereo=-1.3 18=-1.3 18.stereo=-1.3 19=-1.3 19.stereo=-1.3 20=-1.3 20.stereo=-1.3");
         add("keyboard_harpsichord",
-                "0=-2.5 0.stereo=-4.7 1=-2.5 1.stereo=-3.7 2=-2.5 2.stereo=-4.6 3=-2.5 3.stereo=-6.6 4=-2.5 " +
-                "4.stereo=-5.7 5=-2.5 5.stereo=-5.8 6=-2.5 6.stereo=-4.1 7=-2.5 7.stereo=-5.1 8=-2.5 " +
-                "8.stereo=-4.6 9=-2.5 9.stereo=-4.2 10=-2.5 10.stereo=-4.5 11=-2.5 11.stereo=-7.2 12=-2.5 " +
-                "12.stereo=-8.0 13=-2.5 13.stereo=-6.6 14=-2.5 14.stereo=-5.7 15=-2.5 15.stereo=-5.4 16=-4.7 " +
-                "16.stereo=-5.6 17=-1.4 17.stereo=-6.5 18.stereo=-5.7 19=-4.5 19.stereo=-5.5 20=-2.5 " +
-                "20.stereo=-6.7");
+                "0=-2.1 0.stereo=-4.1 1=-2.0 1.stereo=-3.9 2=-2.0 2.stereo=-3.9 3=-2.0 3.stereo=-3.9 4=-1.5 " +
+                "4.stereo=-3.5 5=-3.1 5.stereo=-6.1 6=-3.1 6.stereo=-6.1 7=-3.0 7.stereo=-5.5 8=-1.6 " +
+                "8.stereo=-3.5 9=-2.7 9.stereo=-6.0 10=-4.2 10.stereo=-6.7 11=-0.6 11.stereo=-3.2 12=-4.6 " +
+                "12.stereo=-7.1 13=-2.5 13.stereo=-4.7 14=-2.5 14.stereo=-4.7 15=-2.5 15.stereo=-3.7 16=-2.5 " +
+                "16.stereo=-4.6 17=-2.5 17.stereo=-6.6 18=-2.5 18.stereo=-5.7 19=-2.5 19.stereo=-5.8 20=-2.5 " +
+                "20.stereo=-4.1 21=-2.5 21.stereo=-5.1 22=-2.5 22.stereo=-4.6 23=-2.5 23.stereo=-4.2 24=-2.5 " +
+                "24.stereo=-4.5 25=-2.5 25.stereo=-7.2 26=-2.5 26.stereo=-8.0 27=-2.5 27.stereo=-6.6 28=-2.5 " +
+                "28.stereo=-5.7 29=-2.5 29.stereo=-5.4 30=-4.7 30.stereo=-5.6 31=-1.4 31.stereo=-6.5 " +
+                "32.stereo=-5.7 33=-4.5 33.stereo=-5.5 34=-2.5 34.stereo=-6.7 35=-3.7 35.stereo=-6.7 36=-4.3 " +
+                "36.stereo=-5.1 37=-4.3 37.stereo=-5.1 38=-4.2 38.stereo=-5.1 39=-4.2 39.stereo=-5.1 40=-4.2 " +
+                "40.stereo=-5.1 41=-4.2 41.stereo=-5.2 42=-4.2 42.stereo=-5.2 43=-4.2 43.stereo=-5.2 44=-3.9 " +
+                "44.stereo=-5.1 45=-3.9 45.stereo=-5.1 46=-4.3 46.stereo=-5.6 47=-2.9 47.stereo=-4.1 48=-2.4 " +
+                "48.stereo=-2.7 49=-2.4 49.stereo=-2.0");
         add("keyboard_heartopia",
                 "0=-3.9 0.stereo=-4.7 1=-1.4 1.stereo=-4.8 2.stereo=-3.8 3=-1.4 3.stereo=-2.6 4=-1.4 " +
                 "4.stereo=-3.4 5=-1.4 5.stereo=-3.6 6=-1.4 6.stereo=-2.3 7=-1.4 7.stereo=-3.9 8=-1.4 " +
                 "8.stereo=-6.3 9=-1.4 9.stereo=-4.3 10=-2.6 10.stereo=-4.5 11=-1.4 11.stereo=-3.4 12.stereo=-3.8 " +
                 "13=-3.4 13.stereo=-4.3 14.stereo=-0.7 15=-1.4 15.stereo=-1.9 16=-1.4 16.stereo=-2.3 17=-1.4 " +
                 "17.stereo=-1.8 18.stereo=-1.4 19=-1.4 19.stereo=-4.4 20=-3.4 20.stereo=-5.9");
+        // Its lowest notes were rendered up to 0.35 dB quieter to keep them from clipping
         add("keyboard_yamaha_c5",
-                "0=-1.7 0.stereo=-3.0 1=-1.7 1.stereo=-2.6 2=-3.0 2.stereo=-3.9 3=-1.7 3.stereo=-6.0 4=-1.7 " +
-                "4.stereo=-5.9 5.stereo=-4.8 6=-4.4 6.stereo=-5.6 7=-2.7 7.stereo=-4.0 8=-1.7 8.stereo=-3.0 " +
-                "9=-1.7 9.stereo=-3.0 10=-1.7 10.stereo=-2.6 11=-1.7 11.stereo=-2.6 12=-1.7 12.stereo=-5.7 " +
-                "13=-0.4 13.stereo=-8.1 14=-0.4 14.stereo=-8.1 15=-1.7 15.stereo=-5.6 16=-1.7 16.stereo=-5.6 " +
-                "17=-1.7 17.stereo=-4.7 18=-1.7 18.stereo=-4.7 19=-0.6 19.stereo=-2.5 20=-1.7 20.stereo=-3.7");
+                "0=-1.4 0.stereo=-2.8 1=-2.0 1.stereo=-3.3 2=-2.0 2.stereo=-3.3 3=-3.0 3.stereo=-3.9 4=-3.0 " +
+                "4.stereo=-3.9 5=-1.7 5.stereo=-3.5 6=-1.7 6.stereo=-4.1 7=-1.7 7.stereo=-4.1 8=-1.7 " +
+                "8.stereo=-3.3 9=-1.7 9.stereo=-3.2 10=-3.4 10.stereo=-5.6 11=-3.6 11.stereo=-5.8 12=-2.6 " +
+                "12.stereo=-3.8 13=-1.7 13.stereo=-3.1 14=-1.7 14.stereo=-3.0 15=-1.7 15.stereo=-2.6 16=-3.0 " +
+                "16.stereo=-3.9 17=-1.7 17.stereo=-6.0 18=-1.7 18.stereo=-5.9 19.stereo=-4.8 20=-4.4 " +
+                "20.stereo=-5.6 21=-2.7 21.stereo=-4.0 22=-1.7 22.stereo=-3.0 23=-1.7 23.stereo=-3.0 24=-1.7 " +
+                "24.stereo=-2.6 25=-1.7 25.stereo=-2.6 26=-1.7 26.stereo=-5.7 27=-0.4 27.stereo=-8.1 28=-0.4 " +
+                "28.stereo=-8.1 29=-1.7 29.stereo=-5.6 30=-1.7 30.stereo=-5.6 31=-1.7 31.stereo=-4.7 32=-1.7 " +
+                "32.stereo=-4.7 33=-0.6 33.stereo=-2.5 34=-1.7 34.stereo=-3.7 35=-0.2 35.stereo=-2.3 36=-0.2 " +
+                "36.stereo=-4.3 37=-0.5 37.stereo=-4.6 38=2.1 38.stereo=0.3 39=1.8 39.stereo=-0.3 40=0.7 " +
+                "40.stereo=-3.5 41=-1.7 41.stereo=-2.6 42=-1.7 42.stereo=-3.5 43=2.1 43.stereo=-2.3 44=2.2 " +
+                "44.stereo=-2.2 45=4.0 45.stereo=0.5 46=3.5 46.stereo=0.0 47=-1.7 47.stereo=-2.6 48=2.9 " +
+                "48.stereo=-2.3 49=2.8 49.stereo=-2.3");
+        // Its notes past C3-B5 were rendered later. Where a trim would pass full volume, the file itself was
+        // encoded louder than its master instead (up to 1.9 dB); the same goes for synth_square and synth_saw (0.4 dB)
+        add("keyboard_electric",
+                "0=0.5 0.stereo=0.5 1=0.5 1.stereo=0.5 2=0.5 2.stereo=0.5 3=0.5 3.stereo=0.5 4=0.5 4.stereo=0.5 " +
+                "5=0.5 5.stereo=0.5 6=0.5 6.stereo=0.5 7=0.5 7.stereo=0.5 35=-2.8 35.stereo=-2.8 36=-2.8 " +
+                "36.stereo=-2.8 37=-2.8 37.stereo=-2.8 38=-2.8 38.stereo=-2.8 39=-2.8 39.stereo=-2.8 40=-2.8 " +
+                "40.stereo=-2.8 41=0.5 41.stereo=0.5 42=0.2 42.stereo=0.5 43=0.4 43.stereo=0.4 44=0.2 " +
+                "44.stereo=0.3 45=0.2 45.stereo=0.3 46=0.5 46.stereo=0.5 47=0.2 47.stereo=0.2 48=0.5 " +
+                "48.stereo=0.5 49=0.5 49.stereo=0.5");
+        add("guitar_distortion",
+                "attack/0=2.1 attack/0.stereo=2.1 attack/1=1.5 attack/1.stereo=1.5 attack/2=0.9 " +
+                "attack/2.stereo=0.9 attack/3=0.3 attack/3.stereo=0.3 attack/4=0.7 attack/4.stereo=0.7 " +
+                "hold/0=0.4 hold/0.stereo=0.4 hold/1=0.3 hold/1.stereo=0.3 hold/2=0.1 hold/2.stereo=0.1 " +
+                "hold/3=-0.4 hold/3.stereo=-0.4");
+        add("trombone_phgm",
+                "attack/0=3.3 attack/0.stereo=3.3 attack/1=3.2 attack/1.stereo=3.2 attack/2=3.2 " +
+                "attack/2.stereo=3.2 attack/3=3.2 attack/3.stereo=3.2 hold/0=2.6 hold/0.stereo=2.6 hold/1=2.6 " +
+                "hold/1.stereo=2.6 hold/2=2.6 hold/2.stereo=2.6 hold/3=2.6 hold/3.stereo=2.6");
+        add("synth_sine",
+                "attack/0=3.5 attack/0.stereo=3.5 attack/1=2.6 attack/1.stereo=2.6 attack/2=1.9 " +
+                "attack/2.stereo=1.9 attack/3=1.7 attack/3.stereo=1.7 attack/4=1.2 attack/4.stereo=1.2 " +
+                "attack/5=0.7 attack/5.stereo=0.7 attack/6=0.4 attack/6.stereo=0.4 attack/7=0.4 " +
+                "attack/7.stereo=0.4 attack/8=0.2 attack/8.stereo=0.2 hold/0=3.5 hold/0.stereo=3.5 hold/1=2.7 " +
+                "hold/1.stereo=2.7 hold/2=2.0 hold/2.stereo=2.0 hold/3=1.8 hold/3.stereo=1.8 hold/4=1.2 " +
+                "hold/4.stereo=1.2 hold/5=0.8 hold/5.stereo=0.8 hold/6=0.4 hold/6.stereo=0.4 hold/7=0.4 " +
+                "hold/7.stereo=0.4 hold/8=0.2 hold/8.stereo=0.2");
+        add("synth_square",
+                "attack/39=-0.1 attack/39.stereo=-0.1 attack/40=-0.2 attack/40.stereo=-0.2 attack/41=-0.3 " +
+                "attack/41.stereo=-0.3 attack/42=-0.3 attack/42.stereo=-0.3 attack/43=-0.3 attack/43.stereo=-0.3 " +
+                "attack/44=-0.3 attack/44.stereo=-0.3 attack/45=-0.3 attack/45.stereo=-0.3 attack/46=-0.3 " +
+                "attack/46.stereo=-0.3 attack/47=-0.3 attack/47.stereo=-0.3 attack/48=-0.3 attack/48.stereo=-0.3 " +
+                "attack/49=-0.3 attack/49.stereo=-0.3 hold/39=-0.1 hold/39.stereo=-0.1 hold/40=-0.2 " +
+                "hold/40.stereo=-0.2 hold/41=-0.3 hold/41.stereo=-0.3 hold/42=-0.3 hold/42.stereo=-0.3 " +
+                "hold/43=-0.3 hold/43.stereo=-0.3 hold/44=-0.3 hold/44.stereo=-0.3 hold/45=-0.3 " +
+                "hold/45.stereo=-0.3 hold/46=-0.3 hold/46.stereo=-0.3 hold/47=-0.3 hold/47.stereo=-0.3 " +
+                "hold/48=-0.3 hold/48.stereo=-0.3 hold/49=-0.3 hold/49.stereo=-0.3");
+        add("synth_triangle",
+                "attack/0=3.3 attack/0.stereo=3.3 attack/1=2.5 attack/1.stereo=2.5 attack/2=1.8 " +
+                "attack/2.stereo=1.8 attack/3=1.6 attack/3.stereo=1.6 attack/4=1.1 attack/4.stereo=1.1 " +
+                "attack/5=0.7 attack/5.stereo=0.7 attack/6=0.4 attack/6.stereo=0.4 attack/7=0.4 " +
+                "attack/7.stereo=0.4 attack/8=0.2 attack/8.stereo=0.2 attack/9=0.1 attack/10=0.1 attack/36=-0.1 " +
+                "attack/36.stereo=-0.1 attack/37=-0.2 attack/37.stereo=-0.2 attack/38=-0.2 attack/38.stereo=-0.2 " +
+                "attack/39=-0.4 attack/39.stereo=-0.4 attack/40=-0.6 attack/40.stereo=-0.6 attack/41=-0.7 " +
+                "attack/41.stereo=-0.7 attack/42=-0.7 attack/42.stereo=-0.7 attack/43=-0.7 attack/43.stereo=-0.7 " +
+                "attack/44=-0.7 attack/44.stereo=-0.7 attack/45=-0.7 attack/45.stereo=-0.7 attack/46=-0.7 " +
+                "attack/46.stereo=-0.7 attack/47=-0.7 attack/47.stereo=-0.7 attack/48=-0.7 attack/48.stereo=-0.7 " +
+                "attack/49=-0.7 attack/49.stereo=-0.7 hold/0=3.3 hold/0.stereo=3.4 hold/1=2.6 hold/1.stereo=2.6 " +
+                "hold/2=1.9 hold/2.stereo=1.9 hold/3=1.7 hold/3.stereo=1.7 hold/4=1.1 hold/4.stereo=1.2 " +
+                "hold/5=0.7 hold/5.stereo=0.7 hold/6=0.4 hold/6.stereo=0.4 hold/7=0.4 hold/7.stereo=0.4 " +
+                "hold/8=0.2 hold/8.stereo=0.2 hold/36=-0.1 hold/36.stereo=-0.1 hold/37=-0.2 hold/37.stereo=-0.2 " +
+                "hold/38=-0.2 hold/38.stereo=-0.2 hold/39=-0.4 hold/39.stereo=-0.4 hold/40=-0.6 " +
+                "hold/40.stereo=-0.6 hold/41=-0.7 hold/41.stereo=-0.7 hold/42=-0.7 hold/42.stereo=-0.7 " +
+                "hold/43=-0.7 hold/43.stereo=-0.7 hold/44=-0.7 hold/44.stereo=-0.7 hold/45=-0.7 " +
+                "hold/45.stereo=-0.7 hold/46=-0.7 hold/46.stereo=-0.7 hold/47=-0.7 hold/47.stereo=-0.7 " +
+                "hold/48=-0.7 hold/48.stereo=-0.7 hold/49=-0.7 hold/49.stereo=-0.7");
         add("microphone_bass_choir",
                 "attack/4=-1.4 attack/4.stereo=-1.4 hold/4=-1.4 hold/4.stereo=-1.4");
         add("microphone_cat",

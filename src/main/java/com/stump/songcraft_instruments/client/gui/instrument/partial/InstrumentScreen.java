@@ -944,6 +944,8 @@ public abstract class InstrumentScreen extends Screen {
         NoteSoundInstances.dampenAll(player.getId());
         NoteSoundInstances.dampenAll(InitiatorID.fromEntity(player));
         HeldNoteSounds.dampenAll(InitiatorID.fromEntity(player));
+        if (midiReceiver != null)
+            midiReceiver.forgetSustainedNotes();
 
         SCPacketHandler.sendToServer(
                 new C2SDampenNotesPacket(player.getId())

@@ -9,7 +9,10 @@ import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentS
 import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentThemeLoader;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.SoundTypeOption;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.note.NoteButton;
+import com.stump.songcraft_instruments.client.gui.instrument.partial.note.render.DrumIcon;
+import com.stump.songcraft_instruments.client.gui.instrument.partial.note.render.NoteButtonRenderer;
 import com.stump.songcraft_instruments.client.gui.options.partial.InstrumentOptionsScreen;
+import com.stump.songcraft_instruments.client.keyMaps.InstrumentKeyMappings;
 import com.stump.songcraft_instruments.sound.NoteSound;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import net.minecraft.resources.ResourceLocation;
@@ -23,13 +26,15 @@ import java.util.function.Function;
 
 /**
  * The pads of an instrument with {@link LayoutSoundType layout sound types}, for its drums, bells, hand pans and the like.
- * The notes are laid out in 2 rows, lowest first from the top left: 2x4, 2x3 or 2x2.
+ * The notes are laid out in 2 rows, lowest first from the top left: 2x5, 2x4, 2x3 or 2x2.
  * {@link LayoutSoundType#DRUM_PADS} sound types are laid out like the Djem Djem Drum's pads instead.
  * Choosing a sound played on the note grid switches back to the instrument's {@link LayoutGridInstrumentScreen}.
  */
 @OnlyIn(Dist.CLIENT)
 public class LayoutPadScreen extends InstrumentScreen {
     private static final int ROWS = 2;
+    /** The number of pad label textures, which wider layouts repeat */
+    private static final int LABEL_COLUMNS = 4;
 
     private final ResourceLocation instrumentId;
     private final SoundTypeOption<?> soundTypeOption;
@@ -82,8 +87,9 @@ public class LayoutPadScreen extends InstrumentScreen {
         initControlBar(height/2 + 10);
 
         final NoteSound[] sounds = getSoundOption().getNoteSounds();
-        final boolean drumLayout = (getPreferredSoundType() instanceof LayoutSoundType layout)
-            && (layout.rows() == LayoutSoundType.DRUM_PADS);
+        final LayoutSoundType layout = (getPreferredSoundType() instanceof LayoutSoundType l) ? l : null;
+        final boolean drumLayout = (layout != null) && (layout.rows() == LayoutSoundType.DRUM_PADS);
+        final DrumIcon[] icons = (layout != null) ? layout.padIcons() : null;
         final int columns = sounds.length / ROWS;
         final int gap = getNoteSize() / 2;
         final int rowWidth = columns * getNoteSize() + (columns - 1) * gap;
@@ -98,7 +104,8 @@ public class LayoutPadScreen extends InstrumentScreen {
                 final int index = drumLayout
                     ? padColumn + (ROWS - 1 - row) * columns
                     : row * columns + column;
-                final Pad pad = new Pad(this, row, padColumn, index, sounds[index]);
+                final DrumIcon icon = ((icons != null) && (index < icons.length)) ? icons[index] : null;
+                final Pad pad = new Pad(this, row, padColumn, column, index, sounds[index], icon);
 
                 pad.setPosition((width - rowWidth) / 2 + column * (getNoteSize() + gap), y);
                 addRenderableWidget(pad);
@@ -136,20 +143,41 @@ public class LayoutPadScreen extends InstrumentScreen {
      */
     private static class Pad extends DjemDjemDrumNoteButton {
         private final int soundIndex;
+        /** The pad's column on screen, which picks its key from left to right */
+        private final int screenColumn;
+        private final @Nullable DrumIcon icon;
 
         /**
          * @param row The pad's row, from the top
+         * @param column The pad's column in the Djem Djem Drum's mirrored pairs, which picks its label
+         * @param screenColumn The pad's column on screen
+         * @param icon The icon of the hit this pad plays, or null for its column's Djem Djem Drum icon
          */
-        public Pad(final InstrumentScreen screen, final int row, final int column, final int soundIndex, final NoteSound sound) {
+        public Pad(final InstrumentScreen screen, final int row, final int column, final int screenColumn, final int soundIndex, final NoteSound sound,
+                   final @Nullable DrumIcon icon) {
             // The drum's rows count from the bottom, which picks the keyboard row
-            super(screen, ROWS - 1 - row, column);
+            super(screen, ROWS - 1 - row, column, sound, soundIndex);
             this.soundIndex = soundIndex;
-            setSound(sound);
+            this.screenColumn = screenColumn;
+            this.icon = icon;
+        }
+
+        // The keys run left to right across the screen (QWER, ASDF), even where the pads are mirrored
+        @Override
+        public Key getKey() {
+            return InstrumentKeyMappings.GENSHIN_INSTRUMENT_MAPPINGS[1 - row][screenColumn];
         }
 
         @Override
         public int getNoteOffset() {
             return soundIndex;
+        }
+
+        // Without an icon, the Djem Djem Drum's labels for 4 columns are repeated across wider layouts
+        @Override
+        protected NoteButtonRenderer initNoteRenderer() {
+            final String path = (icon != null) ? icon.getPath() : ("note/label/" + (column % LABEL_COLUMNS) + ".png");
+            return new NoteButtonRenderer(this, () -> instrumentScreen.getResourceFromRoot(path, false));
         }
     }
 }

@@ -6,6 +6,7 @@ import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenP
 import com.stump.songcraft_instruments.client.config.ModClientConfigs;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.IHeldInstrumentScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentScreen;
+import com.stump.songcraft_instruments.client.midi.InstrumentMidiReceiver;
 import com.stump.songcraft_instruments.client.midi.MidiController;
 import com.stump.songcraft_instruments.networking.packet.instrument.util.HeldSoundPhase;
 import com.stump.songcraft_instruments.sound.NoteSound;
@@ -152,7 +153,10 @@ public class ClientEvents {
     public static void onMidiEvent(final MidiEvent event) {
         InstrumentScreen.getCurrentScreen(Minecraft.getInstance())
             .filter(InstrumentScreen::isMidiInstrument)
-            .ifPresent((instrument) -> instrument.midiReceiver.onMidi(event));
+            .ifPresentOrElse(
+                (instrument) -> instrument.midiReceiver.onMidi(event),
+                () -> InstrumentMidiReceiver.trackSustainPedal(event)
+            );
     }
 
     // Safely close MIDI streams upon game shutdown

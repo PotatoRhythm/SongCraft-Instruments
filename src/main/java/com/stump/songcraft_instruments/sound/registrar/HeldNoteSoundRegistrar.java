@@ -26,6 +26,7 @@ public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteS
 
     protected float holdDelay = 0, chainedHoldDelay = 0;
     protected float decay = -1, releaseFadeOut = 0, fullHoldFadeoutTime = 0;
+    @Nullable protected Integer baseNote = null;
 
 
     public HeldNoteSoundRegistrar(DeferredRegister<SoundEvent> sounds, ResourceLocation baseSoundLocation) {
@@ -87,6 +88,16 @@ public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteS
 
 
     /**
+     * Sets the MIDI note the grid's bottom-left note sounds at, e.g. 36 for C2. Defaults to C3 (48).
+     * Must come before the sound builders.
+     * @see NoteSound#gridBaseNote
+     */
+    public HeldNoteSoundRegistrar baseNote(final int midiNote) {
+        this.baseNote = midiNote;
+        return getThis();
+    }
+
+    /**
      * Builds both Attack and Hold phase's note sounds
      */
     public HeldNoteSoundRegistrar buildSoundsForAll(final Function<NoteSoundRegistrar, NoteSound[]> builder) {
@@ -110,7 +121,11 @@ public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteS
     }
 
     protected NoteSound[] applyBuilder(Function<NoteSoundRegistrar, NoteSound[]> builder, String pathSuffix) {
-        return builder.apply(nsr(baseSoundLocation.withSuffix(pathSuffix)));
+        final NoteSoundRegistrar registrar = nsr(baseSoundLocation.withSuffix(pathSuffix));
+        if (baseNote != null)
+            registrar.baseNote(baseNote);
+
+        return builder.apply(registrar);
     }
     /**
      * Shorthand for {@code new NoteSoundRegistrar(soundRegistrar, instrumentId)}

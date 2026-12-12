@@ -1,5 +1,6 @@
 package com.stump.songcraft_instruments.mixins.required;
 
+import com.stump.songcraft_instruments.sound.CrossfadeMonoSoundInstance;
 import com.stump.songcraft_instruments.sound.NoteSoundInstance;
 import com.stump.songcraft_instruments.sound.UnderwaterMuffling;
 import com.stump.songcraft_instruments.sound.held.HeldNoteSoundInstance;
@@ -27,16 +28,23 @@ public class SoundEngineMixin {
     @Final
     private SoundEngineExecutor executor;
 
+    /**
+     * Lets notes play past the vanilla pitch range (0.5 to 2), up to what OpenAL allows.
+     * The Mono copy that a Stereo note crossfades into with distance is included, so it plays at the note's pitch.
+     * <p>Injects at HEAD: other mods' RETURN injections into this method (such as Citadel's) cancel it with the
+     * vanilla clamped pitch, which would skip a RETURN injection of ours that comes after them.</p>
+     */
     @Inject(
             method = "calculatePitch",
-            at = @At("RETURN"),
+            at = @At("HEAD"),
             cancellable = true
     )
     private void songcraft_instruments$expandNoteSoundPitch(
             SoundInstance sound,
             CallbackInfoReturnable<Float> cir
     ) {
-        if (sound instanceof NoteSoundInstance || sound instanceof HeldNoteSoundInstance) {
+        if (sound instanceof NoteSoundInstance || sound instanceof HeldNoteSoundInstance
+                || sound instanceof CrossfadeMonoSoundInstance) {
             cir.setReturnValue(sound.getPitch());
         }
     }

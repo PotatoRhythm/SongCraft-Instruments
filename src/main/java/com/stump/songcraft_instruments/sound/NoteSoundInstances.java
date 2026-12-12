@@ -35,6 +35,24 @@ public class NoteSoundInstances {
         }
     }
 
+    /**
+     * Fades out the notes of the given sound and pitch played by an initiator, including speakers' relays of them
+     * @param entityId The ID of the player who played them, or -1 if no player did
+     * @param source Who played them; relays are played under this initiator
+     */
+    public static void release(final int entityId, final InitiatorID source, final NoteSound sound, final int pitch) {
+        // A note arriving in the same frame as its release is still released
+        NearestCopyFilter.flush();
+        for (NoteSoundInstance instance : new ArrayList<>(INSTANCES)) {
+            if ((instance.getNotePitch() != pitch) || !instance.getNoteSound().equals(sound))
+                continue;
+
+            final boolean byEntity = (entityId != -1) && (instance.getInitiatorId().orElse(-1) == entityId);
+            if (byEntity || instance.getOInitiatorId().map(source::equals).orElse(false))
+                instance.dampen();
+        }
+    }
+
     public static void clear() {
         NearestCopyFilter.discard();
         for (NoteSoundInstance instance : new ArrayList<>(INSTANCES)) {
