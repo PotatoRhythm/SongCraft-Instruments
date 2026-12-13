@@ -1,7 +1,7 @@
 package com.stump.songcraft_instruments.sound.held;
 
 import com.stump.songcraft_instruments.client.util.ClientUtil;
-import com.stump.songcraft_instruments.particle.ModParticles;
+import com.stump.songcraft_instruments.client.NoteParticleSource;
 import com.stump.songcraft_instruments.sound.CrossfadeMonoSoundInstance;
 import com.stump.songcraft_instruments.sound.DampenableSoundInstance;
 import com.stump.songcraft_instruments.sound.NearestCopyFilter;
@@ -394,30 +394,10 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance
         if (initiator.isEmpty())
             return;
 
-        Entity entity = initiator.get();
         var level = Minecraft.getInstance().level;
         if (level == null)
             return;
 
-        double xOffset = (level.random.nextDouble() - 0.5) * 0.30;
-        double yOffset = (level.random.nextDouble() - 0.5) * 0.30;
-        double zOffset = (level.random.nextDouble() - 0.5) * 0.30;
-
-        float bodyYaw = entity.getYRot();
-        double radians = Math.toRadians(bodyYaw);
-        double forwardX = -Math.sin(radians);
-        double forwardZ = Math.cos(radians);
-
-        int rgb = particleColor;
-
-        level.addParticle(
-                ModParticles.CUSTOM_NOTE.get(),
-                entity.getX() + forwardX * 0.6 + xOffset,
-                entity.getY() + 1.3 + yOffset,
-                entity.getZ() + forwardZ * 0.6 + zOffset,
-                rgb,        // dx = packed color
-                0.15,       // dy = size
-                0           // dz unused
-        );
+        NoteParticleSource.spawn(level, initiator.get(), particleColor);
     }
 }

@@ -5,7 +5,7 @@ import com.stump.songcraft_instruments.client.util.ClientUtil;
 import com.stump.songcraft_instruments.event.NoteSoundPlayedEvent;
 import com.stump.songcraft_instruments.networking.buttonidentifier.NoteButtonIdentifier;
 import com.stump.songcraft_instruments.networking.packet.instrument.NoteSoundMetadata;
-import com.stump.songcraft_instruments.particle.ModParticles;
+import com.stump.songcraft_instruments.client.NoteParticleSource;
 import com.stump.songcraft_instruments.sound.held.InitiatorID;
 import com.stump.songcraft_instruments.sound.registrar.NoteSoundRegistrar;
 import com.stump.songcraft_instruments.util.LabelUtil;
@@ -200,29 +200,8 @@ public class NoteSound {
                 : new NoteSoundPlayedEvent(initiator, this, meta)
         );
 
-        if (initiator != null) {
-
-            double xOffset = (level.random.nextDouble() - 0.5) * 0.30;
-            double yOffset = (level.random.nextDouble() - 0.5) * 0.30;
-            double zOffset = (level.random.nextDouble() - 0.5) * 0.30;
-
-            float bodyYaw = initiator.getYRot();
-            double radians = Math.toRadians(bodyYaw);
-            double forwardX = -Math.sin(radians);
-            double forwardZ = Math.cos(radians);
-
-            int rgb = meta.particleColor();
-
-            level.addParticle(
-                    ModParticles.CUSTOM_NOTE.get(),
-                    initiator.getX() + forwardX * 0.6 + xOffset,
-                    initiator.getY() + 1.3 + yOffset,
-                    initiator.getZ() + forwardZ * 0.6 + zOffset,
-                    rgb,
-                    0.15,
-                    0
-            );
-        }
+        if (initiator != null)
+            NoteParticleSource.spawn(level, initiator, meta.particleColor());
 
         final boolean serverAudioEnabled = ModClientConfigs.SERVER_AUDIO.get();
         if (!serverAudioEnabled) {
