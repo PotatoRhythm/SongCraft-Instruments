@@ -36,7 +36,7 @@
 
 
     "songcraft_instruments.disclaimer.title": "Disclaimer!",
-    "songcraft_instruments.disclaimer.content": "SongCraft Instruments is an unofficial, fan-made mod. It is not affiliated with or endorsed by any of the games or companies whose instruments and sounds it features: Genshin Impact (HoYoverse), Guild Wars 2 (ArenaNet), Final Fantasy XIV (Square Enix), Sky: Children of the Light (thatgamecompany), Heartopia (XD) and Where Winds Meet (Everstone Studio, NetEase Games).\n\nAll assets from these games, such as sounds and images, belong to their respective owners. The credits and source of every sound are in CREDITS.md, inside the mod file and on its GitHub page.\n\nAs the user, you are responsible for your actions in the game, including playing and sharing songs that may be protected by copyright.",
+    "songcraft_instruments.disclaimer.content": "SongCraft Instruments is an unofficial, fan-made mod. It is not affiliated with or endorsed by any of the games or companies whose instruments and sounds it features: Genshin Impact (HoYoverse), Guild Wars 2 (ArenaNet), Final Fantasy XIV (Square Enix), Sky: Children of the Light (thatgamecompany), Heartopia (XD) and Where Winds Meet (Everstone Studio, NetEase Games).\n\nAll sounds from these games belong to their respective owners. The credits and source of every sound are in CREDITS.md, inside the mod file and on its GitHub page.\n\nAs the user, you are responsible for your actions in the game, including playing and sharing songs that may be protected by copyright.",
 
 
     "button.songcraft_instruments.stop_music_on_play.tooltip": "When you or other players within %s blocks of range play an instrument, Minecraft's background music will stop.",
@@ -78,7 +78,7 @@
     "button.songcraft_instruments.midi_true_pitch.tooltip": "On: notes play at the sound's real pitch, so a bass sounds low and a flute high. Off: every sound starts at C3",
     "button.songcraft_instruments.midi_out_of_range": "Past Range",
     "button.songcraft_instruments.midi_out_of_range.stretch": "Stretch",
-    "button.songcraft_instruments.midi_out_of_range.stretch.tooltip": "Notes past the samples stretch the nearest one higher or lower, as far as it can go. Notes beyond that are skipped",
+    "button.songcraft_instruments.midi_out_of_range.stretch.tooltip": "Notes past the samples stretch the nearest one as far as it can go. Notes beyond that are skipped",
     "button.songcraft_instruments.midi_out_of_range.fold": "Fold",
     "button.songcraft_instruments.midi_out_of_range.fold.tooltip": "Notes up to an octave past the samples stretch the nearest one. Notes further out move by octaves into that range",
     "button.songcraft_instruments.midi_out_of_range.ignore": "Ignore",

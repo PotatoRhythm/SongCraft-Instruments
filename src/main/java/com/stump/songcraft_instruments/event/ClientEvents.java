@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderHighlightEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.GameShuttingDownEvent;
@@ -48,6 +49,15 @@ public class ClientEvents {
     @SubscribeEvent
     public static void hideHudChat(final RenderGuiOverlayEvent.Pre event) {
         if (event.getOverlay() == VanillaGuiOverlay.CHAT_PANEL.type() && InstrumentScreen.getCurrentScreen(MINECRAFT).isPresent())
+            event.setCanceled(true);
+    }
+
+
+    // A player playing an instrument can't interact with blocks, so no block outline is shown
+    @SubscribeEvent
+    public static void hideBlockOutline(final RenderHighlightEvent.Block event) {
+        final Player player = MINECRAFT.player;
+        if (player != null && InstrumentOpenProvider.isOpen(player))
             event.setCanceled(true);
     }
 

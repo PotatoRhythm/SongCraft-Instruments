@@ -18,7 +18,7 @@ public class ColorSetImportCommand {
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(
-                Commands.literal("gicolorimport")
+                Commands.literal("sccolorimport")
                     .then(Commands.argument("encoded", StringArgumentType.greedyString())
                             .executes(ctx -> {
                                 CommandSourceStack source = ctx.getSource();

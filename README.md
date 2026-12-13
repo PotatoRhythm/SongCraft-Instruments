@@ -5,49 +5,41 @@ Instruments!?
 This mod is a heavily modified continuation of the Genshin Instruments and Even More Instruments! mods. It includes most content from the original mods + many new instruments and features.
 
 ## New Features:
-- Players now have the option to hear their own notes after they reach the server. This allows syncing with other players with high latency.
+**Sounds**
 - Added sounds from GW2, FFXIV, Heartopia, Where Winds Meet, and Sky: Children of the Light
-- Reworked the record system and added group recording
-- Several new instrument items including the instruments from Guild Wars 2.
-- Added Jianpu and Guild Wars 2 style button icons.
-- Notes can now be manually dampened to shorten them.
-- Customizable note particle system.
-- Speaker block that can be connected to instruments and looper.
-- Updated UI for quick access to volume and sound type options while playing music.
+- Several new instrument items including instruments from Guild Wars 2.
 - Balanced instrument volume levels and increased range.
+- Sound Physics Remastered support.
+
+**Playing**
+- Players now have the option to hear their own notes after they reach the server. This allows syncing with other players with high latency.
+- Notes can now be manually dampened to shorten them.
+- Updated UI for quick access to volume and sound type options while playing music.
 - Octave Swap control mode added.
 - Heartopia control mode added.
-- Various other minor changes and fixes.
+- MIDI sustain pedal support and other MIDI improvements.
+
+**Visuals**
+- Added Jianpu and Guild Wars 2 style button icons.
+- Customizable note particle system with color set sharing.
+- Many new animations.
+
+**Recording, Looper and Speakers**
+- Reworked the record system and added group recording
+- Records can be erased to reuse them.
+- Updated record import and export commands, with compression that greatly reduces file size.
+- Looper volume control.
+- Speaker block that can be connected to instruments and looper.
+- Looper and speaker boats, rafts and minecarts.
+
+Plus various other minor changes and fixes.
 
 ## New Instrument Items:
-- Microphone
-- Drum Set
-- Electric guitar
-- Bass guitar
-- Harp
-- Cello
-- Double Bass
-- Steel Drum
-- Concertina
-- Flute
-- Xiao
-- Drum
-- Kalimba
-- Ocarina
-- Animal Call
-- Synth
-- Bell
-- Guild Wars 2 Musical Bass Guitar
-- Guild Wars 2 Musical Verdarach
-- Guild Wars 2 sounds, as sound options on the instruments above:
-  - Harp: Musical Harp, Musical Minstrel
-  - Guitar: Musical Lute
-  - Flute: Flute
-  - Trombone: Mariner's Horn
-  - Bell: Magnanimous Choir Bell, Unbreakable Choir Bell
-  - Keyboard: Ornate Grand Piano, Pipe Organ, Quaggan Organ
-  - Drumset: Black Lion Drum Set
-  - Drum: Musical Frame Drum
+- **Strings:** Electric Guitar, Bass Guitar, Harp, Cello, Double Bass
+- **Winds:** Flute, Xiao, Ocarina, Concertina, Animal Call
+- **Percussion:** Drum Set, Drum, Steel Drum, Kalimba, Bell
+- **Keys and Vocals:** Synth, Microphone
+- **Guild Wars 2:** Musical Bass Guitar, Musical Verdarach
 
 ## Commands / Config:
 **Commands**
@@ -56,6 +48,7 @@ This mod is a heavily modified continuation of the Genshin Instruments and Even 
 - `/screcord files` — Lists your record files
 - `/screcord stats` — Shows how many recordings are stored and their size (operators)
 - `/screcord cleanup <days>` — Deletes recordings no record has been seen with in that many days (operators)
+- `/sccolorimport <code>` — Imports a shared particle color set. Clicking a color set someone shared in chat runs this for you
 
 **Server config**
 - `max_notes` (default `1000000`) — The most notes one record can hold, including imports. -1 for no limit
@@ -75,4 +68,4 @@ This mod is a heavily modified continuation of the Genshin Instruments and Even 
 ## License
 This mod is based on Genshin Instruments and Even More Instruments!, which are licensed under **GNU GPL v3**.  
 This fork's code is also licensed under **GNU GPL v3**.  
-Its assets (sounds, models and textures) are not covered by the GPL: each keeps the licence or copyright of its source, as listed in [CREDITS.md](CREDITS.md).
+Its sounds are not covered by the GPL: each keeps the licence or copyright of its source, as listed in [CREDITS.md](CREDITS.md).

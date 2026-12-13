@@ -181,7 +181,7 @@ public final class ColorSetManager {
                         .withBold(true)
                         .withClickEvent(new ClickEvent(
                                 ClickEvent.Action.RUN_COMMAND,
-                                "/gicolorimport " + encoded
+                                "/sccolorimport " + encoded
                         ))
                         .withHoverEvent(new HoverEvent(
                                 HoverEvent.Action.SHOW_TEXT,

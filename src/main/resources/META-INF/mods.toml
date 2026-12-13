@@ -30,7 +30,6 @@ logoFile="icon.png" #optional
 credits='''A continuation of StavWasPlayZ's Genshin Instruments and Even More Instruments! mods
 Models and textures by GenMode (https://modrinth.com/user/GenMode), Apollo, Solfist and StavWasPlayZ
 Game instrument sounds belong to their respective owners; see CREDITS.md and the in-game sound credits
-Inspired by Specy's AMAZING music app - https://specy.github.io/genshinMusic
 ''' #optional
 # A text field displayed in the mod UI
 authors="${mod_authors}" #optional
