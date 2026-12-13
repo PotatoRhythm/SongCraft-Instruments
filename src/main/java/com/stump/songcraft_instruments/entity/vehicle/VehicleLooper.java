@@ -51,12 +51,17 @@ public class VehicleLooper implements Container, LooperPlayback.Host {
         DATA_PLAYING = 0,
         DATA_LOOPING = 1,
         DATA_STATUS = 2,
-        // In seconds, as container data is synced as shorts
+        // In seconds, as container data is synced as shorts. Split into the low 15 bits and the rest,
+        // as a recording may be up to a day long, past what one short holds
         DATA_ELAPSED = 3,
         DATA_LENGTH = 4,
         // In percent
         DATA_VOLUME = 5,
-        DATA_COUNT = 6;
+        DATA_ELAPSED_HIGH = 6,
+        DATA_LENGTH_HIGH = 7,
+        DATA_COUNT = 8;
+    /** How many bits of a value the low data slot holds */
+    public static final int DATA_LOW_BITS = 15;
 
     private final Entity vehicle;
     private final LooperPlayback playback;
@@ -83,11 +88,10 @@ public class VehicleLooper implements Container, LooperPlayback.Host {
                 case DATA_PLAYING -> playing ? 1 : 0;
                 case DATA_LOOPING -> looping ? 1 : 0;
                 case DATA_STATUS -> getStatus();
-                case DATA_ELAPSED -> ticks / 20;
-                case DATA_LENGTH -> {
-                    final Recording recording = getRecording();
-                    yield (recording == null) ? 0 : recording.length() / 20;
-                }
+                case DATA_ELAPSED -> lowBits(ticks / 20);
+                case DATA_ELAPSED_HIGH -> highBits(ticks / 20);
+                case DATA_LENGTH -> lowBits(getLengthSeconds());
+                case DATA_LENGTH_HIGH -> highBits(getLengthSeconds());
                 case DATA_VOLUME -> volumeControls.getVolume();
                 default -> 0;
             };
@@ -99,6 +103,23 @@ public class VehicleLooper implements Container, LooperPlayback.Host {
             return DATA_COUNT;
         }
     };
+
+    private int getLengthSeconds() {
+        final Recording recording = getRecording();
+        return (recording == null) ? 0 : recording.length() / 20;
+    }
+    private static int lowBits(final int value) {
+        return value & ((1 << DATA_LOW_BITS) - 1);
+    }
+    private static int highBits(final int value) {
+        return value >>> DATA_LOW_BITS;
+    }
+    /**
+     * @return The value synced in a low and high data slot
+     */
+    public static int combineData(final int low, final int high) {
+        return (high << DATA_LOW_BITS) | (low & ((1 << DATA_LOW_BITS) - 1));
+    }
 
     public VehicleLooper(final Entity vehicle) {
         this.vehicle = vehicle;

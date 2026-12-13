@@ -18,6 +18,7 @@ import com.stump.songcraft_instruments.sound.registrar.HeldNoteSoundRegistrar;
 import com.stump.songcraft_instruments.sound.registrar.NoteSoundRegistrar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -229,7 +230,7 @@ public class LooperPlayback {
 
         S2CNoteReleasePacket.sendToLevel(
             new S2CNoteReleasePacket(Optional.empty(), getPerformerInitiatorID(note[Recording.PERFORMER]),
-                sound, note[Recording.PITCH]),
+                sound, NoteSoundMetadata.clampPitch(note[Recording.PITCH])),
             (ServerLevel) looper.getHostLevel()
         );
     }
@@ -255,10 +256,11 @@ public class LooperPlayback {
         if (instrumentId == null)
             return null;
 
+        // Imported records may hold any values; keep them to what a player could have recorded
         return new NoteSoundMetadata(
             looper.getSoundPos(),
-            note[Recording.PITCH],
-            note[Recording.VOLUME] * looper.getVolume() / LooperVolumeControls.MAX_VOLUME,
+            NoteSoundMetadata.clampPitch(note[Recording.PITCH]),
+            Mth.clamp(note[Recording.VOLUME], 0, NoteSoundMetadata.MAX_VOLUME) * looper.getVolume() / LooperVolumeControls.MAX_VOLUME,
             note[Recording.PARTICLE_COLOR],
             instrumentId, Optional.empty()
         );

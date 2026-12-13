@@ -127,7 +127,12 @@ public class LooperUtil {
         if (looperData.isEmpty())
             return null;
 
-        final LooperBlockEntity looperBE = getFromPos(level, LooperUtil.getLooperPos(looperData));
+        // An unloaded looper is out of reach for now, not gone; and looking it up would load its chunk
+        final BlockPos looperPos = LooperUtil.getLooperPos(looperData);
+        if (looperPos == null || !level.isLoaded(looperPos))
+            return null;
+
+        final LooperBlockEntity looperBE = getFromPos(level, looperPos);
 
         if (looperBE == null || getConnectionIds(looperData).stream().noneMatch(looperBE.connections()::has)) {
             onInvalid.run();
@@ -181,7 +186,13 @@ public class LooperUtil {
             getConnectionIds(looperTag).forEach(lbe.connections()::removeByConnectionId);
     }
 
+    /**
+     * @return The looper at the position, or null if there is none or its chunk isn't loaded (which this never loads)
+     */
+    @Nullable
     public static LooperBlockEntity getFromPos(final Level level, final BlockPos pos) {
+        if (pos == null || !level.isLoaded(pos))
+            return null;
         return (level.getBlockEntity(pos) instanceof LooperBlockEntity lbe) ? lbe : null;
     }
 

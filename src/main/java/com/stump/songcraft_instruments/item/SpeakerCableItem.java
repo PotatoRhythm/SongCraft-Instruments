@@ -143,6 +143,9 @@ public class SpeakerCableItem extends Item {
      */
     @Nullable
     private static BlockEntity getSource(Level level, BlockPos sourcePos) {
+        // Never loads the chunk of a source selected far away (or in another dimension)
+        if (!level.isLoaded(sourcePos))
+            return null;
         final BlockEntity be = level.getBlockEntity(sourcePos);
         return (be instanceof InstrumentBlockEntity || be instanceof LooperBlockEntity) ? be : null;
     }

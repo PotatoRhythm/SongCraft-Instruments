@@ -6,13 +6,45 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
-          "condition": "survives_explosion"
+          "condition": "minecraft:survives_explosion"
         }
       ],
       "entries": [
         {
-          "type": "item",
+          "type": "minecraft:item",
           "name": "songcraft_instruments:keyboard_stand"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "songcraft_instruments:keyboard_stand",
+          "properties": {
+            "has_keyboard": "true"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "songcraft_instruments:keyboard",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "source": "block_entity",
+              "ops": [
+                {
+                  "source": "DyeColor",
+                  "target": "DyeColor",
+                  "op": "replace"
+                }
+              ]
+            }
+          ]
         }
       ],
       "rolls": 1.0

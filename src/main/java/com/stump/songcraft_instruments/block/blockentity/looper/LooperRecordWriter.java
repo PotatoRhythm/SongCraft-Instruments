@@ -65,7 +65,8 @@ public class LooperRecordWriter {
      */
     public void writeRelease(NoteSound sound, int pitch, ResourceLocation instrumentId, int timestamp, UUID performer) {
         final RecordingBuilder draft = looper.getDraft();
-        if (draft == null)
+        // Stops are held to the note limit too, so that they can't grow a record without end
+        if (draft == null || isCapped(looper.getLevel()))
             return;
 
         draft.addRelease(timestamp, getPerformerIndex(draft, performer), pitch,
@@ -76,7 +77,7 @@ public class LooperRecordWriter {
 
     public void writeDampen(int timestamp, UUID performer) {
         final RecordingBuilder draft = looper.getDraft();
-        if (draft == null)
+        if (draft == null || isCapped(looper.getLevel()))
             return;
 
         draft.addDampen(timestamp, getPerformerIndex(draft, performer));
@@ -133,8 +134,13 @@ public class LooperRecordWriter {
         final Recording backing = looper.session().getBacking();
         final int noteCount = draft.noteCount() + ((backing != null) ? backing.noteCount() : 0);
 
+        // The instrument and sound type palettes are merged when recording over a record, and a file holds a limited number
+        final int paletteSize = draft.paletteSize() + ((backing != null)
+            ? Math.max(backing.instrumentIds().size(), backing.soundTypes().size()) : 0);
+
         final int cap = ModServerConfigs.RECORD_MAX_NOTES.get();
         return ((cap >= 0) && (noteCount >= cap))
+            || (paletteSize >= RecordingCodec.MAX_STRING_PALETTE - 1)
             || (looper.getTicks() > RecordingCodec.MAX_TICK);
     }
 }

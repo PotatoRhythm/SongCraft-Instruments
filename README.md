@@ -38,11 +38,12 @@ This mod is a heavily modified continuation of the Genshin Instruments and Even 
 - Synth
 - Bell
 - Guild Wars 2 Musical Bass Guitar
+- Guild Wars 2 Musical Verdarach
 - Guild Wars 2 sounds, as sound options on the instruments above:
   - Harp: Musical Harp, Musical Minstrel
   - Guitar: Musical Lute
   - Flute: Flute
-  - Trombone: Mariner's Horn, Musical Verdarach
+  - Trombone: Mariner's Horn
   - Bell: Magnanimous Choir Bell, Unbreakable Choir Bell
   - Keyboard: Ornate Grand Piano, Pipe Organ, Quaggan Organ
   - Drumset: Black Lion Drum Set

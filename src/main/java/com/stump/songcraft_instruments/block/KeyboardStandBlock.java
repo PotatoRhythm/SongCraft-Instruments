@@ -13,7 +13,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -160,6 +159,15 @@ public class KeyboardStandBlock extends AbstractInstrumentBlock implements Simpl
     }
 
     /**
+     * Taking the keyboard off the stand takes the instrument away as well
+     */
+    @Override
+    protected boolean isInstrumentRemoved(final BlockState state, final BlockState newState) {
+        return super.isInstrumentRemoved(state, newState)
+            || (state.getValue(HAS_KEYBOARD) && !newState.getValue(HAS_KEYBOARD));
+    }
+
+    /**
      * Breaking the keyboard part only takes the keyboard off the stand.
      * Breaking the stand part breaks both.
      */
@@ -167,10 +175,11 @@ public class KeyboardStandBlock extends AbstractInstrumentBlock implements Simpl
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos,
             Player player, boolean willHarvest, FluidState fluid) {
 
+        // Breaking the whole stand drops the keyboard through the loot table, as an explosion would
         if (state.getValue(HAS_KEYBOARD)) {
-            dropKeyboard(level, pos, player);
-
             if (isTargetingKeyboard(state, pos, player)) {
+                dropKeyboard(level, pos, player);
+
                 // The stand holds the keyboard's connections; they go with the keyboard
                 final BlockEntity be = level.getBlockEntity(pos);
                 if (!level.isClientSide && be != null) {
@@ -198,7 +207,7 @@ public class KeyboardStandBlock extends AbstractInstrumentBlock implements Simpl
             keyboard.getOrCreateTag().putInt("DyeColor", stand.getDyeColor());
         }
 
-        level.addFreshEntity(new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(), keyboard));
+        Block.popResource(level, pos, keyboard);
     }
 
     /**

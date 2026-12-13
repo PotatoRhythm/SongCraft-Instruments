@@ -1,5 +1,6 @@
 package com.stump.songcraft_instruments.networking.packet.instrument.util;
 
+import com.stump.songcraft_instruments.block.partial.InstrumentBlockEntity;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
 import com.stump.songcraft_instruments.event.InstrumentOpenStateChangedEvent;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
@@ -222,6 +223,14 @@ public class InstrumentPacketUtil {
 
         // Release anything still held on the instrument's speakers, while the open instrument is still known
         SpeakerUtil.releaseHeldNotes(player);
+
+        // The block instrument no longer counts the player as one of its users
+        if (!InstrumentOpenProvider.isItem(player)) {
+            final BlockPos instrumentPos = InstrumentOpenProvider.getBlockPos(player);
+            if (instrumentPos != null && player.level().isLoaded(instrumentPos)
+                    && player.level().getBlockEntity(instrumentPos) instanceof InstrumentBlockEntity ibe)
+                ibe.users.remove(player.getUUID());
+        }
 
         // Update the capability on server
         InstrumentOpenProvider.setClosed(player);

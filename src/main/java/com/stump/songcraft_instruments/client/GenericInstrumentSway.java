@@ -8,6 +8,7 @@ import com.stump.songcraft_instruments.client.gui.instrument.animalcall.AnimalCa
 import com.stump.songcraft_instruments.client.gui.instrument.drumset.DrumsetScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.flute.FluteScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.gw2_bass.Gw2BassScreen;
+import com.stump.songcraft_instruments.client.gui.instrument.gw2_verdarach.Gw2VerdarachScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.microphone.MicrophoneScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.microphone.MicrophoneStandScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.nightwind_horn.NightwindHornScreen;
@@ -85,6 +86,7 @@ public class GenericInstrumentSway {
         AnimalCallScreen.INSTRUMENT_ID,
         TromboneScreen.INSTRUMENT_ID,
         NightwindHornScreen.INSTRUMENT_ID,
+        Gw2VerdarachScreen.INSTRUMENT_ID,
         ViolinScreen.INSTRUMENT_ID
     );
 

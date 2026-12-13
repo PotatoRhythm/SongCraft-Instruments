@@ -6,13 +6,30 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
-          "condition": "minecraft:survives_explosion"
+          "condition": "minecraft:block_state_property",
+          "block": "songcraft_instruments:drumset",
+          "properties": {
+            "part": "controller"
+          }
         }
       ],
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "songcraft_instruments:drumset"
+          "name": "songcraft_instruments:drumset",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "source": "block_entity",
+              "ops": [
+                {
+                  "source": "DyeColor",
+                  "target": "DyeColor",
+                  "op": "replace"
+                }
+              ]
+            }
+          ]
         }
       ],
       "rolls": 1.0

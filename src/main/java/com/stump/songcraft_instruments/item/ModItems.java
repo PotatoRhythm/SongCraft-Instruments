@@ -242,6 +242,11 @@ public class ModItems {
                             (player) -> sendOpenPacket(player, loc("gw2_bass"))
                 )
         ),
+        GW2_VERDARACH = register("gw2_verdarach", () ->
+                new Gw2VerdarachItem(
+                            (player) -> sendOpenPacket(player, loc("gw2_verdarach"))
+                )
+        ),
 
         LOOPER = registerBlockItem(
                 ModBlocks.LOOPER,

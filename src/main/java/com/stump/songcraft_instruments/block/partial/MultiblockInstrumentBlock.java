@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -180,45 +182,105 @@ public abstract class MultiblockInstrumentBlock extends AbstractInstrumentBlock 
 
     private void breakMultiblock(Level level, BlockPos pos, Player player) {
         BlockPos controller = getController(level, pos);
+        BlockState controllerState = level.getBlockState(controller);
+        if (!controllerState.is(this)) return;
 
         if (!ACTIVE_BREAKS.add(controller)) return;
 
         try {
-            BlockState controllerState = level.getBlockState(controller);
-            Direction facing = controllerState.getValue(FACING);
-
-            List<BlockPos> toBreak = new ArrayList<>();
-
-            // collect all parts
-            for (BlockPos local : getLayoutOffsets()) {
-                toBreak.add(controller.offset(rotate(facing, local)));
-            }
-            toBreak.add(controller);
-
             // drop item once
-            if (player != null && !player.isCreative()) {
-                ItemStack stack = new ItemStack(getDropItem());
+            if (player != null && !player.isCreative() && !level.isClientSide)
+                dropInstrument(level, controller);
 
-                BlockEntity be = level.getBlockEntity(controller);
-
-                if (be instanceof InstrumentBlockEntity instrument) {
-                    CompoundTag tag = stack.getOrCreateTag();
-                    tag.putInt("DyeColor", instrument.getDyeColor());
-                }
-
-                Block.popResource(level, controller, stack);
-            }
-
-            // remove all blocks, leaving the water they held
-            for (BlockPos p : toBreak) {
-                if (level.getBlockState(p).getBlock() == this) {
-                    level.setBlock(p, level.getFluidState(p).createLegacyBlock(), 3);
-                }
-            }
-
+            removeParts(level, controller, controllerState.getValue(FACING), null);
         } finally {
             ACTIVE_BREAKS.remove(controller);
         }
+    }
+
+    /**
+     * When a part is removed other than by a player (an explosion, a command or another mod),
+     * the rest of the instrument goes with it, so no half instrument is left behind.
+     * The instrument drops once: by its loot table if the controller itself was destroyed, or here otherwise.
+     */
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide && !state.is(newState.getBlock()))
+            breakRestOfMultiblock(level, pos, state);
+
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    private void breakRestOfMultiblock(Level level, BlockPos removedPos, BlockState removedState) {
+        final BlockPos controller = getController(level, removedPos);
+
+        // Already being broken as a whole
+        if (!ACTIVE_BREAKS.add(controller)) return;
+
+        try {
+            final boolean controllerRemoved = controller.equals(removedPos);
+            final BlockState controllerState = controllerRemoved ? removedState : level.getBlockState(controller);
+            final boolean controllerStands = !controllerRemoved && isPartOf(level, controller, controller);
+
+            if (controllerStands && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS))
+                dropInstrument(level, controller);
+
+            final Direction facing = controllerState.is(this)
+                ? controllerState.getValue(FACING)
+                : removedState.getValue(FACING);
+            removeParts(level, controller, facing, removedPos);
+        } finally {
+            ACTIVE_BREAKS.remove(controller);
+        }
+    }
+
+    /**
+     * Pops the instrument's item, keeping its dye, at the controller
+     */
+    private void dropInstrument(Level level, BlockPos controller) {
+        ItemStack stack = new ItemStack(getDropItem());
+
+        BlockEntity be = level.getBlockEntity(controller);
+
+        if (be instanceof InstrumentBlockEntity instrument) {
+            CompoundTag tag = stack.getOrCreateTag();
+            tag.putInt("DyeColor", instrument.getDyeColor());
+        }
+
+        Block.popResource(level, controller, stack);
+    }
+
+    /**
+     * Removes the parts of the instrument (but not other instruments' parts), leaving the water they held
+     * @param skip A position not to touch, as it is already being removed. Null for none.
+     */
+    private void removeParts(Level level, BlockPos controller, Direction facing, @Nullable BlockPos skip) {
+        List<BlockPos> toBreak = new ArrayList<>();
+
+        // collect all parts
+        for (BlockPos local : getLayoutOffsets()) {
+            toBreak.add(controller.offset(rotate(facing, local)));
+        }
+        toBreak.add(controller);
+
+        for (BlockPos p : toBreak) {
+            if (!p.equals(skip) && isPartOf(level, p, controller)) {
+                level.setBlock(p, level.getFluidState(p).createLegacyBlock(), 3);
+            }
+        }
+    }
+
+    /**
+     * @return Whether the block at {@code pos} is a part of the instrument controlled at {@code controller}
+     */
+    private boolean isPartOf(Level level, BlockPos pos, BlockPos controller) {
+        final BlockState state = level.getBlockState(pos);
+        if (!state.is(this))
+            return false;
+
+        return (state.getValue(PART) == Part.CONTROLLER)
+            ? pos.equals(controller)
+            : controller.equals(getController(level, pos));
     }
 
     public BlockPos getController(Level level, BlockPos pos) {

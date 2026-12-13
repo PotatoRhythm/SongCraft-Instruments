@@ -53,7 +53,11 @@ public final class RecordingCodec {
      * The most a note takes encoded, plus room for the palettes. Bounds how far a file with a note limit may decompress.
      */
     private static final long MAX_BYTES_PER_NOTE = 40, MAX_HEADER_BYTES = 1024 * 1024;
-    private static final int MAX_STRING_PALETTE = 4096, MAX_PERFORMERS = 1024, MAX_PERFORMER_COLORS = 64,
+    /**
+     * The most strings a palette may hold, and how long each may be (as {@code writeUTF} writes them)
+     */
+    public static final int MAX_STRING_PALETTE = 4096, MAX_STRING_LENGTH = 256;
+    private static final int MAX_PERFORMERS = 1024, MAX_PERFORMER_COLORS = 64,
         MAX_COLORS = 65536;
 
     private static final int

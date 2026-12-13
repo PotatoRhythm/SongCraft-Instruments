@@ -67,10 +67,10 @@ public class LooperVehicleMenu extends AbstractContainerMenu {
         return data.get(VehicleLooper.DATA_STATUS);
     }
     public int getElapsedSeconds() {
-        return data.get(VehicleLooper.DATA_ELAPSED);
+        return VehicleLooper.combineData(data.get(VehicleLooper.DATA_ELAPSED), data.get(VehicleLooper.DATA_ELAPSED_HIGH));
     }
     public int getLengthSeconds() {
-        return data.get(VehicleLooper.DATA_LENGTH);
+        return VehicleLooper.combineData(data.get(VehicleLooper.DATA_LENGTH), data.get(VehicleLooper.DATA_LENGTH_HIGH));
     }
     public int getVolume() {
         return data.get(VehicleLooper.DATA_VOLUME);

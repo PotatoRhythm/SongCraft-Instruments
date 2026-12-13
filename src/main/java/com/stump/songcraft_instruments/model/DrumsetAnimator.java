@@ -26,7 +26,7 @@ import java.util.Optional;
 /**
  * <p>Moves the parts of the drumset model along with its {@link DrumsetMotion}, as the drumset renders.</p>
  * Every part moves about where it really is in the model: drums swell from their middle, cymbals tilt on top of
- * their stand, toms rock on their arm and pedals hinge at the heel. Those points are measured from the model
+ * their stand, toms bob on their arm and pedals hinge at the heel. Those points are measured from the model
  * itself, so they stay right if the model is changed, as long as its bones keep their names.
  * <p>
  * The pedals are single bones, so their moving parts are told apart by their shape:
@@ -63,12 +63,14 @@ public class DrumsetAnimator {
      * The bass drum lies on its side and swells about its bottom, so it doesn't sink into the floor;
      * it only swells up by half as much, to not push into the toms mounted on it.
      */
-    private static final float[] DRUM_SWELL = {0.045f, 0.06f, 0.055f, 0.055f, 0.05f},
-        DRUM_SQUASH = {0.03f, 0.06f, 0.05f, 0.05f, 0.05f},
-        DRUM_DIP = {0, 0.3f / 16, 0, 0, 0.2f / 16};
+    private static final float[] DRUM_SWELL = {0.045f, 0.06f, 0.035f, 0.035f, 0.032f},
+        DRUM_SQUASH = {0.03f, 0.06f, 0.03f, 0.03f, 0.03f},
+        DRUM_DIP = {0, 0.3f / 16, 0, 0, 0.12f / 16};
     private static final float KICK_DRUM_RISE = 0.5f;
-    /** How far the mounted toms rock on their arm on a full stroke */
-    private static final float TOM_ROCK_ANGLE = rad(3.5f);
+    /**
+     * How far the mounted toms dip down on their arm on a full stroke, and how far they tilt along with it
+     */
+    private static final float TOM_DIP = 0.1f / 16, TOM_ROCK_ANGLE = rad(1f);
     /** How far each cymbal tilts on a full stroke, in the order of the cymbals */
     private static final float[] CYMBAL_ANGLE = {rad(8), rad(8), rad(4), rad(5), rad(3.5f)};
     /** How high the top hi-hat cymbal lifts when open */
@@ -171,13 +173,28 @@ public class DrumsetAnimator {
         poseStack.translate(-pivot.x, -pivot.y, -pivot.z);
     }
 
+    /**
+     * Bobs a mounted tom on its arm.
+     * Its shell swells together with its rims and lugs, so it doesn't push through them, and away from the arm.
+     */
     private void rockTom(final PoseStack poseStack, final int tom) {
         final Vector3f pivot = geometry.tomPivots[tom], away = geometry.tomDirections[tom];
         if (pivot == null)
             return;
 
-        rotateAbout(poseStack, pivot, dipAxis(away), TOM_ROCK_ANGLE * clamp(motion.tomRock(tom), -1.4f, 1.4f));
+        final float rock = clamp(motion.tomRock(tom), -1.4f, 1.4f);
+        poseStack.translate(0, -TOM_DIP * rock, 0);
+        rotateAbout(poseStack, pivot, dipAxis(away), TOM_ROCK_ANGLE * rock);
+
+        final int drum = DrumsetMotion.TOM_1 + tom;
+        final Vector3f swellPivot = geometry.tomSwellPivots[tom];
+        final float pulse = clamp(motion.drumPulse(drum), -1, 1.4f);
+        final float swell = 1 + DRUM_SWELL[drum] * pulse, squash = 1 - DRUM_SQUASH[drum] * pulse;
+        poseStack.translate(swellPivot.x, swellPivot.y, swellPivot.z);
+        poseStack.scale(swell, squash, swell);
+        poseStack.translate(-swellPivot.x, -swellPivot.y, -swellPivot.z);
     }
+
 
     private void tiltCymbal(final PoseStack poseStack, final int cymbal, final @Nullable CymbalCenter center) {
         if (center == null)
@@ -296,6 +313,8 @@ public class DrumsetAnimator {
 
         final Vector3f[] drumPivots = new Vector3f[DrumsetMotion.DRUM_COUNT];
         final Vector3f[] tomPivots = new Vector3f[TOM_MOUNT_BONES.length], tomDirections = new Vector3f[TOM_MOUNT_BONES.length];
+        /** Where each mounted tom swells from: its bottom, on the side facing its arm */
+        final Vector3f[] tomSwellPivots = new Vector3f[TOM_MOUNT_BONES.length];
         final CymbalCenter[] cymbalCenters = new CymbalCenter[DrumsetMotion.CYMBAL_COUNT];
         /** Where each cymbal is in the model, for players to look towards */
         final Vec3[] cymbalModelCenters = new Vec3[DrumsetMotion.CYMBAL_COUNT];
@@ -343,12 +362,12 @@ public class DrumsetAnimator {
                 final Vector3f shellCenter = shellBounds.center();
 
                 // Hang from the top of the arm, or from the top of the shell without one
-                final Vector3f pivot;
-                final Bounds armBounds = arm.map(Bounds::of).orElse(Bounds.EMPTY);
+                Vector3f pivot;
+                final Bounds armBounds = arm.map((bone) -> inSpaceOf(mount.get(), bone, Bounds.of(bone)))
+                    .orElse(Bounds.EMPTY);
                 if (!armBounds.isEmpty()) {
-                    final Vector3f armTop = armBounds.center();
-                    armTop.y = armBounds.max.y;
-                    pivot = toBone(mount.get(), toModel(arm.get(), armTop));
+                    pivot = armBounds.center();
+                    pivot.y = armBounds.max.y;
                 } else {
                     pivot = new Vector3f(shellCenter.x, shellBounds.max.y, shellCenter.z);
                 }
@@ -357,9 +376,21 @@ public class DrumsetAnimator {
                 if (away == null)
                     continue;
 
+                // Clamped to the end of the arm on its side
+                if (!armBounds.isEmpty())
+                    pivot = new Vector3f(pivot).add(new Vector3f(away).mul(armBounds.extentAlong(away)));
+
+                // The whole tom swells from its bottom on the side facing the arm, its rims and lugs with it
+                final Bounds tomBounds = Bounds.of(mount.get());
+                final Vector3f swellPivot = tomBounds.center().sub(new Vector3f(away).mul(tomBounds.extentAlong(away)));
+                swellPivot.y = tomBounds.min.y;
+
                 tomPivots[tom] = pivot;
                 tomDirections[tom] = away;
+                tomSwellPivots[tom] = swellPivot;
                 boneRoles.put(mount.get(), new Role(Part.TOM_MOUNT, tom));
+                // Swelled along with the rest of the tom
+                boneRoles.remove(shell.get());
             }
         }
 
@@ -577,6 +608,32 @@ public class DrumsetAnimator {
         Vector3f center() {
             return new Vector3f(min).add(max).mul(0.5f);
         }
+
+        /**
+         * @return How far the box reaches from its middle along the given level direction
+         */
+        float extentAlong(final Vector3f direction) {
+            return (Math.abs(direction.x) * (max.x - min.x) + Math.abs(direction.z) * (max.z - min.z)) / 2;
+        }
+
+        List<Vector3f> corners() {
+            final List<Vector3f> corners = new ArrayList<>(8);
+            for (int i = 0; i < 8; i++)
+                corners.add(new Vector3f(
+                    ((i & 1) == 0) ? min.x : max.x, ((i & 2) == 0) ? min.y : max.y, ((i & 4) == 0) ? min.z : max.z
+                ));
+            return corners;
+        }
+    }
+
+    /**
+     * @return The given box in one bone's space, as a box in another bone's space
+     */
+    private static Bounds inSpaceOf(final GeoBone space, final GeoBone from, final Bounds bounds) {
+        final List<Vector3f> points = new ArrayList<>(8);
+        for (final Vector3f corner : bounds.corners())
+            points.add(toBone(space, toModel(from, corner)));
+        return Bounds.of(points);
     }
 
     /**

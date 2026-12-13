@@ -138,9 +138,12 @@ public abstract class MidiController {
                     // Don't block the MIDI thread waiting for it, or each note of a chord
                     // would wait for the previous one's frame and get spread across frames.
                     LogicalSidedProvider.WORKQUEUE.get(LogicalSide.CLIENT).execute(() -> {
+                        // Caught so that one bad message can't crash the game, but logged so it doesn't go unnoticed
                         try {
                             MinecraftForge.EVENT_BUS.post(new MidiEvent(message, timeStamp));
-                        } catch (Exception ignored) {}
+                        } catch (Exception e) {
+                            LOGGER.error("Error handling a MIDI message", e);
+                        }
                     });
                 }
 

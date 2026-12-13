@@ -51,6 +51,7 @@ public class ArtCredits {
         if (credits == null) {
             credits = new HashMap<>();
             credit(ModItems.GW2_BASS.get(), ArtType.MODEL, "Solfist", SOLFIST_RED);
+            credit(ModItems.GW2_VERDARACH.get(), ArtType.MODEL, "Solfist", SOLFIST_RED);
             credit(ModItems.MICROPHONE.get(), ArtType.MODEL, "Apollo", APOLLO_PINK);
             credit(ModItems.MICROPHONE_STAND.get(), ArtType.MODEL, "Apollo", APOLLO_PINK);
             credit(ModItems.DRUMSET.get(), ArtType.MODEL, "Apollo", APOLLO_PINK);
@@ -66,8 +67,6 @@ public class ArtCredits {
                     ModItems.KEYBOARD_STAND.get(), ModItems.KOTO.get(), ModItems.TROMBONE.get(),
                     ModItems.SAXOPHONE.get()))
                 credit(item, ArtType.MODEL, "StavWasPlayZ", WHITE);
-            for (Item item : List.of(ModItems.LOOPER_ADAPTER.get(), ModItems.RECORD_WRITABLE.get()))
-                credit(item, ArtType.SPRITE, "StavWasPlayZ", WHITE);
         }
         return credits;
     }

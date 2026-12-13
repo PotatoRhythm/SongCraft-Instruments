@@ -27,10 +27,9 @@ displayName="${mod_name}" #mandatory
 # A file name (in the root of the mod JAR) containing a logo for display
 logoFile="icon.png" #optional
 # A text field displayed in the mod UI
-credits='''Original mod by StavWasPlayZ
-Lunar Melodies fork by Stump
-Genshin sounds and related assets are directly taken from Genshin Impact, and are Hoyoverse's own property.
-Item texture art made by the awesome GenMode! - https://modrinth.com/user/GenMode
+credits='''A continuation of StavWasPlayZ's Genshin Instruments and Even More Instruments! mods
+Models and textures by GenMode (https://modrinth.com/user/GenMode), Apollo, Solfist and StavWasPlayZ
+Game instrument sounds belong to their respective owners; see CREDITS.md and the in-game sound credits
 Inspired by Specy's AMAZING music app - https://specy.github.io/genshinMusic
 ''' #optional
 # A text field displayed in the mod UI
@@ -44,7 +43,7 @@ authors="${mod_authors}" #optional
 #displayTest="MATCH_VERSION" # MATCH_VERSION is the default if nothing is specified (#optional)
 
 # The description text for the mod (multi line!) (#mandatory)
-description='''Fork of StavWasPlayZ's Genshin Instruments mod that adds server-side audio option and various other changes.'''
+description='''Instruments!? A heavily modified continuation of StavWasPlayZ's Genshin Instruments and Even More Instruments! mods, with many new instruments, sounds from several games, group recording, speakers and more.'''
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
 [[dependencies.${mod_id}]] #optional
     # the modid of the dependency
@@ -66,6 +65,13 @@ description='''Fork of StavWasPlayZ's Genshin Instruments mod that adds server-s
     # This version range declares a minimum of the current minecraft version up to but not including the next major version
     versionRange="${minecraft_version_range}"
     ordering="NONE"
+    side="BOTH"
+# Required for the instruments' models and animations
+[[dependencies.${mod_id}]]
+    modId="geckolib"
+    mandatory=true
+    versionRange="${geckolib_version_range}"
+    ordering="AFTER"
     side="BOTH"
 # Optional integration: instrument notes get reverb and occlusion.
 # Works with both the 1.4.x and 1.5.x sound APIs (the one call that differs is bridged at runtime by

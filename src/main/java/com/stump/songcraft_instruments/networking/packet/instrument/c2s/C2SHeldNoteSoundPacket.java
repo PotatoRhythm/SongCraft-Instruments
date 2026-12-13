@@ -82,7 +82,7 @@ public class C2SHeldNoteSoundPacket extends C2SNotePacket<HeldNoteSound> {
         return phase == HeldSoundPhase.ATTACK;
     }
 
-    protected void sendPlayNotePackets(final ServerPlayer player) {
+    protected void sendPlayNotePackets(final ServerPlayer player, final NoteSoundMetadata meta) {
         HeldNoteSoundPacketUtil.sendPlayerPlayNotePackets(player, sound, meta, phase);
     }
 }

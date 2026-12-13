@@ -37,6 +37,13 @@ public final class RecordingBuilder {
         return notes.isEmpty();
     }
 
+    /**
+     * @return The size of the larger of the instrument ID and sound type palettes
+     */
+    public int paletteSize() {
+        return Math.max(instrumentIds.size(), soundTypes.size());
+    }
+
     public void clear() {
         instrumentIds.clear();
         soundTypes.clear();

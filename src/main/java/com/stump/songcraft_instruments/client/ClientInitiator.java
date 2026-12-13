@@ -9,6 +9,7 @@ import com.stump.songcraft_instruments.client.gui.instrument.electricguitar.Elec
 import com.stump.songcraft_instruments.client.gui.instrument.floralzither.FloralZitherScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.gloriousdrum.AratakisGreatAndGloriousDrumScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.gw2_bass.Gw2BassScreen;
+import com.stump.songcraft_instruments.client.gui.instrument.gw2_verdarach.Gw2VerdarachScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.microphone.MicrophoneScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.microphone.MicrophoneStandScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.nightwind_horn.NightwindHornScreen;
@@ -94,7 +95,8 @@ public class ClientInitiator {
                 Map.entry(BellScreen.INSTRUMENT_ID, BellScreen::create),
                 Map.entry(NoteBlockInstrumentScreen.INSTRUMENT_ID, NoteBlockInstrumentScreen::new),
 
-                Map.entry(Gw2BassScreen.INSTRUMENT_ID, Gw2BassScreen::new)
+                Map.entry(Gw2BassScreen.INSTRUMENT_ID, Gw2BassScreen::new),
+                Map.entry(Gw2VerdarachScreen.INSTRUMENT_ID, Gw2VerdarachScreen::new)
         );
 
     @SubscribeEvent

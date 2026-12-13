@@ -3,7 +3,9 @@ package com.stump.songcraft_instruments.networking.packet.instrument.c2s;
 import com.stump.songcraft_instruments.block.blockentity.looper.LooperConnections;
 import com.stump.songcraft_instruments.block.util.LooperSessionState;
 import com.stump.songcraft_instruments.networking.IModPacket;
+import com.stump.songcraft_instruments.networking.packet.instrument.NoteSoundMetadata;
 import com.stump.songcraft_instruments.networking.packet.instrument.s2c.S2CNoteReleasePacket;
+import com.stump.songcraft_instruments.server.NoteRateLimit;
 import com.stump.songcraft_instruments.sound.NoteSound;
 import com.stump.songcraft_instruments.sound.held.InitiatorID;
 import net.minecraft.network.FriendlyByteBuf;
@@ -53,8 +55,9 @@ public class C2SNoteReleasePacket implements IModPacket {
     public void handle(final Context context) {
         final ServerPlayer player = context.getSender();
 
-        if (player == null)
+        if (player == null || !NoteRateLimit.tryStop(player) || !NoteSoundMetadata.isValidInstrumentId(instrumentId))
             return;
+        final int pitch = NoteSoundMetadata.clampPitch(this.pitch);
 
         // Recorded like a dampen, so the note stops at the same point on playback
         LooperConnections.getGroupSessionLooper(player)

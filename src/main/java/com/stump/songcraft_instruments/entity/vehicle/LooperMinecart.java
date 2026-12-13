@@ -91,10 +91,10 @@ public class LooperMinecart extends AbstractMinecart implements CarriedBlockVehi
         return CarriedBlockVehicle.minecartParticlePos(this);
     }
 
-    // Same as the chest minecart
+    // The looper is 2px taller than a chest, so 2px lower than the chest minecart (8) puts its top level with the chest
     @Override
     public int getDefaultDisplayOffset() {
-        return 8;
+        return 6;
     }
 
     @Override

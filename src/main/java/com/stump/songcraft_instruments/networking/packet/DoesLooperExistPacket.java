@@ -48,6 +48,8 @@ public class DoesLooperExistPacket implements IModPacket {
     @Override
     public void handle(final Context context) {
         final ServerPlayer player = context.getSender();
+        if (player == null)
+            return;
         final Level level = player.level();
 
         // Group participants are part of the session regardless of the instrument they opened
@@ -77,7 +79,14 @@ public class DoesLooperExistPacket implements IModPacket {
                 looperBE = null;
         } else {
             final BlockPos instrumentBlockPos = InstrumentOpenProvider.getBlockPos(player);
-            final BlockEntity instrumentBlockEntity = level.getBlockEntity(instrumentBlockPos);
+            final BlockEntity instrumentBlockEntity = (instrumentBlockPos != null && level.isLoaded(instrumentBlockPos))
+                ? level.getBlockEntity(instrumentBlockPos)
+                : null;
+            // No block instrument open, or it is gone
+            if (instrumentBlockEntity == null) {
+                SCPacketHandler.sendToClient(new LooperUnplayablePacket(), player);
+                return;
+            }
 
             looperBE = LooperUtil.getFromBlockInstrument(level, instrumentBlockEntity);
 

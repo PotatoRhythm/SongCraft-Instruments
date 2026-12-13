@@ -42,7 +42,13 @@ public final class ParticleShareUtil {
         if (!PREFIX.equals(parts[0])) { return null; }
         if (!VERSION.equals(parts[1])) { return null; }
 
-        String name = URLDecoder.decode(parts[2], StandardCharsets.UTF_8);
+        String name;
+        try {
+            name = URLDecoder.decode(parts[2], StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException e) {
+            // A malformed escape, as typed by hand
+            return null;
+        }
 
         String[] colorStrings = parts[3].split("-");
         if (colorStrings.length != 6) { return null; }

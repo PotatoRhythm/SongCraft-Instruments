@@ -83,6 +83,18 @@ public abstract class ModArmPose {
         Gw2BassPlaying::poseArms
     );
 
+    /**
+     * The GW2 Verdarach held up to the mouth, played as in Guild Wars 2.
+     * The arms are posed by {@link com.stump.songcraft_instruments.client.verdarach.VerdarachPlaying#pose}
+     * once the model is posed, crouching included; this only sets them up for when that's skipped.
+     */
+    public static final ArmPose PLAYING_GW2_VERDARACH = ArmPose.create("playing_gw2_verdarach", true,
+        (model, entity, arm) -> {
+            defRightWind(model.rightArm);
+            defLeftWind(model.leftArm);
+        }
+    );
+
     /** The free arm of a player singing with Sky's Aurora voice, raised out to the side */
     public static final ArmPose AURORA_RAISED = ArmPose.create("aurora_raised", false,
         (model, entity, arm) -> MicrophoneSway.raiseArm(model, arm)

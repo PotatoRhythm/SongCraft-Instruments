@@ -605,6 +605,29 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
     }
 
 
+    /**
+     * Drops the inserted record as the looper block is removed, by a player or otherwise (an explosion, a command,
+     * another mod). Unlike {@link #popRecord}, leaves the block state alone, as the block is already gone.
+     * Server only.
+     */
+    public void dropRecordOnRemoval() {
+        playback.stopAndClearHeldSounds();
+        if (recordIn.isEmpty())
+            return;
+
+        final Vec3 popVec = Vec3.atLowerCornerWithOffset(getBlockPos(), 0.5D, 1.01D, 0.5D)
+            .offsetRandom(getLevel().random, 0.7F);
+        final ItemEntity itementity = new ItemEntity(getLevel(), popVec.x(), popVec.y(), popVec.z(), recordIn);
+        itementity.setDefaultPickUpDelay();
+        getLevel().addFreshEntity(itementity);
+
+        recordIn = ItemStack.EMPTY;
+        getPersistentData().remove(RECORD_TAG);
+        updateRecording(null);
+        reset();
+        syncSyncedLooperConnections();
+    }
+
     @Override
     public void setRemoved() {
         super.setRemoved();

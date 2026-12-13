@@ -51,11 +51,20 @@ public class ServerUtil {
                 // Packet in
                 (msg, contextSup) -> {
                     final Context context = contextSup.get();
-                    context.enqueueWork(() ->
-                        msg.handle(context)
-                    );
-
                     context.setPacketHandled(true);
+
+                    // Could not be read; already logged above
+                    if (msg == null)
+                        return;
+
+                    // Errors thrown while handling would otherwise vanish with the queued task
+                    context.enqueueWork(() -> {
+                        try {
+                            msg.handle(context);
+                        } catch (Exception e) {
+                            LOGGER.error("Error handling packet of type {}", packetType.getName(), e);
+                        }
+                    });
                 },
 
                 Optional.of(netDirection)

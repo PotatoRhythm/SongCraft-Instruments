@@ -9,7 +9,7 @@ import java.util.List;
  * <p>How every part of a drumset is moving, as driven by the notes played on it.</p>
  * <ul>
  *     <li>Drums pulse when hit: their shells swell and squash, ringing out over a few wobbles.
- *     The mounted toms also rock on their arm, and jiggle along when the bass drum is kicked.</li>
+ *     The mounted toms also bob on their arm, and jiggle along when the bass drum is kicked.</li>
  *     <li>The bass drum's pedal is stepped on, swinging its beater into the drum, which thumps as the beater lands.</li>
  *     <li>Cymbals tilt down at the edge facing the drummer and wobble around as they ring out.
  *     Crashes alternate between the two crash cymbals.</li>
@@ -49,10 +49,10 @@ public class DrumsetMotion {
 
     /** How fast each drum's shell rings, and how quickly it dies down, in the order of the drums */
     private static final double[] DRUM_RATE = {8.5, 11, 10, 10, 8}, DRUM_DAMPING = {0.38, 0.3, 0.3, 0.3, 0.33};
-    /** How fast the mounted toms rock on their arm */
+    /** How fast the mounted toms bob on their arm */
     private static final double TOM_ROCK_RATE = 4.5, TOM_ROCK_DAMPING = 0.16;
     /** How much the mounted toms jiggle when the bass drum they sit on is kicked */
-    private static final double TOM_SYMPATHY = 0.18;
+    private static final double TOM_SYMPATHY = 0.24;
 
     /** How fast each cymbal wobbles, and how quickly it dies down, in the order of the cymbals */
     private static final double[] CYMBAL_RATE = {3.9, 4.1, 3.1, 6, 12}, CYMBAL_DAMPING = {0.057, 0.058, 0.084, 0.117, 0.29};

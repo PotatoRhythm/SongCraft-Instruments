@@ -5,6 +5,7 @@ import com.stump.songcraft_instruments.block.util.LooperSessionState;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
 import com.stump.songcraft_instruments.networking.IModPacket;
 import com.stump.songcraft_instruments.networking.packet.instrument.s2c.S2CDampenNotesPacket;
+import com.stump.songcraft_instruments.server.NoteRateLimit;
 import com.stump.songcraft_instruments.util.SpeakerUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +35,7 @@ public class C2SDampenNotesPacket implements IModPacket {
     public void handle(Context context) {
         final ServerPlayer player = context.getSender();
 
-        if (player == null)
+        if (player == null || !NoteRateLimit.tryStop(player))
             return;
 
         // Participants dampening any instrument

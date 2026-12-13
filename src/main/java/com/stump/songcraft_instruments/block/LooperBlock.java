@@ -320,22 +320,17 @@ public class LooperBlock extends Block implements EntityBlock {
     //#endregion
 
 
-    @Override
-    public void playerWillDestroy(Level pLevel, BlockPos pPos, BlockState pState, Player pPlayer) {
-        super.playerWillDestroy(pLevel, pPos, pState, pPlayer);
-        if (pLevel.isClientSide())
-            return;
-
-        if (!(pLevel.getBlockEntity(pPos) instanceof LooperBlockEntity lbe))
-            return;
-
-        lbe.popRecord();
-    }
-
+    /**
+     * However the looper is removed (by a player, an explosion, a command or another mod), its record drops
+     */
     @Override
     public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pMovedByPiston) {
-        if (!pLevel.isClientSide && !pState.is(pNewState.getBlock()))
+        if (!pLevel.isClientSide && !pState.is(pNewState.getBlock())) {
             LooperOwners.get(pLevel.getServer()).removeBlock(GlobalPos.of(pLevel.dimension(), pPos));
+
+            if (pLevel.getBlockEntity(pPos) instanceof LooperBlockEntity lbe)
+                lbe.dropRecordOnRemoval();
+        }
 
         super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston);
     }

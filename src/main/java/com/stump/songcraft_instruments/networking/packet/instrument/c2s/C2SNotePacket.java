@@ -59,13 +59,24 @@ public abstract class C2SNotePacket<T> implements IModPacket {
     @Override
     public void handle(final Context context) {
         final ServerPlayer player = context.getSender();
-        // Notes past the limit are neither played to others nor recorded
-        if (isNewNote() && !NoteRateLimit.tryPlay(player))
+        if (player == null)
             return;
 
-        sendPlayNotePackets(player);
+        // Notes (and stops) past the limit are neither played to others nor recorded
+        if (isNewNote() ? !NoteRateLimit.tryPlay(player) : !NoteRateLimit.tryStop(player))
+            return;
+
+        // Kept to what an unmodified client sends: near the player, at a sensible volume and pitch
+        final NoteSoundMetadata sanitized = meta.sanitize(player);
+        if (sanitized == null)
+            return;
+
+        sendPlayNotePackets(player, sanitized);
     }
-    protected abstract void sendPlayNotePackets(final ServerPlayer player);
+    /**
+     * @param meta This packet's metadata, {@link NoteSoundMetadata#sanitize sanitized}
+     */
+    protected abstract void sendPlayNotePackets(final ServerPlayer player, final NoteSoundMetadata meta);
 
     /**
      * @return Whether this packet starts a note, counting towards the {@link NoteRateLimit}

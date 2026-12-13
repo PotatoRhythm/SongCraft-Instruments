@@ -1,0 +1,15 @@
+{
+  "parent": "songcraft_instruments:item/gw2_verdarach",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [-61.5, 79.64, 161.93],
+      "translation": [2.876, 5.949, 23.772],
+      "scale": [2.4, 2.4, 2.4]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [-61.5, 79.64, 161.93],
+      "translation": [2.876, 5.949, 23.772],
+      "scale": [2.4, 2.4, 2.4]
+    }
+  }
+}

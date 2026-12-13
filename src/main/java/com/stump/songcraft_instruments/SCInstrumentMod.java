@@ -26,8 +26,7 @@ import software.bernie.geckolib.GeckoLib;
 /**
  * The main class of the SongCraft Instruments mod
  * 
- * Original mod author: tavWasPlayZ
- * Lunar Melodies fork by: Stump
+ * A continuation of StavWasPlayZ's Genshin Instruments and Even More Instruments! mods, by Stump
  */
 @Mod(SCInstrumentMod.MODID)
 public class SCInstrumentMod

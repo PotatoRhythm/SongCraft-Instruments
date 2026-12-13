@@ -305,7 +305,6 @@
     "button.songcraft_instruments.trombone.soundType.ff14_trumpet": "Trumpet (FF)",
     "button.songcraft_instruments.trombone.soundType.ff14_tuba": "Tuba (FF)",
     "button.songcraft_instruments.trombone.soundType.gw2_horn": "Mariner's Horn (GW2)",
-    "button.songcraft_instruments.trombone.soundType.gw2_verdarach": "Verdarach (GW2)",
 
     "button.songcraft_instruments.label.do_re_mi": "do re mi",
     "button.songcraft_instruments.label.do_re_mi.description": "Labels will be of the musical notation \"do re mi,\" unaffected by custom transpositions (pitch)",
@@ -408,6 +407,7 @@
     "item.songcraft_instruments.bell": "Bell",
     "item.songcraft_instruments.note_block_instrument": "Note Block Instrument",
     "item.songcraft_instruments.gw2_bass": "GW2 Bass",
+    "item.songcraft_instruments.gw2_verdarach": "GW2 Verdarach",
 
     "block.songcraft_instruments.keyboard": "Keyboard",
     "block.songcraft_instruments.koto": "Koto",
@@ -607,6 +607,8 @@
     "button.songcraft_instruments.shamisen.sound.credit": "From the Roland SC-88",
     "button.songcraft_instruments.gw2_bass.sound": "Guild Wars 2",
     "button.songcraft_instruments.gw2_bass.sound.credit": "From Guild Wars 2 by ArenaNet",
+    "button.songcraft_instruments.gw2_verdarach.sound": "Guild Wars 2",
+    "button.songcraft_instruments.gw2_verdarach.sound.credit": "From Guild Wars 2 by ArenaNet",
 
     "button.songcraft_instruments.zither.soundType.old.credit": "From Genshin Impact by HoYoverse",
     "button.songcraft_instruments.zither.soundType.new.credit": "From Genshin Impact by HoYoverse",
@@ -761,7 +763,6 @@
     "button.songcraft_instruments.trombone.soundType.ff14_trumpet.credit": "From Final Fantasy XIV by Square Enix",
     "button.songcraft_instruments.trombone.soundType.ff14_tuba.credit": "From Final Fantasy XIV by Square Enix",
     "button.songcraft_instruments.trombone.soundType.gw2_horn.credit": "From Guild Wars 2 by ArenaNet",
-    "button.songcraft_instruments.trombone.soundType.gw2_verdarach.credit": "From Guild Wars 2 by ArenaNet",
     "button.songcraft_instruments.pipa.soundType.regular.credit": "From DSK Asian DreamZ by DSK Music",
     "button.songcraft_instruments.pipa.soundType.tremolo.credit": "From DSK Asian DreamZ by DSK Music",
     "button.songcraft_instruments.pipa.soundType.sky_pipa.credit": "From Sky: Children of the Light by thatgamecompany",

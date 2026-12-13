@@ -45,7 +45,7 @@ public class SCPacketHandler {
     }
 
 
-    private static final String PROTOCOL_VERSION = "1.2.0";
+    private static final String PROTOCOL_VERSION = "1.3.0";
 
     private static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
         new ResourceLocation(SCInstrumentMod.MODID, "main"),

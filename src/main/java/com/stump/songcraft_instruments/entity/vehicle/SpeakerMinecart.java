@@ -80,10 +80,10 @@ public class SpeakerMinecart extends AbstractMinecart implements CarriedBlockVeh
         return CarriedBlockVehicle.minecartParticlePos(this);
     }
 
-    // Same as the chest minecart
+    // The speaker is 2px taller than a chest, so 2px lower than the chest minecart (8) puts its top level with the chest
     @Override
     public int getDefaultDisplayOffset() {
-        return 8;
+        return 6;
     }
 
     @Override

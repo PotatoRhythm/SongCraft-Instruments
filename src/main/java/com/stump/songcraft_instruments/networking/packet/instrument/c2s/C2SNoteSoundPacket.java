@@ -48,7 +48,7 @@ public class C2SNoteSoundPacket extends C2SNotePacket<NoteSound> {
         return NoteSound.readFromNetwork(buf);
     }
 
-    protected void sendPlayNotePackets(final ServerPlayer player) {
+    protected void sendPlayNotePackets(final ServerPlayer player, final NoteSoundMetadata meta) {
         NoteSoundPacketUtil.sendPlayerPlayNotePackets(player, sound, meta);
     }
 }

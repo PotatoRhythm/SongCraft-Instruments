@@ -3,8 +3,6 @@ package com.stump.songcraft_instruments.block.partial;
 import com.stump.songcraft_instruments.block.partial.client.IClientArmPoseProvider;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
 import com.stump.songcraft_instruments.client.ModArmPose;
-import com.stump.songcraft_instruments.networking.SCPacketHandler;
-import com.stump.songcraft_instruments.networking.packet.instrument.s2c.NotifyInstrumentOpenPacket;
 import com.stump.songcraft_instruments.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.stump.songcraft_instruments.render.util.InstrumentDyeColors;
 import com.stump.songcraft_instruments.util.LooperUtil;
@@ -26,6 +24,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 
+import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
@@ -96,20 +96,42 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
         }
 
 
-        final InstrumentBlockEntity ibe = (InstrumentBlockEntity)be;
-        
-        for (final Player player : pLevel.players()) {
-            ibe.users.forEach((user) -> {
-                InstrumentOpenProvider.setClosed(pLevel.getPlayerByUUID(user));
-                SCPacketHandler.sendToClient(new NotifyInstrumentOpenPacket(user), (ServerPlayer)player);
-            });
+        if (!pLevel.isClientSide && isInstrumentRemoved(pState, pNewState)) {
+            closeForUsers((InstrumentBlockEntity)be, pLevel, pPos);
+
+            // The instrument is gone (not just changing state); disconnect it from its looper
+            if (!pState.is(pNewState.getBlock()))
+                LooperUtil.disconnectBlockInstrument(pLevel, be);
         }
 
-        // The instrument is gone (not just changing state); disconnect it from its looper
-        if (!pLevel.isClientSide && !pState.is(pNewState.getBlock()))
-            LooperUtil.disconnectBlockInstrument(pLevel, be);
-
         super.onRemove(pState, pLevel, pPos, pNewState, pMovedByPiston);
+    }
+
+    /**
+     * @return Whether the change from {@code state} to {@code newState} takes away the playable instrument,
+     * closing it for whoever is playing it. By default, only when the block is replaced by another.
+     */
+    protected boolean isInstrumentRemoved(final BlockState state, final BlockState newState) {
+        return !state.is(newState.getBlock());
+    }
+
+    /**
+     * Closes the instrument for the online players who still have it open. Server only.
+     * Players who have since logged out, left the dimension or opened something else are left alone.
+     */
+    private static void closeForUsers(final InstrumentBlockEntity ibe, final Level level, final BlockPos pos) {
+        if (level.getServer() == null)
+            return;
+
+        for (final UUID user : List.copyOf(ibe.users)) {
+            final ServerPlayer player = level.getServer().getPlayerList().getPlayer(user);
+            if (player == null || player.level() != level || !InstrumentOpenProvider.isOpen(player)
+                    || InstrumentOpenProvider.isItem(player) || !pos.equals(InstrumentOpenProvider.getBlockPos(player)))
+                continue;
+
+            InstrumentPacketUtil.setInstrumentClosed(player);
+        }
+        ibe.users.clear();
     }
 
     protected InteractionResult tryApplyDye(Level level, BlockPos pos, Player player, InteractionHand hand) {

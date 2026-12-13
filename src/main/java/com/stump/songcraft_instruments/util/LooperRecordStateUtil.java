@@ -51,7 +51,11 @@ public class LooperRecordStateUtil {
     public static void handleBlock(ServerPlayer player) {
         final BlockPos instrumentBlockPos = InstrumentOpenProvider.getBlockPos(player);
 
+        if (instrumentBlockPos == null || !player.level().isLoaded(instrumentBlockPos))
+            return;
         final BlockEntity instrumentBlock = player.level().getBlockEntity(instrumentBlockPos);
+        if (instrumentBlock == null)
+            return;
         final CompoundTag looperTag = LooperUtil.looperTag(instrumentBlock);
 
         if (looperTag.isEmpty())
