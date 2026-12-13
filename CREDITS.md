@@ -7,13 +7,13 @@ SongCraft Instruments is a heavily modified continuation of two mods by StavWasP
 - **[Genshin Instruments](https://github.com/StavWasPlayZ/Genshin-Instruments)** by StavWasPlayZ, licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html).
 - **[Even More Instruments!](https://github.com/StavWasPlayZ/Even-More-Instruments)** by StavWasPlayZ, licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html).
 
-SongCraft Instruments is also licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html).
+SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html). Its assets (sounds, models and textures) are not covered by the GPL: each keeps the licence or copyright of its source, as listed below.
 
 ---
 
 ## Art
 
-Artists are also credited in game, in each item's tooltip.
+Artists are also credited in game, in each instrument's tooltip.
 
 ### Models
 
@@ -25,6 +25,7 @@ Artists are also credited in game, in each item's tooltip.
 
 - **GenMode** ([Modrinth](https://modrinth.com/user/GenMode)) — Windsong Lyre, Vintage Lyre, Floral Zither, Glorious Drum, Nightwind Horn, Ukulele, Djem Djem Drum, Violin, Violin Bow, Guitar, Pipa, Bachi, Shamisen, Note Block Instrument. Made for the original mods.
 - **Apollo** — Keyboard (new texture for StavWasPlayZ's model); the Looper and Speaker Boats, Rafts and Minecarts.
+- **Alina** — Speaker block, Speaker Cable, and the Guild Wars 2 and Jianpu note buttons.
 - **StavWasPlayZ** ([Modrinth](https://modrinth.com/user/StavWasPlayZ)) — Looper Adapter, Writable Record and the Looper's block textures. From the original mods.
 
 ---

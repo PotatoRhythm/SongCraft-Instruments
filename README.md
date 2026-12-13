@@ -74,4 +74,5 @@ This mod is a heavily modified continuation of the Genshin Instruments and Even 
 
 ## License
 This mod is based on Genshin Instruments and Even More Instruments!, which are licensed under **GNU GPL v3**.  
-This fork is also licensed under **GNU GPL v3**.
+This fork's code is also licensed under **GNU GPL v3**.  
+Its assets (sounds, models and textures) are not covered by the GPL: each keeps the licence or copyright of its source, as listed in [CREDITS.md](CREDITS.md).

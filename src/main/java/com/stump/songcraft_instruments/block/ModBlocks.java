@@ -18,11 +18,6 @@ public class ModBlocks {
         BLOCKS.register(bus);
     }
 
-    // //NOTE: For testing purposes
-    // public static final RegistryObject<Block> LYRE_BLOCK = BLOCKS.register("lyre_block", () ->
-    //     new LyreInstrumentBlock(Properties.copy(Blocks.OAK_WOOD))
-    // );
-
     public static final RegistryObject<Block>
         KEYBOARD = BLOCKS.register("keyboard", () -> new KeyboardBlock(
         BlockBehaviour.Properties.of().noOcclusion().strength(.3f)

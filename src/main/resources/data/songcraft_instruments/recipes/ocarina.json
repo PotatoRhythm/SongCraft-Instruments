@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " B ",
+        "B B",
+        " B "
+    ],
+    "key": {
+        "B": {
+            "item": "minecraft:brick"
+        }
+    },
+    "result": {
+        "item": "songcraft_instruments:ocarina",
+        "count": 1
+    }
+}

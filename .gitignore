@@ -32,3 +32,5 @@ forge*changelog.txt
 
 classes
 src/generated/resources/.cache/*
+# Decompiled Minecraft classes, never to be published
+/net/

@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "BWB",
+        "RCR"
+    ],
+    "key": {
+        "B": {
+            "item": "minecraft:black_concrete"
+        },
+        "W": {
+            "item": "minecraft:white_concrete"
+        },
+        "R": {
+            "item": "minecraft:redstone"
+        },
+        "C": {
+            "item": "minecraft:comparator"
+        }
+    },
+    "result": {
+        "item": "songcraft_instruments:synth",
+        "count": 1
+    }
+}

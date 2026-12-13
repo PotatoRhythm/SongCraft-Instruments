@@ -36,7 +36,7 @@
 
 
     "songcraft_instruments.disclaimer.title": "Disclaimer!",
-    "songcraft_instruments.disclaimer.content": "SongCraft Instruments is an unofficial, fan-made Minecraft mod. It is not affiliated with or endorsed by any of the games or companies whose instruments and sounds it features, including Genshin Impact (HoYoverse), Guild Wars 2 (ArenaNet) and Heartopia (XD).\n\nAll assets taken from these games, such as sounds, images and instruments, belong to their respective owners. Credits and sources for every sound used in this mod can be found on the SongCraft Instruments GitHub repository.\n\nAs the user, you are fully responsible for your actions within the game, including (but not limited to!) playing and sharing or publishing any songs that may be protected under copyright laws.",
+    "songcraft_instruments.disclaimer.content": "SongCraft Instruments is an unofficial, fan-made mod. It is not affiliated with or endorsed by any of the games or companies whose instruments and sounds it features: Genshin Impact (HoYoverse), Guild Wars 2 (ArenaNet), Final Fantasy XIV (Square Enix), Sky: Children of the Light (thatgamecompany), Heartopia (XD) and Where Winds Meet (Everstone Studio, NetEase Games).\n\nAll assets from these games, such as sounds and images, belong to their respective owners. The credits and source of every sound are in CREDITS.md, inside the mod file and on its GitHub page.\n\nAs the user, you are responsible for your actions in the game, including playing and sharing songs that may be protected by copyright.",
 
 
     "button.songcraft_instruments.stop_music_on_play.tooltip": "When you or other players within %s blocks of range play an instrument, Minecraft's background music will stop.",
