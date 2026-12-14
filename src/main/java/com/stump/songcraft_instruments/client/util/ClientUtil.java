@@ -9,6 +9,7 @@ import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.Music;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -26,18 +27,34 @@ public class ClientUtil {
 
 
     /**
-     * Stops Minecraft's music if the client desires it and
-     * {@code playDistSqr} < {@link ClientUtil#STOP_SOUND_DISTANCE}^2
+     * Stops Minecraft's music if the client desires it,
+     * {@code playDistSqr} < {@link ClientUtil#STOP_SOUND_DISTANCE}^2 and the music is {@link #isStoppableMusic stoppable}
      * @param playDistSqr The distance of the played sound from the player
      * @return Whether the music stopped
      */
     public static boolean stopMusicIfClose(final double playDistSqr) {
-        if (ModClientConfigs.STOP_MUSIC_ON_PLAY.get() && (playDistSqr < Mth.square(STOP_SOUND_DISTANCE))) {
+        if (ModClientConfigs.STOP_MUSIC_ON_PLAY.get() && (playDistSqr < Mth.square(STOP_SOUND_DISTANCE))
+                && isStoppableMusic()) {
             Minecraft.getInstance().getMusicManager().stopPlaying();
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * Stopping music only makes sense when it stays stopped. Music that would come right back is left alone,
+     * as stopping it restarts it from the beginning, and a copy stopped while its stream is still opening
+     * plays on untracked, stacking on top of the restarted one.
+     * @return Whether the music playing is the music Minecraft picked for where the player is,
+     * and that music waits before playing again.
+     * <p>Not the case for music another mod forces in (such as Bosses'Rise's boss music, which restarts on the next
+     * tick), nor for music with no delay (such as the Ender Dragon fight's).</p>
+     */
+    private static boolean isStoppableMusic() {
+        final Minecraft minecraft = Minecraft.getInstance();
+        final Music situational = minecraft.getSituationalMusic();
+        return (situational.getMaxDelay() > 0) && minecraft.getMusicManager().isPlayingMusic(situational);
     }
     /**
      * Stops Minecraft's music if the client desires it and

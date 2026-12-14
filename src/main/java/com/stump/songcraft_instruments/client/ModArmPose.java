@@ -1,6 +1,8 @@
 package com.stump.songcraft_instruments.client;
 
 import com.stump.songcraft_instruments.client.gw2bass.Gw2BassPlaying;
+import com.stump.songcraft_instruments.client.heldstrings.HeldStringPlaying;
+import com.stump.songcraft_instruments.client.ocarina.OcarinaPlaying;
 import com.stump.songcraft_instruments.client.saxophone.SaxophonePlaying;
 import net.minecraft.client.model.HumanoidModel.ArmPose;
 import net.minecraft.client.model.geom.ModelPart;
@@ -23,6 +25,19 @@ public abstract class ModArmPose {
             model.leftArm.xRot = -HAND_HEIGHT_ROT;
             model.leftArm.zRot = 0.85f;
         }
+    );
+
+    /**
+     * The electric guitar, bass guitar, cello or double bass being played, with one hand on the neck and the other
+     * strumming or bowing the strings
+     */
+    public static final ArmPose PLAYING_HELD_STRINGS = ArmPose.create("playing_held_strings", true,
+        HeldStringPlaying::poseArms
+    );
+
+    /** An ocarina held up to the mouth, with a hand at each end of it */
+    public static final ArmPose PLAYING_OCARINA = ArmPose.create("playing_ocarina", true,
+        OcarinaPlaying::poseArms
     );
 
     public static final ArmPose PLAYING_BLOCK_INSTRUMENT = ArmPose.create("playing_block_instrument", true,

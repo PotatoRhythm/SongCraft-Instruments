@@ -1,6 +1,18 @@
 {
-  "parent": "songcraft_instruments:item/instrument",
-  "textures": {
-    "layer0": "songcraft_instruments:item/ocarina"
-  }
+    "parent": "songcraft_instruments:item/instrument",
+    "textures": {
+        "layer0": "songcraft_instruments:item/ocarina"
+    },
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [5.25, 134.82, 54.26],
+            "translation": [-1.69, 1.64, 2.74],
+            "scale": [0.4, 0.4, 0.4]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [5.25, 134.82, 54.26],
+            "translation": [-1.69, 1.64, 2.74],
+            "scale": [0.4, 0.4, 0.4]
+        }
+    }
 }

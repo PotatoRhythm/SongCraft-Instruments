@@ -2,6 +2,7 @@ package com.stump.songcraft_instruments.mixins.optional;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stump.songcraft_instruments.client.gw2bass.Gw2BassPlaying;
+import com.stump.songcraft_instruments.client.heldstrings.HeldStringPlaying;
 import com.stump.songcraft_instruments.client.verdarach.VerdarachPlaying;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
@@ -52,5 +53,6 @@ public abstract class ItemInHandLayerMixin {
                                       CallbackInfo ci) {
         Gw2BassPlaying.anchorHeldBass(((RenderLayer<?, ?>) (Object) this).getParentModel(), livingEntity, arm, poseStack);
         VerdarachPlaying.anchorHeldHorn(((RenderLayer<?, ?>) (Object) this).getParentModel(), livingEntity, arm, poseStack);
+        HeldStringPlaying.anchorHeldInstrument(((RenderLayer<?, ?>) (Object) this).getParentModel(), itemStack, arm, poseStack);
     }
 }

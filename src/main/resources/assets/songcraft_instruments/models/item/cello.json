@@ -1,6 +1,42 @@
 {
-  "parent": "songcraft_instruments:item/instrument",
-  "textures": {
-    "layer0": "songcraft_instruments:item/cello"
-  }
+    "parent": "songcraft_instruments:item/instrument",
+    "textures": {
+        "layer0": "songcraft_instruments:item/cello"
+    },
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [
+                -180.0,
+                90.0,
+                -52.99
+            ],
+            "translation": [
+                2.52,
+                -1.59,
+                -2.74
+            ],
+            "scale": [
+                1.15,
+                1.15,
+                1.15
+            ]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [
+                -180.0,
+                90.0,
+                -52.99
+            ],
+            "translation": [
+                2.52,
+                -1.59,
+                -2.74
+            ],
+            "scale": [
+                1.15,
+                1.15,
+                1.15
+            ]
+        }
+    }
 }

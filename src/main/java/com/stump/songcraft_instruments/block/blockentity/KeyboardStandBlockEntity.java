@@ -24,6 +24,12 @@ public class KeyboardStandBlockEntity
         super(ModBlockEntities.KEYBOARD_STAND.get(), pos, state);
     }
 
+    /** The stand's colour is that of the keyboard on it */
+    @Override
+    public int getDefaultDyeColor() {
+        return KeyboardBlockEntity.DEFAULT_DYE_COLOR;
+    }
+
     @Override
     public KeyboardKeys getKeyboardKeys() {
         return keys;

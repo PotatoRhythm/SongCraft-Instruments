@@ -55,6 +55,9 @@ public class ArtCredits {
             credit(ModItems.MICROPHONE.get(), ArtType.MODEL, "Apollo", APOLLO_PINK);
             credit(ModItems.MICROPHONE_STAND.get(), ArtType.MODEL, "Apollo", APOLLO_PINK);
             credit(ModItems.DRUMSET.get(), ArtType.MODEL, "Apollo", APOLLO_PINK);
+            for (Item item : List.of(ModItems.ELECTRIC_GUITAR.get(), ModItems.BASS_GUITAR.get(),
+                    ModItems.CELLO.get(), ModItems.DOUBLE_BASS.get(), ModItems.OCARINA.get()))
+                credit(item, ArtType.SPRITE, "Apollo", APOLLO_PINK);
 
             // From Genshin Instruments and Even More Instruments!
             for (Item item : List.of(ModItems.WINDSONG_LYRE.get(), ModItems.VINTAGE_LYRE.get(),

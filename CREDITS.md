@@ -21,7 +21,7 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 
 ### Sprites and Textures
 
-- **Apollo** — Keyboard (new texture for StavWasPlayZ's model); the Looper and Speaker Boats, Rafts and Minecarts.
+- **Apollo** — Electric Guitar, Bass Guitar, Cello, Double Bass, Ocarina, Keyboard (new texture for StavWasPlayZ's model); the Looper and Speaker Boats, Rafts and Minecarts, and the Looper's restart icon.
 - **Alina** — Speaker block, Speaker Cable, and the Guild Wars 2 and Jianpu note buttons.
 - **GenMode** ([Modrinth](https://modrinth.com/user/GenMode)) — Windsong Lyre, Vintage Lyre, Floral Zither, Glorious Drum, Nightwind Horn, Ukulele, Djem Djem Drum, Violin, Violin Bow, Guitar, Pipa, Bachi, Shamisen, Note Block Instrument. Made for the original mods.
 - **StavWasPlayZ** ([Modrinth](https://modrinth.com/user/StavWasPlayZ)) — Looper Adapter, Writable Record and the Looper's block textures. From the original mods.

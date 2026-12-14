@@ -4,6 +4,10 @@ import com.mojang.blaze3d.audio.Channel;
 import com.mojang.logging.LogUtils;
 import com.sonicether.soundphysics.SoundPhysics;
 import com.sonicether.soundphysics.SoundPhysicsMod;
+import com.sonicether.soundphysics.config.OcclusionConfig;
+import com.sonicether.soundphysics.config.blocksound.BlockDefinition;
+import com.sonicether.soundphysics.config.blocksound.BlockIdDefinition;
+import com.stump.songcraft_instruments.block.partial.AbstractInstrumentBlock;
 import com.stump.songcraft_instruments.client.config.ModClientConfigs;
 import com.stump.songcraft_instruments.sound.ChannelSource;
 import com.stump.songcraft_instruments.sound.NoteSound;
@@ -17,10 +21,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.lwjgl.openal.AL10;
 import org.slf4j.Logger;
 
@@ -236,6 +242,7 @@ public class SoundPhysicsCompat {
     public static void tick(Map<SoundInstance, ChannelAccess.ChannelHandle> instanceToChannel, Executor soundExecutor) {
         SoundPhysicsCompat.soundExecutor = soundExecutor;
         startGliding();
+        keepInstrumentsFromOccluding();
 
         final ClientLevel level = Minecraft.getInstance().level;
         if (level == null)
@@ -618,7 +625,12 @@ public class SoundPhysicsCompat {
             return origin;
 
         final BlockPos pos = BlockPos.containing(origin);
-        final VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
+        final BlockState state = level.getBlockState(pos);
+        // Sound Physics' rays pass through it, so it is evaluated from where it really is
+        if (isSoundTransparent(state))
+            return origin;
+
+        final VoxelShape shape = state.getCollisionShape(level, pos);
         if (shape.isEmpty())
             return origin;
 
@@ -629,6 +641,41 @@ public class SoundPhysicsCompat {
         // Centered on the block, so all sounds from it (e.g. a Stereo note at the block's center
         // and its Mono crossfade at its corner) are evaluated alike
         return new Vec3(pos.getX() + 0.5, top + ABOVE_BLOCK_OFFSET, pos.getZ() + 0.5);
+    }
+
+    /**
+     * @return Whether the given block muffles no sound for Sound Physics: true for instrument blocks
+     * (see {@link #keepInstrumentsFromOccluding})
+     */
+    private static boolean isSoundTransparent(BlockState state) {
+        return state.getBlock() instanceof AbstractInstrumentBlock;
+    }
+
+    private static boolean instrumentOcclusionSet;
+
+    /**
+     * Gives instrument blocks no occlusion in Sound Physics' occlusion config, so they don't muffle sounds
+     * (e.g. a Drumset muffling itself when heard from the side). Instrument blocks the player defined in it
+     * themselves keep their value.
+     * <p>Done once: Sound Physics makes the config in its client setup and never reloads it
+     * (its config screen edits it in place). Called from the first sound engine tick, as that comes after
+     * Sound Physics' client setup.</p>
+     */
+    private static void keepInstrumentsFromOccluding() {
+        if (instrumentOcclusionSet)
+            return;
+
+        final OcclusionConfig config = SoundPhysicsMod.OCCLUSION_CONFIG;
+        if (config == null)
+            return;
+        instrumentOcclusionSet = true;
+
+        final Map<BlockDefinition, Float> defined = config.getBlockDefinitions();
+        ForgeRegistries.BLOCKS.getValues().stream()
+            .filter((block) -> block instanceof AbstractInstrumentBlock)
+            .map(BlockIdDefinition::new)
+            .filter((block) -> !defined.containsKey(block))
+            .forEach((block) -> config.setBlockDefinitionValue(block, 0));
     }
 
     /**

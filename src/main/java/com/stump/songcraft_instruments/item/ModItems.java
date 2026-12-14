@@ -165,13 +165,13 @@ public class ModItems {
                 )
         )),
 
-        ELECTRIC_GUITAR = register("electric_guitar", () -> new MicrophoneInstrumentItem(
+        ELECTRIC_GUITAR = register("electric_guitar", () -> new HeldStringInstrumentItem(
                 (player) -> InstrumentPacketUtil.sendOpenPacket(
                         player, loc("electric_guitar")
                 )
         )),
 
-        BASS_GUITAR = register("bass_guitar", () -> new MicrophoneInstrumentItem(
+        BASS_GUITAR = register("bass_guitar", () -> new HeldStringInstrumentItem(
                 (player) -> InstrumentPacketUtil.sendOpenPacket(
                         player, loc("bass_guitar")
                 )
@@ -197,10 +197,10 @@ public class ModItems {
         HARP = register("harp", () -> new InstrumentItem(
             (player) -> sendOpenPacket(player, loc("harp"))
         )),
-        CELLO = register("cello", () -> new InstrumentItem(
+        CELLO = register("cello", () -> new HeldStringInstrumentItem(
             (player) -> sendOpenPacket(player, loc("cello"))
         )),
-        DOUBLE_BASS = register("double_bass", () -> new InstrumentItem(
+        DOUBLE_BASS = register("double_bass", () -> new HeldStringInstrumentItem(
             (player) -> sendOpenPacket(player, loc("double_bass"))
         )),
         STEEL_DRUM = register("steel_drum", () -> new InstrumentItem(
@@ -221,7 +221,7 @@ public class ModItems {
         KALIMBA = register("kalimba", () -> new InstrumentItem(
             (player) -> sendOpenPacket(player, loc("kalimba"))
         )),
-        OCARINA = register("ocarina", () -> new InstrumentItem(
+        OCARINA = register("ocarina", () -> new OcarinaItem(
             (player) -> sendOpenPacket(player, loc("ocarina"))
         )),
         ANIMAL_CALL = register("animal_call", () -> new InstrumentItem(

@@ -3,7 +3,9 @@ package com.stump.songcraft_instruments.block.blockentity;
 import com.stump.songcraft_instruments.block.blockentity.keyboard.KeyboardKeys;
 import com.stump.songcraft_instruments.block.blockentity.keyboard.KeyboardKeysHolder;
 import com.stump.songcraft_instruments.block.partial.InstrumentBlockEntity;
+import com.stump.songcraft_instruments.render.util.InstrumentDyeColors;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -18,6 +20,14 @@ public class KeyboardBlockEntity extends InstrumentBlockEntity implements GeoBlo
 
     public KeyboardBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.KEYBOARD.get(), pos, state);
+    }
+
+    /** The keyboard starts out black */
+    public static final int DEFAULT_DYE_COLOR = InstrumentDyeColors.getColor(DyeColor.BLACK);
+
+    @Override
+    public int getDefaultDyeColor() {
+        return DEFAULT_DYE_COLOR;
     }
 
     @Override

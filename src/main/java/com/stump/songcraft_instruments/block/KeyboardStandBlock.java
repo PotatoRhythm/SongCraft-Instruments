@@ -36,6 +36,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import com.stump.songcraft_instruments.block.blockentity.KeyboardBlockEntity;
 import com.stump.songcraft_instruments.block.blockentity.KeyboardStandBlockEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -128,7 +129,7 @@ public class KeyboardStandBlock extends AbstractInstrumentBlock implements Simpl
                     if (tag != null && tag.contains("DyeColor")) {
                         stand.setDyeColor(tag.getInt("DyeColor"));
                     } else {
-                        stand.setDyeColor(0xFFFFFF);
+                        stand.setDyeColor(KeyboardBlockEntity.DEFAULT_DYE_COLOR);
                     }
                     // Face the player placing the keyboard, along the stand's front or back only
                     final Direction front = state.getValue(FACING);

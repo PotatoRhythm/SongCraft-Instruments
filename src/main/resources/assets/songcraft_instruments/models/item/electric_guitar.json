@@ -2,5 +2,41 @@
     "parent": "songcraft_instruments:item/instrument",
     "textures": {
         "layer0": "songcraft_instruments:item/electric_guitar"
+    },
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [
+                110.49,
+                -86.92,
+                95
+            ],
+            "translation": [
+                -2.3,
+                -0.5,
+                3.25
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [
+                110.49,
+                -86.92,
+                95
+            ],
+            "translation": [
+                -2.3,
+                -0.5,
+                3.25
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        }
     }
 }
