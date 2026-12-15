@@ -52,6 +52,8 @@ public class HeldStringPlaying {
     private static final float SHOULDER_Y = 2;
     /** How wide a regular (not slim) arm is, which the cello and double bass item models stand against */
     private static final float REGULAR_ARM_WIDTH = 4;
+    /** How many pixels a cello or double bass held at the player's side (not played) is lifted above its item model's spot */
+    private static final float CARRIED_LIFT = 2;
     /** Only picks an arm's cube, of which it has just the one */
     private static final RandomSource RANDOM = RandomSource.create();
 
@@ -129,8 +131,11 @@ public class HeldStringPlaying {
         final float side = right ? 1 : -1;
 
         if ((right ? model.rightArmPose : model.leftArmPose) != ModArmPose.PLAYING_HELD_STRINGS) {
-            if (hold.grounded())
+            if (hold.grounded()) {
                 standAgainstArm(part, side, poseStack);
+                // Up the arm, so it's carried off the ground rather than dragged along it
+                poseStack.translate(0, -CARRIED_LIFT / 16f, 0);
+            }
             return;
         }
 

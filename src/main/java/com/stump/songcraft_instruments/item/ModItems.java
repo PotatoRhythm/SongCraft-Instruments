@@ -203,7 +203,7 @@ public class ModItems {
         DOUBLE_BASS = register("double_bass", () -> new HeldStringInstrumentItem(
             (player) -> sendOpenPacket(player, loc("double_bass"))
         )),
-        STEEL_DRUM = register("steel_drum", () -> new InstrumentItem(
+        STEEL_DRUM = register("steel_drum", () -> new SteelDrumItem(
             (player) -> sendOpenPacket(player, loc("steel_drum"))
         )),
         CONCERTINA = register("concertina", () -> new InstrumentItem(

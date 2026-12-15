@@ -4,6 +4,7 @@ import com.stump.songcraft_instruments.client.gw2bass.Gw2BassPlaying;
 import com.stump.songcraft_instruments.client.heldstrings.HeldStringPlaying;
 import com.stump.songcraft_instruments.client.ocarina.OcarinaPlaying;
 import com.stump.songcraft_instruments.client.saxophone.SaxophonePlaying;
+import com.stump.songcraft_instruments.client.steeldrum.SteelDrumPlaying;
 import net.minecraft.client.model.HumanoidModel.ArmPose;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.HumanoidArm;
@@ -38,6 +39,11 @@ public abstract class ModArmPose {
     /** An ocarina held up to the mouth, with a hand at each end of it */
     public static final ArmPose PLAYING_OCARINA = ArmPose.create("playing_ocarina", true,
         OcarinaPlaying::poseArms
+    );
+
+    /** A steel drum held level in front of the body, with a hand on each side of it */
+    public static final ArmPose PLAYING_STEEL_DRUM = ArmPose.create("playing_steel_drum", true,
+        SteelDrumPlaying::poseArms
     );
 
     public static final ArmPose PLAYING_BLOCK_INSTRUMENT = ArmPose.create("playing_block_instrument", true,

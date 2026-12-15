@@ -21,7 +21,7 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 
 ### Sprites and Textures
 
-- **Apollo** — Electric Guitar, Bass Guitar, Cello, Double Bass, Ocarina, Keyboard (new texture for StavWasPlayZ's model); the Looper and Speaker Boats, Rafts and Minecarts, and the Looper's restart icon.
+- **Apollo** — Electric Guitar, Bass Guitar, Cello, Double Bass, Ocarina, Steel Drum, Keyboard (new texture for StavWasPlayZ's model); the Looper and Speaker Boats, Rafts and Minecarts, and the Looper's restart icon.
 - **Alina** — Speaker block, Speaker Cable, and the Guild Wars 2 and Jianpu note buttons.
 - **GenMode** ([Modrinth](https://modrinth.com/user/GenMode)) — Windsong Lyre, Vintage Lyre, Floral Zither, Glorious Drum, Nightwind Horn, Ukulele, Djem Djem Drum, Violin, Violin Bow, Guitar, Pipa, Bachi, Shamisen, Note Block Instrument. Made for the original mods.
 - **StavWasPlayZ** ([Modrinth](https://modrinth.com/user/StavWasPlayZ)) — Looper Adapter, Writable Record and the Looper's block textures. From the original mods.
@@ -32,7 +32,7 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 
 ### Keyboard
 
-- **Yamaha_C5** — Made from the [Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander/) (a sampled Yamaha C5) by Alexander Holm, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Rendered into individual notes for this mod.
+- **Yamaha Grand** — Made from the [Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander/) (a sampled Yamaha C5) by Alexander Holm, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Rendered into individual notes for this mod.
 - **Piano (Hato)** — See [Heartopia](#heartopia) under Game Sounds.
 - **Piano (Sky)**, **Grand Piano (Sky)**, **Winter Piano (Sky)** — See [Sky](#sky) under Game Sounds.
 - **Piano (FF14)** — See [Final Fantasy XIV](#final-fantasy-xiv) under Game Sounds.
@@ -145,7 +145,7 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 
 - **Hang Drum (Hato)** — See [Heartopia](#heartopia) under Game Sounds.
 - **Hand Pan (Sky)**, **Triumph Hand Pan (Sky)** — See [Sky](#sky) under Game Sounds.
-- **Sound #7 (WWM)** — See [Where Winds Meet](#where-winds-meet) under Game Sounds.
+- **Hang Drum (WWM)** — See [Where Winds Meet](#where-winds-meet) under Game Sounds.
 - **Timpani (FF)** — See [Final Fantasy XIV](#final-fantasy-xiv) under Game Sounds.
 
 ### Concertina
@@ -321,6 +321,6 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 - Pipa — Pipa (WWM)
 - Koto — Guqin (WWM)
 - Harp — Konghou (WWM)
-- Steel Drum — Sound #7 (WWM)
+- Steel Drum — Hang Drum (WWM)
 - Xiao — Xiao (WWM)
 - Bell — Fangxiang Chimes (WWM)
