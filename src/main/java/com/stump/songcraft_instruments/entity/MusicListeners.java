@@ -14,6 +14,8 @@ import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.StrollThroughVillageGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -26,7 +28,8 @@ import java.util.Set;
 /**
  * <p>Lets the mobs around a note hear it. Server side.</p>
  * Mobs that are not hostile turn to look at whoever plays, or at the speaker or looper playing,
- * wolves tilt their heads, and allays dance like they do to a jukebox.
+ * and some react to the music in their own way (see {@link ListeningReaction}).
+ * Allays dance like they do to a jukebox.
  * <p>Listening comes last: only mobs with nothing else to do stop for music (see {@link #isIdle}),
  * so pets keep following, villagers keep to their work and bed times, and other mods' AI goes first.</p>
  * Parrots dance on the client's end (see {@link com.stump.songcraft_instruments.client.NoteDancingParrots}).
@@ -34,10 +37,10 @@ import java.util.Set;
 public abstract class MusicListeners {
 
     /**
-     * How long mobs keep listening after the last note they heard, in ticks,
-     * so they listen through pauses and the notes mobs play every 5 to 10 seconds
+     * How long mobs keep listening, and reacting (see {@link ListeningReaction}), after the last note they heard, in ticks:
+     * long enough for rests, short enough that they move on soon after the music
      */
-    public static final int LISTEN_TICKS = 200;
+    public static final int LISTEN_TICKS = 100;
     /** How long mobs listen before they get bored, and how long they then ignore music for, in ticks */
     public static final int MIN_ATTENTION_TICKS = 200, MAX_ATTENTION_TICKS = 800,
         MIN_BORED_TICKS = 600, MAX_BORED_TICKS = 1200;
@@ -94,9 +97,23 @@ public abstract class MusicListeners {
     public static boolean isIdle(final Mob mob) {
         if (mob.goalSelector.getRunningGoals().anyMatch((goal) -> !isIdleGoal(goal.getGoal())))
             return false;
-        if (mob.getBrain().getActiveNonCoreActivity().filter((activity) -> activity != Activity.IDLE).isPresent())
+        if (mob.getBrain().getActiveNonCoreActivity().filter((activity) -> !isIdleActivity(mob, activity)).isPresent())
             return false;
         return !(mob instanceof Allay) || !mob.getBrain().hasMemoryValue(MemoryModuleType.LIKED_PLAYER);
+    }
+
+    /** Piglins celebrate while they dance to music, so that doesn't keep them from listening */
+    private static boolean isIdleActivity(final Mob mob, final Activity activity) {
+        return (activity == Activity.IDLE) || ((activity == Activity.CELEBRATE) && (mob instanceof Piglin));
+    }
+
+    /**
+     * @return Whether the given mob is too hostile to listen to music: all monsters but piglins that aren't angry at anyone
+     */
+    public static boolean isHostile(final Mob mob) {
+        if (mob instanceof Piglin piglin)
+            return piglin.getBrain().hasMemoryValue(MemoryModuleType.ANGRY_AT);
+        return mob instanceof Enemy;
     }
 
     private static boolean isIdleGoal(final Goal goal) {

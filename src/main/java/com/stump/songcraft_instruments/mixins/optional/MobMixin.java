@@ -1,6 +1,7 @@
 package com.stump.songcraft_instruments.mixins.optional;
 
 import com.stump.songcraft_instruments.entity.IMusicListener;
+import com.stump.songcraft_instruments.entity.ListeningReaction;
 import com.stump.songcraft_instruments.entity.MusicListeners;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -8,7 +9,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.LookControl;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Lets mobs hear the notes played around them (see {@link MusicListeners}),
- * and has those listening stand still and turn their heads to the music.
+ * and has those listening stand still, turn their heads to the music, and react to it (see {@link ListeningReaction}).
  * <p>This is done right before the look control applies the look, after the mob's goals and brain chose where to look
  * and go, so it works the same for goal and brain mobs. Movement was already handed to the move control by then,
  * so it's stopped there too. Should another mod change that call, mobs just don't listen.</p>
@@ -50,6 +50,10 @@ public abstract class MobMixin extends LivingEntity implements IMusicListener {
      */
     @Unique
     private long songcraft_instruments$attentionEnd = -1, songcraft_instruments$boredUntil;
+
+    /** What the mob does while listening, or null if it never listened or has no reaction */
+    @Unique
+    private @Nullable ListeningReaction<?> songcraft_instruments$reaction;
 
     @Override
     public void songcraft_instruments$hearNote(final @Nullable Entity performer, final Vec3 source) {
@@ -81,7 +85,7 @@ public abstract class MobMixin extends LivingEntity implements IMusicListener {
         if ((songcraft_instruments$musicSource == null) && (songcraft_instruments$attentionEnd < 0))
             return false;
         final Mob self = (Mob) (Object) this;
-        if ((self instanceof Enemy) || (self.getTarget() != null) || isSleeping())
+        if (MusicListeners.isHostile(self) || (self.getTarget() != null) || isSleeping())
             return false;
         // Fleeing comes first: mobs hurt in the last 5 seconds (vanilla forgets the attacker then)
         if (getLastHurtByMob() != null)
@@ -128,11 +132,22 @@ public abstract class MobMixin extends LivingEntity implements IMusicListener {
         require = 0
     )
     private void songcraft_instruments$listenToMusic(CallbackInfo ci) {
-        if (!songcraft_instruments$isListening())
-            return;
-
-        // Stands still to listen, unless it's riding or ridden, or led on a lead
         final Mob self = (Mob) (Object) this;
+        final boolean listening = songcraft_instruments$isListening();
+
+        if (listening)
+            songcraft_instruments$listen(self);
+
+        if (listening && (songcraft_instruments$reaction == null))
+            songcraft_instruments$reaction = ListeningReaction.of(self);
+        if (songcraft_instruments$reaction != null)
+            songcraft_instruments$reaction.tick(listening);
+    }
+
+    /** Has the mob stand still and look at the music */
+    @Unique
+    private void songcraft_instruments$listen(final Mob self) {
+        // Stands still to listen, unless it's riding or ridden, or led on a lead
         if (!isPassenger() && !isVehicle() && !self.isLeashed()) {
             self.getNavigation().stop();
             setSpeed(0);

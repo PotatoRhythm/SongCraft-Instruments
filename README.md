@@ -7,7 +7,8 @@ This mod is a heavily modified continuation of the Genshin Instruments and Even 
 ## New Features:
 **Sounds**
 - Added sounds from GW2, FFXIV, Heartopia, Where Winds Meet, and Sky: Children of the Light
-- Several new instrument items including instruments from Guild Wars 2.
+- 166 sound types in total across all instruments.
+- Many new instrument items including instruments from Guild Wars 2.
 - Balanced instrument volume levels and increased range.
 - Sound Physics Remastered support.
 
@@ -31,6 +32,13 @@ This mod is a heavily modified continuation of the Genshin Instruments and Even 
 - Looper volume control.
 - Speaker block that can be connected to instruments and looper.
 - Looper and speaker boats, rafts and minecarts.
+
+**Mobs and Allay Bands**
+- Mobs holding an instrument play a few notes on it now and then.
+- Allays and parrots dance to music from players, loopers and speakers.
+- Peaceful mobs with nothing better to do stop to watch whoever is playing, and some have unique reactions.
+- Allays holding an instrument near a playing looper form a band. Each one takes over a track and plays it on its own instrument.
+- Sneak + right-click an allay in a band to switch it to the next free track.
 
 Plus various other minor changes and fixes.
 
