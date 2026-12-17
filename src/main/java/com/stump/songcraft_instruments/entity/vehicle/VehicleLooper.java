@@ -14,6 +14,7 @@ import com.stump.songcraft_instruments.sound.held.InitiatorID;
 import net.minecraft.ChatFormatting;
 import com.stump.songcraft_instruments.networking.packet.instrument.s2c.S2CLooperParticlePacket;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -297,6 +298,7 @@ public class VehicleLooper implements Container, LooperPlayback.Host {
             return;
         }
 
+        playback.tickBand(recording);
         playback.emitHeldParticles();
 
         // Keeps the recording from being cleaned up while it's played
@@ -351,6 +353,15 @@ public class VehicleLooper implements Container, LooperPlayback.Host {
     @Override
     public BlockPos getSoundPos() {
         return soundPos(vehicle);
+    }
+    /** Allays playing along fly ahead of the vehicle */
+    @Override
+    public Direction getBandFacing() {
+        return vehicle.getDirection();
+    }
+    @Override
+    public boolean isHostRemoved() {
+        return vehicle.isRemoved();
     }
     @Override
     public int getVolume() {

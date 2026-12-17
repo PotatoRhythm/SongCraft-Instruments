@@ -1,5 +1,6 @@
 package com.stump.songcraft_instruments.entity;
 
+import com.mojang.logging.LogUtils;
 import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.item.ModItems;
 import com.stump.songcraft_instruments.networking.packet.instrument.NoteSoundMetadata;
@@ -16,6 +17,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -30,6 +34,7 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -49,6 +54,8 @@ import java.util.Optional;
  * for MIDI, don't go past it. Sounds that only play one note at a time, like the bass guitar's, play runs.</p>
  * <p>Note particles are colored from the mob's spawn egg, from its base color on low notes to its spots on high notes.
  * Mob notes are not player notes, so loopers don't record them and speakers don't relay them.</p>
+ * <p>Allays near a playing looper take over one of its tracks instead (see {@link AllayBand}), and don't play
+ * on their own while they do.</p>
  */
 @EventBusSubscriber(bus = Bus.FORGE, modid = SCInstrumentMod.MODID)
 public abstract class MobPerformers {
@@ -89,6 +96,19 @@ public abstract class MobPerformers {
     /** The key of the performance in the mob's persistent data */
     private static final String PERFORMANCE_TAG = SCInstrumentMod.MODID + ":performance";
     private static final String ITEM_TAG = "item", SOUND_TAG = "sound", NEXT_TAG = "next";
+    /**
+     * How long after an allay is handed an instrument it may still take the sound type the player plays it with,
+     * as their client tells it, in ticks
+     */
+    private static final int HANDED_TICKS = 20;
+    /**
+     * The key of a handover in an allay's persistent data: the sound type a player told the server they play
+     * an instrument with as they handed it over, waiting for the allay to hold it. Its keys follow.
+     */
+    private static final String HANDOVER_TAG = SCInstrumentMod.MODID + ":handover";
+    private static final String PLAYER_TAG = "player", AT_TAG = "at";
+
+    private static final Logger LOGGER = LogUtils.getLogger();
 
 
     //#region Instruments
@@ -97,9 +117,19 @@ public abstract class MobPerformers {
      * A sound type of an instrument: either tapped notes or held notes
      * @param singleNote Whether it plays one note at a time, as the bass guitar does
      */
-    private record SoundSet(@Nullable NoteSound[] notes, @Nullable HeldNoteSound[] held, boolean singleNote) {
+    record SoundSet(@Nullable NoteSound[] notes, @Nullable HeldNoteSound[] held, boolean singleNote) {
         int length() {
             return (notes != null) ? notes.length : held.length;
+        }
+
+        /** @return The sound type's ID, as recordings name it */
+        ResourceLocation location() {
+            return (notes != null) ? notes[0].baseSoundLocation : held[0].baseSoundLocation();
+        }
+
+        /** @return The sound of the given note that starts playing it: the attack of a held note */
+        NoteSound attack(final int index) {
+            return (notes != null) ? notes[index] : held[index].attack();
         }
 
         /** @return The lowest note of the range players play it in */
@@ -128,7 +158,7 @@ public abstract class MobPerformers {
     /**
      * The sound types an instrument item offers, as its sound type options do on the client
      */
-    private record MobInstrument(ResourceLocation id, List<SoundSet> soundSets) {}
+    record MobInstrument(ResourceLocation id, List<SoundSet> soundSets) {}
 
     private static @Nullable Map<Item, MobInstrument> instruments;
 
@@ -234,7 +264,7 @@ public abstract class MobPerformers {
         map.put(item.get(), new MobInstrument(item.getId(), List.of(soundSets)));
     }
 
-    private static @Nullable Item heldInstrument(final Mob mob) {
+    static @Nullable Item heldInstrument(final Mob mob) {
         final Item main = mob.getMainHandItem().getItem();
         if (instruments().containsKey(main))
             return main;
@@ -242,10 +272,128 @@ public abstract class MobPerformers {
         return instruments().containsKey(off) ? off : null;
     }
 
+    /** @return Whether the mob holds an instrument it plays */
+    public static boolean holdsInstrument(final Mob mob) {
+        return heldInstrument(mob) != null;
+    }
+
+    /** @return The sound types of the instrument the mob holds, or null if it holds none */
+    static @Nullable MobInstrument instrumentOf(final Mob mob) {
+        final Item item = heldInstrument(mob);
+        return (item == null) ? null : instruments().get(item);
+    }
+
     //#endregion
 
 
     //#region Performance
+
+    /** @return The index of the sound type the mob plays its instrument with, or -1 if it holds none */
+    static int soundIndex(final Mob mob) {
+        final CompoundTag performance = performance(mob);
+        return (performance == null) ? -1 : performance.getInt(SOUND_TAG);
+    }
+
+    /**
+     * Has an allay just handed an instrument by a player play it with the sound type they play it with,
+     * rather than one at random. Only the player it took the instrument from can, right as it takes it.
+     * <p>The player's word may come before or after the server has the allay take the instrument, and before or after
+     * the allay notices it took it, so it's kept until the allay holds the instrument, for {@link #HANDED_TICKS}.</p>
+     * @param itemId The instrument the player handed over
+     * @param soundType The sound type they play it with, as their client set it
+     */
+    public static void takeSoundType(final Allay allay, final Player from, final ResourceLocation itemId,
+                                     final ResourceLocation soundType) {
+        final CompoundTag handover = new CompoundTag();
+        handover.putUUID(PLAYER_TAG, from.getUUID());
+        handover.putString(ITEM_TAG, itemId.toString());
+        handover.putString(SOUND_TAG, soundType.toString());
+        handover.putLong(AT_TAG, allay.level().getGameTime());
+        allay.getPersistentData().put(HANDOVER_TAG, handover);
+        applyHandover(allay);
+    }
+
+    /**
+     * Has the allay take the sound type of the instrument it was handed, once it holds it.
+     * A handover not taken within {@link #HANDED_TICKS} is dropped.
+     */
+    private static void applyHandover(final Mob mob) {
+        final CompoundTag data = mob.getPersistentData();
+        if (!data.contains(HANDOVER_TAG, Tag.TAG_COMPOUND) || !(mob instanceof Allay allay))
+            return;
+        final CompoundTag handover = data.getCompound(HANDOVER_TAG);
+        final long now = mob.level().getGameTime(), at = handover.getLong(AT_TAG);
+        final Item item = heldInstrument(mob);
+
+        // Not holding it yet: the server may not have had it take the instrument
+        if ((item == null) || !handover.getString(ITEM_TAG).equals(ForgeRegistries.ITEMS.getKey(item).toString())) {
+            if (now - at > HANDED_TICKS) {
+                data.remove(HANDOVER_TAG);
+                LOGGER.debug("Allay {} never took the {} it was handed; it holds {}",
+                    mob.getUUID(), handover.getString(ITEM_TAG), (item == null) ? "no instrument" : ForgeRegistries.ITEMS.getKey(item));
+            }
+            return;
+        }
+        data.remove(HANDOVER_TAG);
+
+        final boolean fromPlayer = allay.getBrain().getMemory(MemoryModuleType.LIKED_PLAYER)
+            .map(handover.getUUID(PLAYER_TAG)::equals).orElse(false);
+        if (!fromPlayer) {
+            LOGGER.debug("Allay {} didn't take the sound type of the {} it was handed: it likes another player",
+                mob.getUUID(), handover.getString(ITEM_TAG));
+            return;
+        }
+        // A fresh performance: one kept from an earlier time the allay held the same instrument must not stand in
+        // for it. The player's client only tells of a handover to an allay with empty hands
+        data.remove(PERFORMANCE_TAG);
+        final CompoundTag performance = performance(mob);
+
+        final String soundType = handover.getString(SOUND_TAG);
+        final List<SoundSet> soundSets = instruments().get(item).soundSets();
+        for (int i = 0; i < soundSets.size(); i++) {
+            if (soundSets.get(i).location().toString().equals(soundType)) {
+                performance.putInt(SOUND_TAG, i);
+                return;
+            }
+        }
+        LOGGER.debug("Allay {} can't play the {} with {}, which allays don't use", mob.getUUID(), handover.getString(ITEM_TAG), soundType);
+    }
+
+    /**
+     * Where an allay sits in a looper's band: the track it plays and its place in the line-up, kept with its
+     * performance, so it survives reloads and is forgotten once the allay lets go of its instrument
+     * @param recording The {@link com.stump.songcraft_instruments.recording.Recording#hashCode hash} of the record
+     * the track is of
+     * @param order Its join order, which places it in the line-up
+     */
+    record Seat(int recording, int track, long order) {}
+    private static final String SEAT_TAG = "seat", RECORDING_TAG = "recording", TRACK_TAG = "track", ORDER_TAG = "order";
+
+    /** @return Where the mob last sat in a band while holding its instrument, or null if it hasn't */
+    static @Nullable Seat seat(final Mob mob) {
+        final CompoundTag performance = performance(mob);
+        if ((performance == null) || !performance.contains(SEAT_TAG, Tag.TAG_COMPOUND))
+            return null;
+        final CompoundTag seat = performance.getCompound(SEAT_TAG);
+        return new Seat(seat.getInt(RECORDING_TAG), seat.getInt(TRACK_TAG), seat.getLong(ORDER_TAG));
+    }
+    static void setSeat(final Mob mob, final Seat seat) {
+        final CompoundTag performance = performance(mob);
+        if (performance == null)
+            return;
+        final CompoundTag tag = new CompoundTag();
+        tag.putInt(RECORDING_TAG, seat.recording());
+        tag.putInt(TRACK_TAG, seat.track());
+        tag.putLong(ORDER_TAG, seat.order());
+        performance.put(SEAT_TAG, tag);
+    }
+
+    /** Has the mob play its instrument with another of its sound types, until it lets go of it */
+    static void setSoundIndex(final Mob mob, final int index) {
+        final CompoundTag performance = performance(mob);
+        if (performance != null)
+            performance.putInt(SOUND_TAG, index);
+    }
 
     /**
      * @return The mob's performance on the instrument it holds, settling on a new one if it just picked it up,
@@ -305,26 +453,38 @@ public abstract class MobPerformers {
     @SubscribeEvent
     public static void onEquipmentChange(final LivingEquipmentChangeEvent event) {
         // Settles on a new performance as soon as the mob picks up an instrument, and forgets it once it lets go,
-        // so picking the same instrument back up starts afresh
+        // so picking the same instrument back up starts afresh.
+        // A performance the mob already has for the instrument it holds is kept: it never let go of it since.
+        // Mobs aren't told what they held before a reload, so on their first tick after one, they seem to have just
+        // picked their instrument up, and would otherwise get a new sound type every time the world loads
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide
                 || (event.getSlot().getType() != EquipmentSlot.Type.HAND))
             return;
-        // A newly taken up instrument always gets a new sound type picked, even if the old performance was kept
-        // somehow, such as the instrument being swapped back in before the mob noticed it was gone
-        final Item taken = event.getTo().getItem();
-        if ((taken != event.getFrom().getItem()) && (taken == heldInstrument(mob)))
-            mob.getPersistentData().remove(PERFORMANCE_TAG);
         performance(mob);
+        applyHandover(mob);
     }
 
     @SubscribeEvent
     public static void onLivingTick(final LivingTickEvent event) {
-        if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide || !mob.isAlive()
-                || (heldInstrument(mob) == null))
+        if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide || !mob.isAlive())
             return;
+        if (heldInstrument(mob) == null) {
+            // An allay that let go of its instrument forgets how it played it, even if the change went unnoticed,
+            // so a performance kept from then can't be mistaken for that of an instrument it's handed later.
+            // Only allays, as reading a mob's persistent data gives every mob some to save
+            if (mob instanceof Allay)
+                mob.getPersistentData().remove(PERFORMANCE_TAG);
+            return;
+        }
 
+        applyHandover(mob);
         final CompoundTag performance = performance(mob);
         final long now = mob.level().getGameTime();
+        // Playing along with a looper; once done, it waits a while before playing on its own again
+        if (AllayBand.isPlayingAlong(mob)) {
+            performance.putLong(NEXT_TAG, now + waitTicks(mob.getRandom()));
+            return;
+        }
         if (now < performance.getLong(NEXT_TAG))
             return;
         performance.putLong(NEXT_TAG, now + waitTicks(mob.getRandom()));
@@ -442,6 +602,7 @@ public abstract class MobPerformers {
     @SubscribeEvent
     public static void onServerStopped(final ServerStoppedEvent event) {
         SCHEDULED.clear();
+        AllayBand.clearClaims();
     }
 
     //#endregion

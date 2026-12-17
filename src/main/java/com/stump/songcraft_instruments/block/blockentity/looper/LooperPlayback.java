@@ -2,6 +2,8 @@ package com.stump.songcraft_instruments.block.blockentity.looper;
 
 import com.mojang.logging.LogUtils;
 import com.stump.songcraft_instruments.block.blockentity.speaker.Speaker;
+import com.stump.songcraft_instruments.entity.AllayBand;
+import com.stump.songcraft_instruments.entity.BandCapture;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
 import com.stump.songcraft_instruments.networking.packet.instrument.NoteSoundMetadata;
 import com.stump.songcraft_instruments.networking.packet.instrument.s2c.S2CLooperDampenPacket;
@@ -17,6 +19,7 @@ import com.stump.songcraft_instruments.sound.held.InitiatorID;
 import com.stump.songcraft_instruments.sound.registrar.HeldNoteSoundRegistrar;
 import com.stump.songcraft_instruments.sound.registrar.NoteSoundRegistrar;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerLevel;
@@ -27,9 +30,11 @@ import org.slf4j.Logger;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntConsumer;
 
 /**
  * Plays back the notes of the looper's inserted record, to nearby players and paired speakers.
+ * Tracks taken over by nearby allays are left to them (see {@link AllayBand}).
  */
 public class LooperPlayback {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -61,6 +66,20 @@ public class LooperPlayback {
         default int getVolume() {
             return LooperVolumeControls.MAX_VOLUME;
         }
+
+        /**
+         * @return The way the looper faces, out to its audience: allays playing along line up in front of it, facing it too
+         */
+        default Direction getBandFacing() {
+            return Direction.NORTH;
+        }
+
+        /**
+         * @return Whether the looper is gone, such as broken: allays waiting for it to play again stop waiting
+         */
+        default boolean isHostRemoved() {
+            return false;
+        }
     }
 
     private final Host looper;
@@ -74,6 +93,9 @@ public class LooperPlayback {
     private final HashSet<CachedHeldNote> cachedHeldNotes = new HashSet<>();
     private record CachedHeldNote(HeldNoteSound sound, NoteSoundMetadata meta, int particleRgb, InitiatorID initiator) {}
 
+    /** The allays playing along, who take over tracks */
+    private final AllayBand band = new AllayBand(this);
+
     /**
      * @param initiatorID The initiator the first performer's notes are played back with
      */
@@ -83,6 +105,52 @@ public class LooperPlayback {
     }
 
 
+    public Host host() {
+        return looper;
+    }
+
+    /**
+     * Has what this looper's allays play recorded, as a looper recording over its record does, or stops it with null
+     */
+    public void setBandCapture(final @Nullable BandCapture capture) {
+        band.setCapture(capture);
+    }
+
+    /**
+     * Has this looper's allays play the rest of the record at once without being heard, for the band capture
+     * (see {@link AllayBand#playRestSilently})
+     */
+    public void playBandRestSilently(final Recording recording, final int fromTick,
+                                     final IntConsumer atTick) {
+        band.playRestSilently(recording, fromTick, atTick);
+    }
+
+    /**
+     * Lets nearby allays join in and checks on those playing. Server only; called every tick the recording plays.
+     */
+    public void tickBand(final Recording recording) {
+        band.tick(recording);
+    }
+
+    /**
+     * Releases the held notes the looper plays of a performer's track on an instrument,
+     * as an allay takes over the track
+     */
+    public void releaseHeldNotesOf(final int performerIndex, final String instrumentId) {
+        final InitiatorID initiator = getPerformerInitiatorID(performerIndex);
+        final List<Speaker> speakers = getPairedSpeakers();
+
+        cachedHeldNotes.removeIf((note) -> {
+            if (!note.initiator().equals(initiator) || !note.meta().instrumentId().toString().equals(instrumentId))
+                return false;
+
+            HeldNoteSoundPacketUtil.sendPlayNotePackets(looper.getHostLevel(), note.sound(), note.meta(),
+                HeldSoundPhase.RELEASE, initiator);
+            speakers.forEach((speaker) -> speaker.playHeldNote(note.sound(), note.meta(), HeldSoundPhase.RELEASE, initiator));
+            return true;
+        });
+    }
+
     public void stopAndClearHeldSounds() {
         notifyHeldNotesPhase(HeldSoundPhase.RELEASE);
         cachedHeldNotes.clear();
@@ -90,6 +158,9 @@ public class LooperPlayback {
 
     public void notifyHeldNotesPhase(final HeldSoundPhase phase) {
         final List<Speaker> speakers = getPairedSpeakers();
+        // Allays don't pick their held notes back up on resuming, but start with the track's next ones
+        if (phase == HeldSoundPhase.RELEASE)
+            band.silenceAll();
 
         cachedHeldNotes.forEach((note) -> {
             HeldNoteSoundPacketUtil.sendPlayNotePackets(
@@ -103,9 +174,10 @@ public class LooperPlayback {
     }
 
     /**
-     * return the speakers paired to this looper, which relay everything it plays
+     * @return The speakers paired to the looper, which relay everything it plays, its allays' notes too.
+     * Empty on the client.
      */
-    private List<Speaker> getPairedSpeakers() {
+    public List<Speaker> getPairedSpeakers() {
         final Level level = looper.getHostLevel();
         if (level == null || level.isClientSide)
             return List.of();
@@ -128,6 +200,9 @@ public class LooperPlayback {
      */
     public void playNote(final Recording recording, final int[] note) {
         try {
+            if (band.takesOver(recording, note))
+                return;
+
             switch (note[Recording.TYPE]) {
                 case Recording.TYPE_REGULAR:
                     playNoteSound(recording, note);

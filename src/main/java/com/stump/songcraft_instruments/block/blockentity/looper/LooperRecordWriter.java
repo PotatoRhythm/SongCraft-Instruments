@@ -130,9 +130,10 @@ public class LooperRecordWriter {
         if (draft == null)
             return true;
 
-        // The notes of a record recorded over are burned in as well
+        // The notes of a record recorded over are burned in as well, but for those of the parts allays played instead
         final Recording backing = looper.session().getBacking();
-        final int noteCount = draft.noteCount() + ((backing != null) ? backing.noteCount() : 0);
+        final int noteCount = draft.noteCount()
+            + ((backing != null) ? backing.noteCount() - looper.session().bandReplacedNoteCount() : 0);
 
         // The instrument and sound type palettes are merged when recording over a record, and a file holds a limited number
         final int paletteSize = draft.paletteSize() + ((backing != null)

@@ -3,9 +3,13 @@ package com.stump.songcraft_instruments.recording;
 import com.stump.songcraft_instruments.recording.Recording.Performer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.IntPredicate;
 import java.util.function.Supplier;
 
 /**
@@ -57,10 +61,9 @@ public final class RecordingBuilder {
      * @return The index of the performer, added if not yet present
      */
     public int performerIndex(final UUID id, final Supplier<String> name, final Supplier<int[]> colors) {
-        for (int i = 0; i < performers.size(); i++) {
-            if (performers.get(i).id().equals(id))
-                return i;
-        }
+        final int index = indexOfPerformer(id);
+        if (index >= 0)
+            return index;
 
         performers.add(new Performer(id, name.get(), colors.get()));
         return performers.size() - 1;
@@ -125,26 +128,72 @@ public final class RecordingBuilder {
      * @param length The tick the recording loops back at
      */
     public Recording buildOver(final Recording base, final int length) {
+        final int[] ownParts = new int[base.performers().size()];
+        Arrays.fill(ownParts, -1);
+        return buildOver(base, length, (note) -> false, ownParts);
+    }
+
+    /**
+     * As {@link #buildOver(Recording, int)}, with some of {@code base}'s notes played again in these, such as by
+     * allays playing along (see {@code BandRecorder}): those are left out, and the rest of a performer's part joins
+     * the part that played it again, so the record doesn't gain parts. A dampen of the performer's that part already
+     * has at the same tick isn't added twice.
+     * @param leftOut Whether {@code base}'s note of the given index is left out
+     * @param mergeInto For each of {@code base}'s performers, the index of the performer of these its part joins,
+     *                  or -1 for it to stay a part of its own
+     */
+    public Recording buildOver(final Recording base, final int length, final IntPredicate leftOut,
+                               final int[] mergeInto) {
         final RecordingBuilder merged = new RecordingBuilder();
 
+        final int[] newPerformers = new int[performers.size()];
         final int[] basePerformers = new int[base.performers().size()];
         for (int i = 0; i < basePerformers.length; i++) {
+            if (mergeInto[i] >= 0)
+                continue;
+            basePerformers[i] = merged.performers.size();
             merged.performers.add(base.performers().get(i));
-            basePerformers[i] = i;
         }
-        final int[] newPerformers = new int[performers.size()];
         for (int i = 0; i < newPerformers.length; i++) {
+            newPerformers[i] = merged.performers.size();
             merged.performers.add(performers.get(i));
-            newPerformers[i] = basePerformers.length + i;
         }
+        for (int i = 0; i < basePerformers.length; i++)
+            if (mergeInto[i] >= 0)
+                basePerformers[i] = newPerformers[mergeInto[i]];
+
+        // The dampens these have, by performer and tick
+        final Set<Long> dampens = new HashSet<>();
+        for (final int[] note : notes)
+            if (note[Recording.TYPE] == Recording.TYPE_DAMPEN)
+                dampens.add(dampenKey(note[Recording.PERFORMER], note[Recording.TIMESTAMP]));
 
         // Added first, so that base notes play before new ones of the same tick
-        for (int i = 0; i < base.noteCount(); i++)
-            merged.notes.add(merged.remap(base.note(i), basePerformers, base.instrumentIds(), base.soundTypes()));
+        for (int i = 0; i < base.noteCount(); i++) {
+            final int[] note = base.note(i);
+            if (leftOut.test(i))
+                continue;
+            final int joins = mergeInto[note[Recording.PERFORMER]];
+            if ((joins >= 0) && (note[Recording.TYPE] == Recording.TYPE_DAMPEN)
+                    && dampens.contains(dampenKey(joins, note[Recording.TIMESTAMP])))
+                continue;
+            merged.notes.add(merged.remap(note, basePerformers, base.instrumentIds(), base.soundTypes()));
+        }
         for (final int[] note : notes)
             merged.notes.add(merged.remap(note, newPerformers, instrumentIds, soundTypes));
 
         return merged.build(length);
+    }
+    private static long dampenKey(final int performer, final int tick) {
+        return ((long) performer << 32) | (tick & 0xFFFFFFFFL);
+    }
+
+    /** @return The index of the performer of the given ID, or -1 if it has none */
+    public int indexOfPerformer(final UUID id) {
+        for (int i = 0; i < performers.size(); i++)
+            if (performers.get(i).id().equals(id))
+                return i;
+        return -1;
     }
 
     /**

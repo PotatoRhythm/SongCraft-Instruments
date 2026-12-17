@@ -28,6 +28,7 @@ import java.util.UUID;
  * A looper holding an empty record, synced to a looper holding a burned one, records over it.
  * On the final beep, the burned record plays from its start (once) and the recording begins.
  * The burned record's notes are burned into the new record along with the new part.
+ * Allays playing along with it are recorded too, in place of the parts they play (see {@link BandRecorder}).
  */
 public class RecordingSession {
     public static final String
@@ -67,6 +68,27 @@ public class RecordingSession {
      */
     private @Nullable Recording backing;
     private boolean backingResolved = false;
+    /** Records the allays playing along with the record recorded over, for this recording; made once needed */
+    private @Nullable BandRecorder bandRecorder;
+
+    /**
+     * @return What records the allays playing along with the record recorded over, or null if this isn't recording
+     * over a record. Made again as the world is reloaded mid-recording, picking up where it left off.
+     */
+    public @Nullable BandRecorder bandRecorder() {
+        if ((bandRecorder == null) && isRecording() && isOverdub()) {
+            final Recording recording = getBacking();
+            if (recording != null)
+                bandRecorder = new BandRecorder(looper, recording);
+        }
+        return bandRecorder;
+    }
+
+    /** @return How many notes of the record recorded over are left out of the new record, as allays played them */
+    public int bandReplacedNoteCount() {
+        final BandRecorder recorder = bandRecorder();
+        return (recorder == null) ? 0 : recorder.replacedCount();
+    }
 
     public RecordingSession(final LooperBlockEntity looper) {
         this.looper = looper;
@@ -113,6 +135,15 @@ public class RecordingSession {
      * Called when the recording is finalized, as the looper is {@link LooperBlockEntity#lock locked}.
      */
     public void onFinalized() {
+        // The record recorded over stops with the recording. Stopped before the record ended, the allays playing
+        // along play the rest of their parts into the new record at once, so it has them whole; they let go of their
+        // notes first, while they're still recorded, so none are left held in the new record
+        if (isRecording() && (getBacking() != null)) {
+            final BandRecorder recorder = bandRecorder();
+            if (recorder != null)
+                recorder.finishRest(getBackingPlayback());
+            stopBacking();
+        }
         locked = true;
         // Silently end the group session; the connections' removal will sync it
         groupState = LooperSessionState.IDLE;
@@ -353,6 +384,9 @@ public class RecordingSession {
     }
 
     public void clearBacking() {
+        getBackingPlayback().setBandCapture(null);
+        bandRecorder = null;
+        BandRecorder.forget(looper);
         looper.looperData().remove(BACKING_ID_TAG);
         looper.looperData().remove(BACKING_NAME_TAG);
         backing = null;
@@ -393,6 +427,8 @@ public class RecordingSession {
      */
     private void startOverdub() {
         looper.setTicks(0);
+        bandRecorder = null;
+        BandRecorder.forget(looper);
         // In case it was started again during the countdown
         stopSyncedLooper();
 
@@ -423,12 +459,16 @@ public class RecordingSession {
             return;
 
         final LooperPlayback playback = getBackingPlayback();
+        // The allays' last notes are let go of as the record ends, and recorded too
+        playback.setBandCapture(isRecording() ? bandRecorder() : null);
         if (tick > recording.length()) {
             if (tick == recording.length() + 1)
                 playback.stopAndClearHeldSounds();
+            playback.setBandCapture(null);
             return;
         }
 
+        playback.tickBand(recording);
         playback.emitHeldParticles();
         recording.forEachNoteAt(tick, (note) -> playback.playNote(recording, note));
     }
@@ -438,6 +478,7 @@ public class RecordingSession {
      */
     private void stopBacking() {
         getBackingPlayback().stopAndClearHeldSounds();
+        getBackingPlayback().setBandCapture(null);
     }
 
     /**

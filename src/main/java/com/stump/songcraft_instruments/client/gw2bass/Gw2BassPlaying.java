@@ -195,7 +195,8 @@ public class Gw2BassPlaying {
 
     @SubscribeEvent
     public static void onNoteSoundPlayed(final NoteSoundPlayedEvent event) {
-        if (!event.level().isClientSide || !event.isByPlayer()
+        // Mobs (such as allays) playing it set its strings ringing too, though only players are moved along
+        if (!event.level().isClientSide || !event.isByEntity()
             || !Gw2BassScreen.INSTRUMENT_ID.equals(event.soundMeta().instrumentId()))
             return;
 
@@ -337,7 +338,8 @@ public class Gw2BassPlaying {
      * @param holdingArm The arm holding the bass, which plucks it
      */
     public static void poseArms(final HumanoidModel<?> model, final LivingEntity entity, final HumanoidArm holdingArm) {
-        final Playing playing = PLAYING.get(entity.getUUID());
+        // Mobs keep still as they play, only their bass's strings ringing (see stringVibration)
+        final Playing playing = (entity instanceof Player) ? PLAYING.get(entity.getUUID()) : null;
         final boolean right = holdingArm == HumanoidArm.RIGHT;
 
         final float fret = (playing == null) ? REST_HEIGHT : playing.fret;
@@ -421,7 +423,7 @@ public class Gw2BassPlaying {
      * @param stack The bass being rendered
      * @param string Which of its strings, from 0 for the lowest
      * @return How far the given string of the given bass is swung across the fretboard right now, in pixels.
-     * Only a bass being played in a player's hands vibrates.
+     * Only a bass being played in the hands of a player or mob vibrates.
      */
     public static float stringVibration(final ItemStack stack, final ItemDisplayContext context, final int string) {
         if ((context != ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) && (context != ItemDisplayContext.THIRD_PERSON_LEFT_HAND))

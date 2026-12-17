@@ -8,7 +8,6 @@ import com.stump.songcraft_instruments.event.NoteSoundPlayedEvent;
 import com.stump.songcraft_instruments.networking.packet.instrument.util.HeldSoundPhase;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -25,7 +24,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Moves the trombone slides of the players playing them, for everyone that hears them
+ * Moves the trombone slides of the players and mobs (such as allays) playing them, for everyone that hears them
  */
 @OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(bus = Bus.FORGE, modid = SCInstrumentMod.MODID, value = Dist.CLIENT)
@@ -72,15 +71,15 @@ public class TromboneSlides {
     }
 
     /**
-     * @return The slide of the player that played the event's note on a trombone, if one did
+     * @return The slide of the player or mob that played the event's note on a trombone, if one did
      */
     private static Optional<TromboneSlide> getSlide(final InstrumentPlayedEvent<?> event) {
-        if (!event.level().isClientSide || !event.isByPlayer()
+        if (!event.level().isClientSide || !event.isByEntity()
                 || !TromboneScreen.INSTRUMENT_ID.equals(event.soundMeta().instrumentId()))
             return Optional.empty();
 
-        final Player player = (Player) event.entityInfo().get().entity;
-        return Optional.of(SLIDES.computeIfAbsent(player.getUUID(), (uuid) -> new TromboneSlide()));
+        final Entity entity = event.entityInfo().get().entity;
+        return Optional.of(SLIDES.computeIfAbsent(entity.getUUID(), (uuid) -> new TromboneSlide()));
     }
 
 

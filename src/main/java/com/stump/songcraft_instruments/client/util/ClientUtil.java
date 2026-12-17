@@ -1,23 +1,33 @@
 package com.stump.songcraft_instruments.client.util;
 
-import com.stump.songcraft_instruments.client.config.ModClientConfigs;
-import com.stump.songcraft_instruments.client.keyMaps.InstrumentKeyMappings;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.stump.songcraft_instruments.SCInstrumentMod;
+import com.stump.songcraft_instruments.client.config.ModClientConfigs;
+import com.stump.songcraft_instruments.client.keyMaps.InstrumentKeyMappings;
+import com.stump.songcraft_instruments.mixins.required.MusicManagerAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.Layout;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.event.sound.PlayStreamingSourceEvent;
 import net.minecraftforge.common.util.Lazy;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 
 import java.awt.*;
 
 @OnlyIn(Dist.CLIENT)
+@EventBusSubscriber(modid = SCInstrumentMod.MODID, bus = Bus.FORGE, value = Dist.CLIENT)
 public class ClientUtil {
     public static final int GRID_HORZ_PADDING = 4, GRID_VERT_PADDING = 2;
     /**
@@ -46,15 +56,42 @@ public class ClientUtil {
      * Stopping music only makes sense when it stays stopped. Music that would come right back is left alone,
      * as stopping it restarts it from the beginning, and a copy stopped while its stream is still opening
      * plays on untracked, stacking on top of the restarted one.
-     * @return Whether the music playing is the music Minecraft picked for where the player is,
-     * and that music waits before playing again.
+     * @return Whether music is playing, the music Minecraft picked for where the player is waits before playing
+     * again, and the music playing is either that music or vanilla background music it leaves to finish
+     * (a song started in another biome keeps playing after the player walks into one with its own music).
      * <p>Not the case for music another mod forces in (such as Bosses'Rise's boss music, which restarts on the next
      * tick), nor for music with no delay (such as the Ender Dragon fight's).</p>
      */
     private static boolean isStoppableMusic() {
         final Minecraft minecraft = Minecraft.getInstance();
+        final SoundInstance current = ((MusicManagerAccessor) minecraft.getMusicManager()).getCurrentMusic();
+        // Music whose stream is still opening would only start once it's open, stopped or not,
+        // and Minecraft would have let go of it by then, so it couldn't be stopped again
+        if ((current == null) || (current != startedMusic))
+            return false;
+
         final Music situational = minecraft.getSituationalMusic();
-        return (situational.getMaxDelay() > 0) && minecraft.getMusicManager().isPlayingMusic(situational);
+        if (situational.getMaxDelay() <= 0)
+            return false;
+
+        final ResourceLocation playing = current.getLocation();
+        return playing.equals(situational.getEvent().value().getLocation())
+            || (!situational.replaceCurrentMusic() && isVanillaMusic(playing));
+    }
+    /**
+     * The music whose stream last started playing. Music streams open in the background, and a stop only reaches
+     * music already playing. Set on the sound thread
+     */
+    private static volatile SoundInstance startedMusic;
+
+    @SubscribeEvent
+    public static void onStreamStarted(final PlayStreamingSourceEvent event) {
+        if (event.getSound().getSource() == SoundSource.MUSIC)
+            startedMusic = event.getSound();
+    }
+
+    private static boolean isVanillaMusic(final ResourceLocation sound) {
+        return sound.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) && sound.getPath().startsWith("music.");
     }
     /**
      * Stops Minecraft's music if the client desires it and

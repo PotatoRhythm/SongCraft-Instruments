@@ -1,6 +1,7 @@
 package com.stump.songcraft_instruments.block.blockentity;
 
 import com.stump.songcraft_instruments.block.LooperBlock;
+import com.stump.songcraft_instruments.block.blockentity.looper.BandRecorder;
 import com.stump.songcraft_instruments.block.blockentity.looper.LooperConnections;
 import com.stump.songcraft_instruments.block.blockentity.looper.LooperPlayback;
 import com.stump.songcraft_instruments.block.blockentity.looper.LooperRecordWriter;
@@ -20,6 +21,7 @@ import com.stump.songcraft_instruments.sound.held.InitiatorID;
 import com.stump.songcraft_instruments.util.LooperUtil;
 import com.stump.songcraft_instruments.util.SpeakerUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
@@ -465,6 +467,14 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
     public List<Speaker> getPairedSpeakers() {
         return SpeakerUtil.getFromBlock(level, this);
     }
+    @Override
+    public Direction getBandFacing() {
+        return getBlockState().getValue(LooperBlock.FACING);
+    }
+    @Override
+    public boolean isHostRemoved() {
+        return isRemoved();
+    }
 
     //#endregion
 
@@ -562,7 +572,10 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
         if (backing != null) {
             // Stopping before the record recorded over ends still keeps all of it
             final int length = Math.min(Math.max(getTicks(), backing.length()), RecordingCodec.MAX_TICK);
-            finished = draft.buildOver(backing, length);
+            // Leaving out the record's notes allays played in their place, as their own are in the draft
+            final BandRecorder band = session.bandRecorder();
+            finished = (band == null) ? draft.buildOver(backing, length)
+                : draft.buildOver(backing, length, band::isReplaced, band.allayParts(draft));
         } else {
             finished = draft.build(Math.min(getTicks(), RecordingCodec.MAX_TICK));
         }
@@ -623,6 +636,7 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
         if (recording == null)
             return;
 
+        playback.tickBand(recording);
         playback.emitHeldParticles();
 
         final int ticks = getTicks();

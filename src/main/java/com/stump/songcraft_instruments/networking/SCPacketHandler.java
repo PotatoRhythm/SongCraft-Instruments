@@ -28,6 +28,7 @@ public class SCPacketHandler {
         C2SHeldNoteSoundPacket.class, S2CHeldNoteSoundPacket.class,
         LooperRecordStatePacket.class,
         S2CLooperParticlePacket.class, C2SColorSetAcceptPacket.class, C2SActiveColorSetPacket.class, C2SInstrumentVolumePacket.class,
+        C2SAllaySoundTypePacket.class,
         S2CColorSetAddPacket.class, S2CColorSetConfirmationPacket.class,
         S2CLooperDampenPacket.class,
         C2SNoteReleasePacket.class, S2CNoteReleasePacket.class,

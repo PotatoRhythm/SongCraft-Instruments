@@ -5,13 +5,16 @@
 	"refmap": "mixins.songcraft_instruments.refmap.json",
 	"mixins": [
         "MobMixin",
-        "AllayMixin"
+        "AllayMixin",
+        "AllayAiMixin",
+        "EntitySelectorMixin"
     ],
 	"client": [
         "ItemInHandLayerMixin",
         "HumanoidModelMixin",
         "LivingEntityRendererMixin",
-        "RenderLayerMixin"
+        "RenderLayerMixin",
+        "AllayModelMixin"
     ],
 	"minVersion": "0.8"
 }

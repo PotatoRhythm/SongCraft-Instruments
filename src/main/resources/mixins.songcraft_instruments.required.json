@@ -6,6 +6,7 @@
 	"client": [
         "ScreenAccessor",
         "ChatScreenAccessor",
+        "MusicManagerAccessor",
         "ChannelSourceMixin",
         "LibraryMixin",
 		"SoundEngineMixin",

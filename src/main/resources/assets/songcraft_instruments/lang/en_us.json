@@ -533,6 +533,9 @@
     "songcraft_instruments.looper.no_record": "No record inserted",
     "songcraft_instruments.looper.limit_reached": "Limit reached (server-config)",
     "songcraft_instruments.looper.volume": "Looper volume: %s%%",
+    "songcraft_instruments.allay_band.track": "Allay now plays %s's %s (track %s of %s)",
+    "songcraft_instruments.allay_band.no_other_track": "No other free track this allay can play",
+    "songcraft_instruments.allay_band.unknown_performer": "Someone",
     "songcraft_instruments.looper.connections_locked": "This looper is recording. Wait for it to finish before connecting",
 
     "songcraft_instruments.record.no_footage": "This record has no footage! Use an instrument to start recording",
