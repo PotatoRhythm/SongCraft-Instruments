@@ -1,7 +1,6 @@
 package com.stump.songcraft_instruments.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.block.MicrophoneStandBlock;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
@@ -38,6 +37,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.stump.songcraft_instruments.client.PlayerAnimations.ease;
+import static com.stump.songcraft_instruments.client.PlayerAnimations.now;
 
 /**
  * Sways players gently from side to side while they're singing into a microphone, be it held or on a stand.
@@ -99,8 +101,8 @@ public class MicrophoneSway {
     /** The notes each player is singing into a microphone */
     private static final Map<UUID, Singing> SINGING = new HashMap<>();
 
-    /** Whether the player being rendered was swayed, for its pose to be restored after */
-    private static boolean swayed;
+    /** The sway of the player being rendered, for their pose to be restored after */
+    private static final PlayerAnimations.PoseLayer SWAY = new PlayerAnimations.PoseLayer();
     /** How far the player being rendered has their arm raised, and their age in ticks, for their arm to be posed by */
     private static float renderedArmRaise, renderedAge;
     /** How much the player being rendered is flailing their arms, for their arms to be posed by */
@@ -211,31 +213,24 @@ public class MicrophoneSway {
         final float amount = ease(fade);
 
         final PoseStack poseStack = event.getPoseStack();
-        poseStack.pushPose();
-        swayed = true;
+        SWAY.push(poseStack);
 
         // Bob up at either end of the sway, then lean sideways about the player's feet
         poseStack.translate(0, sway * sway * BOB_HEIGHT * amount, 0);
 
-        final float bodyRot = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-bodyRot));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(sway * SWAY_ANGLE * amount));
-        poseStack.mulPose(Axis.YP.rotationDegrees(bodyRot));
+        PlayerAnimations.leanAboutFeet(poseStack, player, event.getPartialTick(), sway * SWAY_ANGLE * amount);
     }
 
     @SubscribeEvent
     public static void onPostRenderPlayer(final RenderPlayerEvent.Post event) {
         liftedPlayer = null;
-
-        if (!swayed)
-            return;
-
-        event.getPoseStack().popPose();
-        swayed = false;
+        SWAY.pop(event.getPoseStack());
     }
 
     @SubscribeEvent
     public static void onLevelUnload(final LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide())
+            return;
         FADES.clear();
         ARM_FADES.clear();
         FLAIL_FADES.clear();
@@ -360,13 +355,6 @@ public class MicrophoneSway {
     }
 
     /**
-     * Eases a fade so that what it fades starts and settles softly
-     */
-    private static float ease(final double fade) {
-        return (float) (fade * fade * (3 - 2 * fade));
-    }
-
-    /**
      * @return How far along their sway a player of the given age in ticks is, in radians
      */
     private static float swayPhase(final float ageInTicks) {
@@ -404,9 +392,5 @@ public class MicrophoneSway {
 
         return (InstrumentOpenProvider.getBlockPos(player) != null)
             && player.level().getBlockState(InstrumentOpenProvider.getBlockPos(player)).getBlock() instanceof MicrophoneStandBlock;
-    }
-
-    private static double now() {
-        return System.nanoTime() / 1e9;
     }
 }

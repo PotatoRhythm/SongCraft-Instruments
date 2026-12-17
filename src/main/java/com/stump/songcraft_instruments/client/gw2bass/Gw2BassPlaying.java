@@ -1,10 +1,10 @@
 package com.stump.songcraft_instruments.client.gw2bass;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
 import com.stump.songcraft_instruments.client.ModArmPose;
+import com.stump.songcraft_instruments.client.PlayerAnimations;
 import com.stump.songcraft_instruments.client.gui.instrument.gw2_bass.Gw2BassScreen;
 import com.stump.songcraft_instruments.event.NoteSoundPlayedEvent;
 import com.stump.songcraft_instruments.item.ModItems;
@@ -32,6 +32,9 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+
+import static com.stump.songcraft_instruments.client.PlayerAnimations.ease;
+import static com.stump.songcraft_instruments.client.PlayerAnimations.now;
 
 /**
  * <p>Moves players like they're really playing the GW2 bass.</p>
@@ -145,13 +148,10 @@ public class Gw2BassPlaying {
 
     private static final Map<UUID, Playing> PLAYING = new HashMap<>();
 
-    /** Whether the player being rendered was moved, for its pose to be restored after */
-    private static boolean moved;
-    /**
-     * The model whose head was cocked, for it to be straightened back up after.
-     * Nothing else resets a head's roll, and the model is shared by all players.
-     */
-    private static HumanoidModel<?> cockedModel;
+    /** The motion of the player being rendered, for their pose to be restored after */
+    private static final PlayerAnimations.PoseLayer MOTION = new PlayerAnimations.PoseLayer();
+    /** The model whose head was cocked, for it to be straightened back up after */
+    private static final PlayerAnimations.HeadRoll COCK = new PlayerAnimations.HeadRoll();
 
     /** The entity whose arms were last posed */
     private static LivingEntity posedEntity;
@@ -272,7 +272,7 @@ public class Gw2BassPlaying {
     // Lowest priority, so that no other listener cancels the render after the player was moved
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPreRenderPlayer(final RenderPlayerEvent.Pre event) {
-        straightenHead();
+        COCK.straighten();
 
         final Player player = event.getEntity();
         final Playing playing = PLAYING.get(player.getUUID());
@@ -310,33 +310,25 @@ public class Gw2BassPlaying {
         final float leanBack = activity * LEAN_BACK - GROOVE_ROCK * playing.groove;
 
         final PoseStack poseStack = event.getPoseStack();
-        poseStack.pushPose();
-        moved = true;
+        MOTION.push(poseStack);
 
         // Lean about the player's feet, facing the way their body does
-        final float bodyRot = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-bodyRot));
-        poseStack.mulPose(Axis.XP.rotationDegrees(-leanBack));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(sway));
-        poseStack.mulPose(Axis.YP.rotationDegrees(bodyRot));
+        PlayerAnimations.leanAboutFeet(poseStack, player, event.getPartialTick(), -leanBack, sway);
     }
 
     @SubscribeEvent
     public static void onPostRenderPlayer(final RenderPlayerEvent.Post event) {
-        straightenHead();
-
-        if (!moved)
-            return;
-
-        event.getPoseStack().popPose();
-        moved = false;
+        COCK.straighten();
+        MOTION.pop(event.getPoseStack());
     }
 
     @SubscribeEvent
     public static void onLevelUnload(final LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide())
+            return;
         PLAYING.clear();
         posedEntity = null;
-        cockedModel = null;
+        COCK.forget();
     }
 
 
@@ -387,7 +379,7 @@ public class Gw2BassPlaying {
         model.head.yRot += towardsNeck * HEAD_TURN * playing.engaged;
         // The roll is set rather than added onto, as nothing resets it between frames
         model.head.zRot = -towardsNeck * HEAD_TILT * playing.engaged;
-        cockedModel = model;
+        COCK.rolled(model);
     }
 
     /**
@@ -454,19 +446,6 @@ public class Gw2BassPlaying {
     }
 
     /**
-     * Straightens back up the head of whichever model was last cocked, so that no other player rendered with it
-     * keeps the tilt
-     */
-    private static void straightenHead() {
-        if (cockedModel == null)
-            return;
-
-        cockedModel.head.zRot = 0;
-        cockedModel.hat.zRot = 0;
-        cockedModel = null;
-    }
-
-    /**
      * Moves the given player's motion and beat along to now
      */
     private static void update(final Playing playing, final double now) {
@@ -515,16 +494,9 @@ public class Gw2BassPlaying {
 
 
     /**
-     * Eases a fade so that what it fades starts and settles softly
+     * Eases the given progress, from 0 to 1, so that it slows down as it ends
      */
-    private static float ease(final double fade) {
-        return (float) (fade * fade * (3 - 2 * fade));
-    }
     private static float easeOut(final float t) {
         return 1 - (1 - t) * (1 - t) * (1 - t);
-    }
-
-    private static double now() {
-        return System.nanoTime() / 1e9;
     }
 }

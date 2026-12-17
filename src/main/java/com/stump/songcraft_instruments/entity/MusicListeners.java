@@ -1,0 +1,108 @@
+package com.stump.songcraft_instruments.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStandGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.ai.goal.StrollThroughVillageGoal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * <p>Lets the mobs around a note hear it. Server side.</p>
+ * Mobs that are not hostile turn to look at whoever plays, or at the speaker or looper playing,
+ * wolves tilt their heads, and allays dance like they do to a jukebox.
+ * <p>Listening comes last: only mobs with nothing else to do stop for music (see {@link #isIdle}),
+ * so pets keep following, villagers keep to their work and bed times, and other mods' AI goes first.</p>
+ * Parrots dance on the client's end (see {@link com.stump.songcraft_instruments.client.NoteDancingParrots}).
+ */
+public abstract class MusicListeners {
+
+    /**
+     * How long mobs keep listening after the last note they heard, in ticks,
+     * so they listen through pauses and the notes mobs play every 5 to 10 seconds
+     */
+    public static final int LISTEN_TICKS = 200;
+    /** How long mobs listen before they get bored, and how long they then ignore music for, in ticks */
+    public static final int MIN_ATTENTION_TICKS = 200, MAX_ATTENTION_TICKS = 800,
+        MIN_BORED_TICKS = 600, MAX_BORED_TICKS = 1200;
+    /** How close mobs must be to the music to turn and listen */
+    public static final double LISTEN_RANGE = 8;
+    /** How close allays must be to the music to dance, as close as to a jukebox */
+    public static final double ALLAY_DANCE_RANGE = 10;
+    /** How far notes are heard, the furthest of the above */
+    private static final double HEAR_RANGE = Math.max(LISTEN_RANGE, ALLAY_DANCE_RANGE);
+
+    /**
+     * What mobs run AI goals for when they have nothing else to do. A mob running only these is idle;
+     * any other goal, other mods' included, is something it's busy with
+     */
+    private static final Set<Class<? extends Goal>> IDLE_GOALS = Set.of(RandomStrollGoal.class,
+        StrollThroughVillageGoal.class, RandomStandGoal.class, RandomLookAroundGoal.class, LookAtPlayerGoal.class,
+        FloatGoal.class, SitWhenOrderedToGoal.class);
+
+    /** The sources that were already heard this tick, so chords look for listeners only once */
+    private static final Set<Object> HEARD_THIS_TICK = new HashSet<>();
+    private static long heardTick = -1;
+    private static @Nullable ResourceKey<Level> heardLevel;
+
+    /**
+     * Lets the mobs around a played note hear it
+     * @param performer The entity who played it, or null when it was relayed by a speaker or looper
+     * @param source Where the note came from
+     */
+    public static void hearNote(final Level level, final @Nullable Entity performer, final Vec3 source) {
+        if (level.isClientSide)
+            return;
+
+        if ((level.getGameTime() != heardTick) || (level.dimension() != heardLevel)) {
+            HEARD_THIS_TICK.clear();
+            heardTick = level.getGameTime();
+            heardLevel = level.dimension();
+        }
+        // Entity IDs for performers, block positions for relays
+        if (!HEARD_THIS_TICK.add((performer != null) ? (Object) performer.getId() : BlockPos.containing(source)))
+            return;
+
+        for (final Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(source, source).inflate(HEAR_RANGE)))
+            if ((mob != performer) && (mob instanceof IMusicListener listener))
+                listener.songcraft_instruments$hearNote(performer, source);
+    }
+
+    /**
+     * @return Whether the given mob has nothing else to do, so it may stop to listen to music:
+     * a goal mob runs no goals but wandering, looking around, staying afloat or sitting as it was told
+     * (so a pet following its owner, a tempted or breeding animal, and any other mod's goal go first),
+     * and a brain mob (villagers...) is idle, not working, meeting, resting, panicking or anything else.
+     * An allay doesn't stop while it has a player it brings items to, as it follows them about.
+     */
+    public static boolean isIdle(final Mob mob) {
+        if (mob.goalSelector.getRunningGoals().anyMatch((goal) -> !isIdleGoal(goal.getGoal())))
+            return false;
+        if (mob.getBrain().getActiveNonCoreActivity().filter((activity) -> activity != Activity.IDLE).isPresent())
+            return false;
+        return !(mob instanceof Allay) || !mob.getBrain().hasMemoryValue(MemoryModuleType.LIKED_PLAYER);
+    }
+
+    private static boolean isIdleGoal(final Goal goal) {
+        for (final Class<? extends Goal> idle : IDLE_GOALS)
+            if (idle.isInstance(goal))
+                return true;
+        return false;
+    }
+}

@@ -1,9 +1,6 @@
 package com.stump.songcraft_instruments.mixins.optional;
 
-import com.stump.songcraft_instruments.client.DrummerMotion;
-import com.stump.songcraft_instruments.client.GenericInstrumentSway;
-import com.stump.songcraft_instruments.client.MicrophoneSway;
-import com.stump.songcraft_instruments.client.verdarach.VerdarachPlaying;
+import com.stump.songcraft_instruments.client.PlayerAnimations;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,11 +22,8 @@ public abstract class HumanoidModelMixin {
         at = @At("TAIL"),
         require = 0
     )
-    private void moveHeadWithInstrument(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
+    private void songcraft_instruments$moveHeadWithInstrument(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                                         float netHeadYaw, float headPitch, CallbackInfo ci) {
-        GenericInstrumentSway.moveHead((HumanoidModel<?>) (Object) this, entity);
-        DrummerMotion.moveHead((HumanoidModel<?>) (Object) this, entity);
-        MicrophoneSway.liftShoulders((HumanoidModel<?>) (Object) this, entity);
-        VerdarachPlaying.pose((HumanoidModel<?>) (Object) this, entity);
+        PlayerAnimations.afterModelPosed((HumanoidModel<?>) (Object) this, entity);
     }
 }

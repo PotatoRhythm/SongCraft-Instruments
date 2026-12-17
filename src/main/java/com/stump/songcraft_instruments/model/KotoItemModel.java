@@ -1,8 +1,11 @@
 package com.stump.songcraft_instruments.model;
 
 import com.stump.songcraft_instruments.SCInstrumentMod;
+import com.stump.songcraft_instruments.client.HeldBlockInstruments;
 import com.stump.songcraft_instruments.item.KotoBlockItem;
 import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.constant.DataTickets;
+import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
 public class KotoItemModel extends GeoModel<KotoBlockItem> {
@@ -20,5 +23,12 @@ public class KotoItemModel extends GeoModel<KotoBlockItem> {
     @Override
     public ResourceLocation getAnimationResource(KotoBlockItem animatable) {
         return new ResourceLocation(SCInstrumentMod.MODID, "animations/koto.animation.json");
+    }
+
+    @Override
+    public void setCustomAnimations(KotoBlockItem animatable, long instanceId, AnimationState<KotoBlockItem> animationState) {
+        // The item shares the koto's bones, so keep its strings from showing a placed koto's plucked strings,
+        // and only show those of a mob playing this koto in its hands
+        KotoStringAnimator.animateStrings(this, HeldBlockInstruments.stringsOf(animationState.getData(DataTickets.ITEMSTACK)));
     }
 }

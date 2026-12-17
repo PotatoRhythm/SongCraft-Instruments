@@ -3,6 +3,7 @@ package com.stump.songcraft_instruments.item.clientExtensions;
 import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpen;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
+import com.stump.songcraft_instruments.client.MobInstrumentPoses;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -22,11 +23,12 @@ public class ModItemPredicates {
     }
 
     /**
-     * Derives {@link InstrumentOpen} capability as item model predicate
+     * Derives {@link InstrumentOpen} capability as item model predicate.
+     * Humanoid mobs hold the instruments they carry as they play them, so theirs show as played too.
      */
     public static float instrumentOpenPredicate(ItemStack pStack, ClientLevel pLevel, LivingEntity pEntity, int pSeed) {
         if (!(pEntity instanceof Player player))
-            return 0;
+            return MobInstrumentPoses.isPlayedBy(pEntity, pStack) ? 1 : 0;
 
         if (!InstrumentOpenProvider.isOpen(player) || !InstrumentOpenProvider.isItem(player))
             return 0;

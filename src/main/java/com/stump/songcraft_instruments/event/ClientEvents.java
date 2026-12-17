@@ -24,6 +24,7 @@ import net.minecraftforge.client.event.RenderHighlightEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.GameShuttingDownEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.TickEvent.ClientTickEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -41,6 +42,8 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void onClientTick(final ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.START)
+            return;
         InstrumentScreen.getCurrentScreen(MINECRAFT).ifPresent(InstrumentScreen::handleAbruptClosing);
     }
 
@@ -154,6 +157,8 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void onLevelUnload(final LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide())
+            return;
         HeldNoteSounds.releaseAll();
     }
 

@@ -96,6 +96,8 @@ public final class NearestCopyFilter {
     }
     @SubscribeEvent
     public static void onLevelUnload(final LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide())
+            return;
         discard();
     }
 }

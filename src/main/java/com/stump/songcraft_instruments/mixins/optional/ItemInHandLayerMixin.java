@@ -1,10 +1,7 @@
 package com.stump.songcraft_instruments.mixins.optional;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.stump.songcraft_instruments.client.gw2bass.Gw2BassPlaying;
-import com.stump.songcraft_instruments.client.heldstrings.HeldStringPlaying;
-import com.stump.songcraft_instruments.client.steeldrum.SteelDrumPlaying;
-import com.stump.songcraft_instruments.client.verdarach.VerdarachPlaying;
+import com.stump.songcraft_instruments.client.HeldInstrumentAnchors;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -34,10 +31,10 @@ public abstract class ItemInHandLayerMixin {
         ),
         require = 0
     )
-    private void beforeMovingToHand(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext displayContext,
+    private void songcraft_instruments$beforeMovingToHand(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext displayContext,
                                     HumanoidArm arm, PoseStack poseStack, MultiBufferSource buffer, int packedLight,
                                     CallbackInfo ci) {
-        VerdarachPlaying.beforeHand(poseStack);
+        HeldInstrumentAnchors.beforeHand(poseStack);
     }
 
     @Inject(
@@ -49,12 +46,9 @@ public abstract class ItemInHandLayerMixin {
         ),
         require = 0
     )
-    private void anchorHeldInstrument(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext displayContext,
+    private void songcraft_instruments$anchorHeldInstrument(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext displayContext,
                                       HumanoidArm arm, PoseStack poseStack, MultiBufferSource buffer, int packedLight,
                                       CallbackInfo ci) {
-        Gw2BassPlaying.anchorHeldBass(((RenderLayer<?, ?>) (Object) this).getParentModel(), livingEntity, arm, poseStack);
-        VerdarachPlaying.anchorHeldHorn(((RenderLayer<?, ?>) (Object) this).getParentModel(), livingEntity, arm, poseStack);
-        HeldStringPlaying.anchorHeldInstrument(((RenderLayer<?, ?>) (Object) this).getParentModel(), itemStack, arm, poseStack);
-        SteelDrumPlaying.anchorHeldDrum(((RenderLayer<?, ?>) (Object) this).getParentModel(), arm, poseStack);
+        HeldInstrumentAnchors.anchor(((RenderLayer<?, ?>) (Object) this).getParentModel(), livingEntity, itemStack, arm, poseStack);
     }
 }

@@ -123,9 +123,11 @@ public record HeldNoteSound (
             if (initiatorId.isPresent()) {
                 final Entity initiator = level.getEntity(initiatorId.get());
 
-                MinecraftForge.EVENT_BUS.post(
-                    new HeldNoteSoundPlayedEvent(initiator, this, meta, phase, _initiatorID)
-                );
+                // A note can be released after the entity holding it is gone, such as a mob that died mid-note
+                if (initiator != null)
+                    MinecraftForge.EVENT_BUS.post(
+                        new HeldNoteSoundPlayedEvent(initiator, this, meta, phase, _initiatorID)
+                    );
 
                 final boolean serverAudioEnabled = ModClientConfigs.SERVER_AUDIO.get();
                 if (!serverAudioEnabled) {

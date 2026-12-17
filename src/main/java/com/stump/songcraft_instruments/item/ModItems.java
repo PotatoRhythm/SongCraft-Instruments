@@ -8,6 +8,7 @@ import com.stump.songcraft_instruments.entity.vehicle.LooperMinecart;
 import com.stump.songcraft_instruments.entity.vehicle.SpeakerBoat;
 import com.stump.songcraft_instruments.entity.vehicle.SpeakerMinecart;
 import com.stump.songcraft_instruments.item.record.WritableRecordItem;
+import com.stump.songcraft_instruments.networking.OpenInstrumentPacketSender;
 import com.stump.songcraft_instruments.networking.packet.instrument.util.InstrumentPacketUtil;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +30,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import static com.stump.songcraft_instruments.networking.packet.instrument.util.InstrumentPacketUtil.sendOpenPacket;
@@ -60,46 +62,18 @@ public class ModItems {
     };
 
     public static final RegistryObject<Item>
-        WINDSONG_LYRE = register("windsong_lyre", () ->
-            new InstrumentItem(
-                    (player) -> sendOpenPacket(player, loc("windsong_lyre"))
-            )
-        ),
-        VINTAGE_LYRE = register("vintage_lyre", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("vintage_lyre"))
-                )
-        ),
+        WINDSONG_LYRE = instrument("windsong_lyre", InstrumentItem::new),
+        VINTAGE_LYRE = instrument("vintage_lyre", InstrumentItem::new),
 
-        FLORAL_ZITHER = register("floral_zither", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("floral_zither"))
-                )
-        ),
+        FLORAL_ZITHER = instrument("floral_zither", InstrumentItem::new),
 
-        GLORIOUS_DRUM = register("glorious_drum", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("glorious_drum"))
-                )
-        ),
+        GLORIOUS_DRUM = instrument("glorious_drum", InstrumentItem::new),
 
-        NIGHTWIND_HORN = register("nightwind_horn", () ->
-                new NightwindHornItem(
-                        (player) -> sendOpenPacket(player, loc("nightwind_horn"))
-                )
-        ),
+        NIGHTWIND_HORN = instrument("nightwind_horn", NightwindHornItem::new),
 
-        UKULELE = register("ukulele", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("ukulele"))
-                )
-        ),
+        UKULELE = instrument("ukulele", InstrumentItem::new),
 
-        DJEM_DJEM_DRUM = register("djem_djem_drum", () ->
-                new InstrumentItem(
-                        (player) -> sendOpenPacket(player, loc("djem_djem_drum"))
-                )
-        ),
+        DJEM_DJEM_DRUM = instrument("djem_djem_drum", InstrumentItem::new),
 
         VIOLIN_BOW = register("violin_bow",
             () -> new InstrumentAccessoryItem(
@@ -108,16 +82,8 @@ public class ModItems {
         ),
         VIOLIN = register("violin", ViolinItem::new, DEFAULT_INSTRUMENTS_TABS, VIOLIN_BOW),
 
-        GUITAR = register("guitar", () -> new InstrumentItem(
-            (player) -> InstrumentPacketUtil.sendOpenPacket(
-                player, loc("guitar")
-            )
-        )),
-        PIPA = register("pipa", () -> new InstrumentItem(
-            (player) -> InstrumentPacketUtil.sendOpenPacket(
-                player, loc("pipa")
-            )
-        )),
+        GUITAR = instrument("guitar", InstrumentItem::new),
+        PIPA = instrument("pipa", InstrumentItem::new),
 
         BACHI = register("bachi",
             () -> new InstrumentAccessoryItem(
@@ -159,34 +125,14 @@ public class ModItems {
                 SCCreativeModeTabs.INSTRUMENTS_TAB.getKey()
         ),
 
-        MICROPHONE = register("microphone", () -> new MicrophoneInstrumentItem(
-                (player) -> InstrumentPacketUtil.sendOpenPacket(
-                        player, loc("microphone")
-                )
-        )),
+        MICROPHONE = instrument("microphone", MicrophoneInstrumentItem::new),
 
-        ELECTRIC_GUITAR = register("electric_guitar", () -> new HeldStringInstrumentItem(
-                (player) -> InstrumentPacketUtil.sendOpenPacket(
-                        player, loc("electric_guitar")
-                )
-        )),
+        ELECTRIC_GUITAR = instrument("electric_guitar", HeldStringInstrumentItem::new),
 
-        BASS_GUITAR = register("bass_guitar", () -> new HeldStringInstrumentItem(
-                (player) -> InstrumentPacketUtil.sendOpenPacket(
-                        player, loc("bass_guitar")
-                )
-        )),
+        BASS_GUITAR = instrument("bass_guitar", HeldStringInstrumentItem::new),
 
-        TROMBONE = register("trombone", () -> new TromboneItem(
-            (player) -> InstrumentPacketUtil.sendOpenPacket(
-                player, loc("trombone")
-            )
-        )),
-        SAXOPHONE = register("saxophone", () -> new SaxophoneItem(
-            (player) -> InstrumentPacketUtil.sendOpenPacket(
-                player, loc("saxophone")
-            )
-        )),
+        TROMBONE = instrument("trombone", TromboneItem::new),
+        SAXOPHONE = instrument("saxophone", SaxophoneItem::new),
 
         KEYBOARD_STAND = registerBlockItem(
                 ModBlocks.KEYBOARD_STAND,
@@ -194,59 +140,23 @@ public class ModItems {
                 SCCreativeModeTabs.INSTRUMENTS_TAB.getKey()
         ),
 
-        HARP = register("harp", () -> new InstrumentItem(
-            (player) -> sendOpenPacket(player, loc("harp"))
-        )),
-        CELLO = register("cello", () -> new HeldStringInstrumentItem(
-            (player) -> sendOpenPacket(player, loc("cello"))
-        )),
-        DOUBLE_BASS = register("double_bass", () -> new HeldStringInstrumentItem(
-            (player) -> sendOpenPacket(player, loc("double_bass"))
-        )),
-        STEEL_DRUM = register("steel_drum", () -> new SteelDrumItem(
-            (player) -> sendOpenPacket(player, loc("steel_drum"))
-        )),
-        CONCERTINA = register("concertina", () -> new InstrumentItem(
-            (player) -> sendOpenPacket(player, loc("concertina"))
-        )),
-        FLUTE = register("flute", () -> new InstrumentItem(
-            (player) -> sendOpenPacket(player, loc("flute"))
-        )),
-        XIAO = register("xiao", () -> new InstrumentItem(
-            (player) -> sendOpenPacket(player, loc("xiao"))
-        )),
-        DRUM = register("drum", () -> new InstrumentItem(
-            (player) -> sendOpenPacket(player, loc("drum"))
-        )),
-        KALIMBA = register("kalimba", () -> new InstrumentItem(
-            (player) -> sendOpenPacket(player, loc("kalimba"))
-        )),
-        OCARINA = register("ocarina", () -> new OcarinaItem(
-            (player) -> sendOpenPacket(player, loc("ocarina"))
-        )),
-        ANIMAL_CALL = register("animal_call", () -> new InstrumentItem(
-            (player) -> sendOpenPacket(player, loc("animal_call"))
-        )),
-        SYNTH = register("synth", () -> new InstrumentItem(
-            (player) -> sendOpenPacket(player, loc("synth"))
-        )),
-        BELL = register("bell", () -> new InstrumentItem(
-            (player) -> sendOpenPacket(player, loc("bell"))
-        )),
-        NOTE_BLOCK_INSTRUMENT = register("note_block_instrument", () -> new InstrumentItem(
-            (player) -> sendOpenPacket(player, loc("note_block_instrument"))
-        )),
+        HARP = instrument("harp", InstrumentItem::new),
+        CELLO = instrument("cello", HeldStringInstrumentItem::new),
+        DOUBLE_BASS = instrument("double_bass", HeldStringInstrumentItem::new),
+        STEEL_DRUM = instrument("steel_drum", SteelDrumItem::new),
+        CONCERTINA = instrument("concertina", InstrumentItem::new),
+        FLUTE = instrument("flute", InstrumentItem::new),
+        XIAO = instrument("xiao", XiaoItem::new),
+        DRUM = instrument("drum", InstrumentItem::new),
+        KALIMBA = instrument("kalimba", InstrumentItem::new),
+        OCARINA = instrument("ocarina", OcarinaItem::new),
+        ANIMAL_CALL = instrument("animal_call", InstrumentItem::new),
+        SYNTH = instrument("synth", InstrumentItem::new),
+        BELL = instrument("bell", InstrumentItem::new),
+        NOTE_BLOCK_INSTRUMENT = instrument("note_block_instrument", InstrumentItem::new),
 
-        GW2_BASS = register("gw2_bass", () ->
-                new Gw2BassItem(
-                            (player) -> sendOpenPacket(player, loc("gw2_bass"))
-                )
-        ),
-        GW2_VERDARACH = register("gw2_verdarach", () ->
-                new Gw2VerdarachItem(
-                            (player) -> sendOpenPacket(player, loc("gw2_verdarach"))
-                )
-        ),
+        GW2_BASS = instrument("gw2_bass", Gw2BassItem::new),
+        GW2_VERDARACH = instrument("gw2_verdarach", Gw2VerdarachItem::new),
 
         LOOPER = registerBlockItem(
                 ModBlocks.LOOPER,
@@ -306,6 +216,14 @@ public class ModItems {
         return new ResourceLocation(SCInstrumentMod.MODID, path);
     }
 
+    /**
+     * Registers an instrument item that opens the instrument of the same name, in the default instrument tabs
+     */
+    private static RegistryObject<Item> instrument(final String name, final Function<OpenInstrumentPacketSender, Item> factory) {
+        final ResourceLocation instrumentId = loc(name);
+        return register(name, () -> factory.apply((player) -> sendOpenPacket(player, instrumentId)));
+    }
+
     // private static RegistryObject<Item> registerBlockItem(final RegistryObject<Block> block) {
     //     return registerBlockItem(block, DEFAULT_INSTRUMENT_BLOCK_TABS);
     // }
@@ -353,16 +271,15 @@ public class ModItems {
 
     @SubscribeEvent
     public static void addCreative(final BuildCreativeModeTabContentsEvent event) {
-        CREATIVE_TABS_MAP.keySet().forEach((tabKey) -> {
-            if (!event.getTabKey().equals(tabKey))
-                return;
+        final ArrayList<RegistryObject<Item>> items = CREATIVE_TABS_MAP.get(event.getTabKey());
+        if (items == null)
+            return;
 
-            event.acceptAll(
-                getCreativeItems(tabKey).stream()
-                    .map((item) -> new ItemStack(item.get()))
-                    .toList()
-            );
-        });
+        event.acceptAll(
+            items.stream()
+                .map((item) -> new ItemStack(item.get()))
+                .toList()
+        );
     }
 
 }

@@ -57,7 +57,7 @@ public class LooperConnections {
 
     public void load() {
         connections.clear();
-        looper.getPersistentData().getList(CONNECTIONS_TAG, Tag.TAG_COMPOUND).forEach((tag) -> {
+        looper.looperData().getList(CONNECTIONS_TAG, Tag.TAG_COMPOUND).forEach((tag) -> {
             final LooperConnection connection = LooperConnection.load((CompoundTag) tag);
             connections.put(connection.playerId(), connection);
         });
@@ -65,7 +65,7 @@ public class LooperConnections {
     private void save() {
         final ListTag list = new ListTag();
         connections.values().forEach((connection) -> list.add(connection.save()));
-        looper.getPersistentData().put(CONNECTIONS_TAG, list);
+        looper.looperData().put(CONNECTIONS_TAG, list);
         looper.setChanged();
     }
 

@@ -1,7 +1,6 @@
 package com.stump.songcraft_instruments.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
 import com.stump.songcraft_instruments.client.gui.instrument.animalcall.AnimalCallScreen;
@@ -40,6 +39,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+
+import static com.stump.songcraft_instruments.client.PlayerAnimations.ease;
+import static com.stump.songcraft_instruments.client.PlayerAnimations.now;
 
 /**
  * <p>Sways players gently from side to side while they play any instrument that doesn't move them its own way,
@@ -92,16 +94,13 @@ public class GenericInstrumentSway {
 
     private static final Map<UUID, Playing> PLAYING = new HashMap<>();
 
-    /** Whether the player being rendered was swayed, for its pose to be restored after */
-    private static boolean swayed;
+    /** The sway of the player being rendered, for their pose to be restored after */
+    private static final PlayerAnimations.PoseLayer SWAY = new PlayerAnimations.PoseLayer();
     /** The player being rendered, and how far their head nods and tilts, for their model to be posed by */
     private static Player renderedPlayer;
     private static float renderedNod, renderedTilt;
-    /**
-     * The model whose head was tilted, for it to be straightened back up after.
-     * Nothing else resets a head's roll, and the model is shared by all players.
-     */
-    private static HumanoidModel<?> tiltedModel;
+    /** The model whose head was tilted, for it to be straightened back up after */
+    private static final PlayerAnimations.HeadRoll TILT = new PlayerAnimations.HeadRoll();
 
     private static final class Playing {
         int heldNotes;
@@ -153,7 +152,7 @@ public class GenericInstrumentSway {
     // Lowest priority, so that no other listener cancels the render after the player was swayed
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPreRenderPlayer(final RenderPlayerEvent.Pre event) {
-        straightenHead();
+        TILT.straighten();
         renderedPlayer = null;
 
         final Player player = event.getEntity();
@@ -187,35 +186,28 @@ public class GenericInstrumentSway {
         }
 
         final PoseStack poseStack = event.getPoseStack();
-        poseStack.pushPose();
-        swayed = true;
+        SWAY.push(poseStack);
 
         // Bob up at either end of the sway, then lean sideways about the player's feet, facing the way their body does
         poseStack.translate(0, sway * sway * BOB_HEIGHT * activity, 0);
 
-        final float bodyRot = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-bodyRot));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(sway * SWAY_ANGLE * activity));
-        poseStack.mulPose(Axis.YP.rotationDegrees(bodyRot));
+        PlayerAnimations.leanAboutFeet(poseStack, player, event.getPartialTick(), sway * SWAY_ANGLE * activity);
     }
 
     @SubscribeEvent
     public static void onPostRenderPlayer(final RenderPlayerEvent.Post event) {
-        straightenHead();
+        TILT.straighten();
         renderedPlayer = null;
-
-        if (!swayed)
-            return;
-
-        event.getPoseStack().popPose();
-        swayed = false;
+        SWAY.pop(event.getPoseStack());
     }
 
     @SubscribeEvent
     public static void onLevelUnload(final LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide())
+            return;
         PLAYING.clear();
         renderedPlayer = null;
-        tiltedModel = null;
+        TILT.forget();
     }
 
 
@@ -231,22 +223,8 @@ public class GenericInstrumentSway {
         // The roll is set rather than added onto, as nothing resets it between frames
         model.head.zRot = renderedTilt;
         model.hat.copyFrom(model.head);
-        tiltedModel = model;
+        TILT.rolled(model);
     }
-
-    /**
-     * Straightens back up the head of whichever model was last tilted, so that no other player rendered with it
-     * keeps the tilt
-     */
-    private static void straightenHead() {
-        if (tiltedModel == null)
-            return;
-
-        tiltedModel.head.zRot = 0;
-        tiltedModel.hat.zRot = 0;
-        tiltedModel = null;
-    }
-
 
     /**
      * Moves the given player's sway along to now
@@ -258,16 +236,5 @@ public class GenericInstrumentSway {
         final boolean active = (playing.heldNotes > 0) || (now - playing.lastNoteAt < KEEP_SWAYING_TIME);
         final double fadeStep = delta / (active ? FADE_IN_TIME : FADE_OUT_TIME);
         playing.activity = Mth.clamp(playing.activity + (active ? fadeStep : -fadeStep), 0, 1);
-    }
-
-    /**
-     * Eases a fade so that what it fades starts and settles softly
-     */
-    private static float ease(final double fade) {
-        return (float) (fade * fade * (3 - 2 * fade));
-    }
-
-    private static double now() {
-        return System.nanoTime() / 1e9;
     }
 }

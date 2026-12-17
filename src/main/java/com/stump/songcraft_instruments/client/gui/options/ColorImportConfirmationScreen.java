@@ -41,7 +41,7 @@ public class ColorImportConfirmationScreen extends Screen {
         int buttonY = panelY + PANEL_HEIGHT - 24;
 
         addRenderableWidget(
-                Button.builder(Component.literal("Yes"),
+                Button.builder(Component.translatable("gui.songcraft_instruments.color_editor.yes"),
                                 b -> {
                                     SCPacketHandler.sendToServer(new C2SColorSetAcceptPacket(encoded));
                                     onClose();
@@ -51,7 +51,7 @@ public class ColorImportConfirmationScreen extends Screen {
         );
 
         addRenderableWidget(
-                Button.builder(Component.literal("No"),
+                Button.builder(Component.translatable("gui.songcraft_instruments.color_editor.no"),
                                 b -> onClose())
                         .bounds(panelX + PANEL_WIDTH - 10 - buttonWidth, buttonY, buttonWidth, buttonHeight)
                         .build()
@@ -73,16 +73,16 @@ public class ColorImportConfirmationScreen extends Screen {
 
         int currentY = panelY + 12;
 
-        Component title = Component.literal("Import color set?").withStyle(style -> style.withUnderlined(true));
+        Component title = Component.translatable("gui.songcraft_instruments.color_editor.import_title").withStyle(style -> style.withUnderlined(true));
         g.drawString(font, title, panelX + (PANEL_WIDTH - font.width(title)) / 2, currentY, 0xFFFFFF);
 
         currentY += 25;
 
-        g.drawString(font, "Name: " + previewSet.getName(), panelX + 10, currentY, 0xFFFFFF);
+        g.drawString(font, Component.translatable("gui.songcraft_instruments.color_editor.import_name", previewSet.getName()), panelX + 10, currentY, 0xFFFFFF);
 
         currentY += 28;
 
-        g.drawString(font, "Preview", panelX + 10, currentY, 0xFFFFFF);
+        g.drawString(font, Component.translatable("gui.songcraft_instruments.color_editor.preview"), panelX + 10, currentY, 0xFFFFFF);
 
         currentY += 11;
 

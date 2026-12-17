@@ -1,8 +1,10 @@
 package com.stump.songcraft_instruments.model;
 
 import com.stump.songcraft_instruments.SCInstrumentMod;
+import com.stump.songcraft_instruments.client.HeldBlockInstruments;
 import com.stump.songcraft_instruments.item.MicrophoneStandBlockItem;
 import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
@@ -25,7 +27,8 @@ public class MicrophoneStandItemModel extends GeoModel<MicrophoneStandBlockItem>
 
     @Override
     public void setCustomAnimations(MicrophoneStandBlockItem animatable, long instanceId, AnimationState<MicrophoneStandBlockItem> animationState) {
-        // The item shares the stand's bones, so keep its mic from following a placed stand's pulse
-        MicrophonePulseAnimator.animateMic(this, null);
+        // The item shares the stand's bones, so keep its mic from following a placed stand's pulse,
+        // and only follow that of a mob singing into this stand in its hands
+        MicrophonePulseAnimator.animateMic(this, HeldBlockInstruments.pulseOf(animationState.getData(DataTickets.ITEMSTACK)));
     }
 }

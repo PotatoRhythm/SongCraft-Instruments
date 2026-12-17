@@ -1,8 +1,10 @@
 package com.stump.songcraft_instruments.model;
 
 import com.stump.songcraft_instruments.SCInstrumentMod;
+import com.stump.songcraft_instruments.client.HeldBlockInstruments;
 import com.stump.songcraft_instruments.item.KeyboardBlockItem;
 import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
@@ -25,7 +27,8 @@ public class KeyboardItemModel extends GeoModel<KeyboardBlockItem> {
 
     @Override
     public void setCustomAnimations(KeyboardBlockItem animatable, long instanceId, AnimationState<KeyboardBlockItem> animationState) {
-        // The item shares the keyboard's bones, so keep its keys from showing a keyboard's pressed keys
-        KeyboardKeyAnimator.animateKeys(this, null);
+        // The item shares the keyboard's bones, so keep its keys from showing a keyboard's pressed keys,
+        // and only show those of a mob playing this keyboard in its hands
+        KeyboardKeyAnimator.animateKeys(this, HeldBlockInstruments.keysOf(animationState.getData(DataTickets.ITEMSTACK)));
     }
 }

@@ -40,15 +40,17 @@ public class MicrophonePulseListener {
 
 
     /**
-     * @return The pulse of the microphone stand the event's note was sung into, if it was sung into one.
+     * @return The pulse of the microphone stand the event's note was sung into, if it was sung into one, placed or
+     * held by a mob.
      * Notes relayed through speakers or loopers come from those blocks instead, so they pulse no mic.
      */
     private static Optional<MicrophonePulse> getPulse(final InstrumentPlayedEvent<?> event) {
         if (!event.level().isClientSide || !MicrophoneStandScreen.INSTRUMENT_ID.equals(event.soundMeta().instrumentId()))
             return Optional.empty();
 
+        // A mob holding a microphone stand sings into it in its hands
         return (event.level().getBlockEntity(event.soundMeta().pos()) instanceof MicrophoneStandBlockEntity stand)
             ? Optional.of(stand.getMicPulse())
-            : Optional.empty();
+            : HeldBlockInstruments.pulsePlayedOn(event);
     }
 }

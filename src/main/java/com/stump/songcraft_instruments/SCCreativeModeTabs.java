@@ -17,7 +17,7 @@ public class SCCreativeModeTabs {
 
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SCInstrumentMod.MODID);
 
-    public static void regsiter(final IEventBus bus) {
+    public static void register(final IEventBus bus) {
         TABS.register(bus);
     }
 

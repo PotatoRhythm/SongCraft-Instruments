@@ -93,17 +93,24 @@ public class DrumsetAnimator {
      * Readies the animator to render the given drumset with the given model, moving its motion along to now
      */
     public void prepare(final BakedGeoModel model, final DrumsetBlockEntity drumset) {
+        prepare(model, drumset.getMotion());
+
+        for (int cymbal = 0; cymbal < DrumsetMotion.CYMBAL_COUNT; cymbal++)
+            if (geometry.cymbalModelCenters[cymbal] != null)
+                drumset.setCymbalCenter(cymbal, geometry.cymbalModelCenters[cymbal]);
+    }
+
+    /**
+     * Readies the animator to render a drumset with the given model and motion, moving the motion along to now
+     */
+    public void prepare(final BakedGeoModel model, final DrumsetMotion motion) {
         if (model != this.model) {
             this.model = model;
             geometry = new Geometry(model);
         }
 
-        motion = drumset.getMotion();
+        this.motion = motion;
         motion.update(System.nanoTime() / 1e9);
-
-        for (int cymbal = 0; cymbal < DrumsetMotion.CYMBAL_COUNT; cymbal++)
-            if (geometry.cymbalModelCenters[cymbal] != null)
-                drumset.setCymbalCenter(cymbal, geometry.cymbalModelCenters[cymbal]);
     }
 
     /**

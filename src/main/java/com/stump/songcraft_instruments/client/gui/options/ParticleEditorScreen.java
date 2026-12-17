@@ -146,7 +146,7 @@ public class ParticleEditorScreen extends Screen {
             if (colorFields[i] == null) {
                 final int index = i;
                 colorFields[i] = createEditBox(null, fieldX, rowY,
-                        rowWidth, rowHeight, Component.literal("Color " + (i + 1)));
+                        rowWidth, rowHeight, Component.translatable("gui.songcraft_instruments.color_editor.color", i + 1));
 
                 colorFields[i].setValue(ParticleColorUtil.colorToHex(colorValues[index]));
                 colorFields[i].setResponder(text -> {
@@ -218,15 +218,15 @@ public class ParticleEditorScreen extends Screen {
         int saveX = doneX - saveWidth - padding;
         int shareX = saveX - shareWidth - padding;
 
-        newSetButton = createButton(newSetButton, Component.literal("New Set"), newSetX, buttonY,
+        newSetButton = createButton(newSetButton, Component.translatable("gui.songcraft_instruments.color_editor.new_set"), newSetX, buttonY,
                 newSetWidth, buttonHeight, btn -> onNewSet());
         deleteSetButton = createButton(deleteSetButton, Component.literal(""), deleteX, buttonY,
                 deleteWidth, buttonHeight, btn -> onDelete());
-        shareButton = createButton(shareButton,Component.literal("Share"),shareX,buttonY,
+        shareButton = createButton(shareButton,Component.translatable("gui.songcraft_instruments.color_editor.share"),shareX,buttonY,
                 shareWidth, buttonHeight, btn -> onShare());
-        saveButton = createButton(saveButton, Component.literal("Save"), saveX, buttonY,
+        saveButton = createButton(saveButton, Component.translatable("gui.songcraft_instruments.color_editor.save"), saveX, buttonY,
                 saveWidth, buttonHeight, btn -> onSave());
-        doneButton = createButton(doneButton, Component.literal("Done"), doneX, buttonY,
+        doneButton = createButton(doneButton, Component.translatable("gui.songcraft_instruments.color_editor.done"), doneX, buttonY,
                 doneWidth, buttonHeight, btn -> onDone());
 
         addRenderableWidget(newSetButton);
@@ -276,7 +276,7 @@ public class ParticleEditorScreen extends Screen {
 
         int titleY = leftPanelY + 6;
 
-        g.drawString(minecraft.font, "Saved Sets", leftPanelX + 14, titleY, 0xFFFFFF);
+        g.drawString(minecraft.font, Component.translatable("gui.songcraft_instruments.color_editor.saved_sets"), leftPanelX + 14, titleY, 0xFFFFFF);
         g.fill(leftPanelX + 7, titleY + 10,
                 leftPanelX + leftPanelWidth - 12, titleY + 11,
                 0xFF808080);
@@ -379,10 +379,10 @@ public class ParticleEditorScreen extends Screen {
 
         int padding = 5;
         int panelPaddingX = 15;
-        g.drawString(minecraft.font, "Color Set Name:", rightPanelX + panelPaddingX + 4, rightPanelY + 6, 0xFFFFFF);
+        g.drawString(minecraft.font, Component.translatable("gui.songcraft_instruments.color_editor.set_name"), rightPanelX + panelPaddingX + 4, rightPanelY + 6, 0xFFFFFF);
 
         int currentY = rightPanelY + padding + 20 + 11 + padding;
-        g.drawString(minecraft.font, "Enter Octave Colors", rightPanelX + panelPaddingX + 4, currentY, 0xFFFFFF);
+        g.drawString(minecraft.font, Component.translatable("gui.songcraft_instruments.color_editor.octave_colors"), rightPanelX + panelPaddingX + 4, currentY, 0xFFFFFF);
 
         currentY += 15;
 
@@ -417,7 +417,7 @@ public class ParticleEditorScreen extends Screen {
         }
 
         int previewY = currentY + 6 * (rowHeight + rowSpacing) + 5;
-        g.drawString(minecraft.font, "Preview", rightPanelX + panelPaddingX + 4, previewY, 0xFFFFFF);
+        g.drawString(minecraft.font, Component.translatable("gui.songcraft_instruments.color_editor.preview"), rightPanelX + panelPaddingX + 4, previewY, 0xFFFFFF);
         int previewX = rightPanelX + panelPaddingX;
         int previewWidth = rightPanelWidth - (panelPaddingX * 2);
         int previewHeight = 15;
@@ -449,7 +449,7 @@ public class ParticleEditorScreen extends Screen {
 
     private void renderSharePopup(GuiGraphics g) {
         if (clipboardMessageTicks > 0) {
-            String text = "Color set copied to clipboard!";
+            Component text = Component.translatable("gui.songcraft_instruments.color_editor.copied");
 
             int w = font.width(text) + 10;
             int h = 14;
@@ -489,7 +489,7 @@ public class ParticleEditorScreen extends Screen {
 
         minecraft.pushGuiLayer(
                 new ConfirmationScreen(
-                        Component.literal("Delete " + truncatedName + "?"),
+                        Component.translatable("gui.songcraft_instruments.color_editor.delete_set", truncatedName),
                         this::deleteSelectedSet
                 )
         );

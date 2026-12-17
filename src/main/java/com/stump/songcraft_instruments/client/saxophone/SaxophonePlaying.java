@@ -1,9 +1,9 @@
 package com.stump.songcraft_instruments.client.saxophone;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
+import com.stump.songcraft_instruments.client.PlayerAnimations;
 import com.stump.songcraft_instruments.client.config.enumType.SaxophoneSoundType;
 import com.stump.songcraft_instruments.client.gui.instrument.saxophone.SaxophoneScreen;
 import com.stump.songcraft_instruments.event.HeldNoteSoundPlayedEvent;
@@ -12,6 +12,7 @@ import com.stump.songcraft_instruments.event.NoteSoundPlayedEvent;
 import com.stump.songcraft_instruments.item.ModItems;
 import com.stump.songcraft_instruments.networking.packet.instrument.util.HeldSoundPhase;
 import com.stump.songcraft_instruments.sound.held.HeldNoteSound;
+import com.stump.songcraft_instruments.util.DampedSpring;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +30,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.stump.songcraft_instruments.client.PlayerAnimations.ease;
+import static com.stump.songcraft_instruments.client.PlayerAnimations.now;
 
 /**
  * <p>Moves players like they're really playing the saxophone.</p>
@@ -63,14 +67,17 @@ public class SaxophonePlaying {
     private static final float HOLD_LEAN = 2f;
     private static final double HOLD_LEAN_TIME = 0.8;
 
-    /** How far players tip forward as they start a note, and how fast the tip comes and goes */
+    /**
+     * How far players tip forward as they start a note, and how fast the tip springs back, in swings a second.
+     * The tip peaks about a tenth of a second into the note, and quick notes' tips run smoothly into each other.
+     */
     private static final float ACCENT_LEAN = 1.8f;
-    private static final double ACCENT_ATTACK_TIME = 0.07, ACCENT_DECAY_TIME = 0.22;
+    private static final double ACCENT_RATE = 1.75;
     /**
      * How long after a note the next one gets its full accent. Notes played quicker than this get softer accents,
-     * so that fast runs flow instead of jittering.
+     * down to the given least share of one, so that fast runs flow instead of jittering.
      */
-    private static final double ACCENT_RECOVERY_TIME = 0.35;
+    private static final double ACCENT_RECOVERY_TIME = 0.5, MIN_ACCENT = 0.1;
     /** How far the horn dips as players start a note */
     private static final float ACCENT_ARM_DIP = 0.07f;
     /** How far players raise the horn for their highest notes, and lower it for their lowest */
@@ -78,9 +85,12 @@ public class SaxophonePlaying {
     /** How far players raise the horn into held notes */
     private static final float HOLD_ARM_LIFT = 0.05f;
 
-    /** How far each hand shifts between notes, and how quickly */
+    /**
+     * How far each hand shifts between notes, and how quickly, in swings a second.
+     * The hands glide towards each note's fingering without overshooting it, so quick runs blend smoothly.
+     */
     private static final float UPPER_HAND_SHIFT = 0.035f, LOWER_HAND_SHIFT = 0.018f;
-    private static final double HAND_SHIFT_TIME = 0.12;
+    private static final double HAND_SHIFT_RATE = 3;
 
     /** How long the motion takes to fade in as players start playing, and to settle once they stop */
     private static final double FADE_IN_TIME = 0.3, FADE_OUT_TIME = 1.0;
@@ -94,8 +104,8 @@ public class SaxophonePlaying {
 
     private static final Map<UUID, Playing> PLAYING = new HashMap<>();
 
-    /** Whether the player being rendered was moved, for its pose to be restored after */
-    private static boolean moved;
+    /** The motion of the player being rendered, for their pose to be restored after */
+    private static final PlayerAnimations.PoseLayer MOTION = new PlayerAnimations.PoseLayer();
 
     private static final class Playing {
         int heldNotes;
@@ -110,11 +120,12 @@ public class SaxophonePlaying {
         double updatedAt = now();
 
         double accentAt = Double.NEGATIVE_INFINITY;
-        float accentStrength, accentFrom;
+        /** How strongly note starts are tipping the player, about 0 to 1 */
+        final DampedSpring accent = new DampedSpring(ACCENT_RATE, 1);
 
-        /** Where each hand is shifting from and to, as fractions of its full shift */
-        float upperHandFrom, upperHandTo, lowerHandFrom, lowerHandTo;
-        double handsShiftedAt = Double.NEGATIVE_INFINITY;
+        /** Where each hand is, as fractions of its full shift */
+        final DampedSpring upperHandSpring = new DampedSpring(HAND_SHIFT_RATE, 1),
+            lowerHandSpring = new DampedSpring(HAND_SHIFT_RATE, 1);
 
         /** How far the horn is raised, worked out as the player is rendered for their arms to follow */
         float armLift;
@@ -165,22 +176,20 @@ public class SaxophonePlaying {
         final int semitone = row * 12 + NATURAL_NOTE_PITCHES[soundIndex % NATURAL_NOTE_PITCHES.length]
             + event.soundMeta().pitch();
 
+        // Bring the motion up to the note first, so that it starts from where the player is now
+        update(playing, now);
+
         playing.lastNoteAt = now;
         playing.noteHeight = Mth.clamp(semitone / (gridSemitones - 1f), 0, 1);
 
-        // Pick up from wherever the last accent is, rather than snapping back up from nothing
+        // The accent springs on from wherever the last one is, so quick notes' tips flow into each other
         final double sinceLastAccent = now - playing.accentAt;
-        playing.accentFrom = accent(playing, now);
-        playing.accentStrength = Math.max(playing.accentFrom,
-            event.volume() * (float) Mth.clamp(sinceLastAccent / ACCENT_RECOVERY_TIME, 0.2, 1));
+        playing.accent.impulse(event.volume() * Mth.clamp(sinceLastAccent / ACCENT_RECOVERY_TIME, MIN_ACCENT, 1), 1);
         playing.accentAt = now;
 
         // Every note has its own fingering, so each hand settles somewhere of its own for it
-        playing.upperHandFrom = playing.upperHand;
-        playing.lowerHandFrom = playing.lowerHand;
-        playing.upperHandTo = Math.floorMod(semitone * 5, 7) / 3f - 1;
-        playing.lowerHandTo = Math.floorMod(semitone * 3 + 2, 5) / 2f - 1;
-        playing.handsShiftedAt = now;
+        playing.upperHandSpring.target = Math.floorMod(semitone * 5, 7) / 3f - 1;
+        playing.lowerHandSpring.target = Math.floorMod(semitone * 3 + 2, 5) / 2f - 1;
     }
 
     /**
@@ -219,7 +228,7 @@ public class SaxophonePlaying {
         }
 
         final float phase = (player.tickCount + event.getPartialTick()) / 20f / SWAY_PERIOD * Mth.TWO_PI;
-        final float accent = accent(playing, now);
+        final float accent = (float) playing.accent.position;
 
         final float leanBack = activity * (
             Mth.lerp((float) (playing.height * playing.height), LOW_NOTE_LEAN,
@@ -234,33 +243,25 @@ public class SaxophonePlaying {
             + HOLD_ARM_LIFT * ease(playing.holding)
         ) - ACCENT_ARM_DIP * accent;
 
-        final float handShift = easeOut(Math.min((float) ((now - playing.handsShiftedAt) / HAND_SHIFT_TIME), 1));
-        playing.upperHand = activity * UPPER_HAND_SHIFT * Mth.lerp(handShift, playing.upperHandFrom, playing.upperHandTo);
-        playing.lowerHand = activity * LOWER_HAND_SHIFT * Mth.lerp(handShift, playing.lowerHandFrom, playing.lowerHandTo);
+        playing.upperHand = activity * UPPER_HAND_SHIFT * (float) playing.upperHandSpring.position;
+        playing.lowerHand = activity * LOWER_HAND_SHIFT * (float) playing.lowerHandSpring.position;
 
         final PoseStack poseStack = event.getPoseStack();
-        poseStack.pushPose();
-        moved = true;
+        MOTION.push(poseStack);
 
         // Lean about the player's feet, facing the way their body does
-        final float bodyRot = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-bodyRot));
-        poseStack.mulPose(Axis.XP.rotationDegrees(-leanBack));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(sway));
-        poseStack.mulPose(Axis.YP.rotationDegrees(bodyRot));
+        PlayerAnimations.leanAboutFeet(poseStack, player, event.getPartialTick(), -leanBack, sway);
     }
 
     @SubscribeEvent
     public static void onPostRenderPlayer(final RenderPlayerEvent.Post event) {
-        if (!moved)
-            return;
-
-        event.getPoseStack().popPose();
-        moved = false;
+        MOTION.pop(event.getPoseStack());
     }
 
     @SubscribeEvent
     public static void onLevelUnload(final LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide())
+            return;
         PLAYING.clear();
     }
 
@@ -294,19 +295,10 @@ public class SaxophonePlaying {
 
         playing.height = follow(playing.height, playing.noteHeight, delta, HEIGHT_FOLLOW_TIME);
         playing.holding = follow(playing.holding, (playing.heldNotes > 0) ? 1 : 0, delta, HOLD_LEAN_TIME);
-    }
 
-    /**
-     * @return How strongly the latest note's start is tipping the player, from 0 to its volume
-     */
-    private static float accent(final Playing playing, final double now) {
-        final double time = now - playing.accentAt;
-        if (time < ACCENT_ATTACK_TIME) {
-            final double t = time / ACCENT_ATTACK_TIME;
-            return (float) Mth.lerp(t * t * (3 - 2 * t), playing.accentFrom, playing.accentStrength);
-        }
-
-        return (float) (playing.accentStrength * Math.exp(-(time - ACCENT_ATTACK_TIME) / ACCENT_DECAY_TIME));
+        playing.accent.advance(delta);
+        playing.upperHandSpring.advance(delta);
+        playing.lowerHandSpring.advance(delta);
     }
 
     /**
@@ -324,19 +316,5 @@ public class SaxophonePlaying {
      */
     private static double follow(final double value, final double target, final double delta, final double time) {
         return target + (value - target) * Math.exp(-delta / time);
-    }
-
-    /**
-     * Eases a fade so that what it fades starts and settles softly
-     */
-    private static float ease(final double fade) {
-        return (float) (fade * fade * (3 - 2 * fade));
-    }
-    private static float easeOut(final float t) {
-        return 1 - (1 - t) * (1 - t);
-    }
-
-    private static double now() {
-        return System.nanoTime() / 1e9;
     }
 }

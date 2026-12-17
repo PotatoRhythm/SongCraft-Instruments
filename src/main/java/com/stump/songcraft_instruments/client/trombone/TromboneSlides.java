@@ -96,6 +96,8 @@ public class TromboneSlides {
 
     @SubscribeEvent
     public static void onLevelUnload(final LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide())
+            return;
         SLIDES.clear();
     }
 }

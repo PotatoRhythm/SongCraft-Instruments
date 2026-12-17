@@ -4,11 +4,11 @@
     "display": {
         "thirdperson_righthand": {
             "rotation": [133.71, -53.55, 126.58],
-            "translation": [0, -4.75, 1.25]
+            "translation": [1.08, -4.61, -0.71]
         },
         "thirdperson_lefthand": {
             "rotation": [-28.02, 46.51, 12.28],
-            "translation": [0.25, -8.25, 2.5]
+            "translation": [0.13, -8.26, 2.72]
         },
 
         "firstperson_righthand": {

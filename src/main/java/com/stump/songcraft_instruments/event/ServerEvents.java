@@ -1,9 +1,11 @@
 package com.stump.songcraft_instruments.event;
 
 import com.stump.songcraft_instruments.SCInstrumentMod;
+import com.stump.songcraft_instruments.block.blockentity.looper.LooperConnections;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
 import com.stump.songcraft_instruments.item.InstrumentItem;
 import com.stump.songcraft_instruments.networking.packet.instrument.util.InstrumentPacketUtil;
+import com.stump.songcraft_instruments.util.LooperRecordStateUtil;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -33,6 +35,20 @@ public abstract class ServerEvents {
     @SubscribeEvent
     public static void onPlayerLeave(final PlayerEvent.PlayerLoggedOutEvent event) {
         InstrumentPacketUtil.setInstrumentClosed((ServerPlayer) event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onInstrumentClosedStateClosed(final InstrumentOpenStateChangedEvent event) {
+        if (event.player.level().isClientSide)
+            return;
+
+        if (!event.isOpen) {
+            LooperRecordStateUtil.handle((ServerPlayer) event.player, event.hand, false, true);
+
+            // A group recording ends once every participant has had their instrument closed for a few seconds
+            LooperConnections.getConnectedLooper(event.player)
+                .ifPresent((lbe) -> lbe.session().onParticipantLeft(event.player.getUUID()));
+        }
     }
 
 

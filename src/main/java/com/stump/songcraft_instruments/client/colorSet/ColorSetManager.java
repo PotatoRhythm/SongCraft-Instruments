@@ -2,14 +2,9 @@ package com.stump.songcraft_instruments.client.colorSet;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
 import com.stump.songcraft_instruments.networking.packet.instrument.c2s.C2SActiveColorSetPacket;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 
 import java.io.Reader;
@@ -168,29 +163,4 @@ public final class ColorSetManager {
         return data;
     }
 
-
-    public static void broadcastShare(ServerPlayer sender, ColorSet set, String encoded) {
-        Component line1 = Component.empty()
-                .append(sender.getDisplayName())
-                .append(Component.literal(" shared a particle color set: \"" + set.getName() + "\"")
-                        .withStyle(ChatFormatting.GRAY));
-
-        Component line2 = Component.literal("[Add Color Set]")
-                .withStyle(style -> style
-                        .withColor(ChatFormatting.DARK_GREEN)
-                        .withBold(true)
-                        .withClickEvent(new ClickEvent(
-                                ClickEvent.Action.RUN_COMMAND,
-                                "/sccolorimport " + encoded
-                        ))
-                        .withHoverEvent(new HoverEvent(
-                                HoverEvent.Action.SHOW_TEXT,
-                                Component.literal("Import this color set")
-                        )));
-
-        sender.server.getPlayerList().getPlayers().forEach(player -> {
-            player.sendSystemMessage(line1);
-            player.sendSystemMessage(line2);
-        });
-    }
 }

@@ -1,7 +1,6 @@
 package com.stump.songcraft_instruments.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.block.blockentity.DrumsetBlockEntity;
 import com.stump.songcraft_instruments.block.blockentity.drumset.DrumsetMotion;
@@ -24,6 +23,9 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+
+import static com.stump.songcraft_instruments.client.PlayerAnimations.ease;
+import static com.stump.songcraft_instruments.client.PlayerAnimations.now;
 
 /**
  * <p>Moves players like they're really drumming, every hit landing in their body as they play it.</p>
@@ -80,16 +82,13 @@ public class DrummerMotion {
 
     private static final Map<UUID, Drummer> DRUMMERS = new HashMap<>();
 
-    /** Whether the player being rendered was moved, for its pose to be restored after */
-    private static boolean moved;
+    /** The motion of the player being rendered, for their pose to be restored after */
+    private static final PlayerAnimations.PoseLayer MOTION = new PlayerAnimations.PoseLayer();
     /** The player being rendered, and how their head nods, turns and tilts, for their model to be posed by */
     private static Player renderedPlayer;
     private static float renderedNod, renderedTurn, renderedTilt;
-    /**
-     * The model whose head was tilted, for it to be straightened back up after.
-     * Nothing else resets a head's roll, and the model is shared by all players.
-     */
-    private static HumanoidModel<?> tiltedModel;
+    /** The model whose head was tilted, for it to be straightened back up after */
+    private static final PlayerAnimations.HeadRoll TILT = new PlayerAnimations.HeadRoll();
 
     private static final class Drummer {
         final DampedSpring nod = new DampedSpring(NOD_RATE, NOD_DAMPING),
@@ -225,7 +224,7 @@ public class DrummerMotion {
     // Lowest priority, so that no other listener cancels the render after the player was moved
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPreRenderPlayer(final RenderPlayerEvent.Pre event) {
-        straightenHead();
+        TILT.straighten();
         renderedPlayer = null;
 
         final Player player = event.getEntity();
@@ -257,34 +256,26 @@ public class DrummerMotion {
         final float pump = PUMP_ANGLE * (float) Mth.clamp(drummer.pump.position, -0.3, MAX_PUMP);
 
         final PoseStack poseStack = event.getPoseStack();
-        poseStack.pushPose();
-        moved = true;
+        MOTION.push(poseStack);
 
         // Lean about the player's feet, facing the way their body does
-        final float bodyRot = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-bodyRot));
-        poseStack.mulPose(Axis.XP.rotationDegrees(pump));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(sway));
-        poseStack.mulPose(Axis.YP.rotationDegrees(bodyRot));
+        PlayerAnimations.leanAboutFeet(poseStack, player, event.getPartialTick(), pump, sway);
     }
 
     @SubscribeEvent
     public static void onPostRenderPlayer(final RenderPlayerEvent.Post event) {
-        straightenHead();
+        TILT.straighten();
         renderedPlayer = null;
-
-        if (!moved)
-            return;
-
-        event.getPoseStack().popPose();
-        moved = false;
+        MOTION.pop(event.getPoseStack());
     }
 
     @SubscribeEvent
     public static void onLevelUnload(final LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide())
+            return;
         DRUMMERS.clear();
         renderedPlayer = null;
-        tiltedModel = null;
+        TILT.forget();
     }
 
 
@@ -301,31 +292,6 @@ public class DrummerMotion {
         // The roll is set rather than added onto, as nothing resets it between frames
         model.head.zRot = renderedTilt;
         model.hat.copyFrom(model.head);
-        tiltedModel = model;
-    }
-
-    /**
-     * Straightens back up the head of whichever model was last tilted, so that no other player rendered with it
-     * keeps the tilt
-     */
-    private static void straightenHead() {
-        if (tiltedModel == null)
-            return;
-
-        tiltedModel.head.zRot = 0;
-        tiltedModel.hat.zRot = 0;
-        tiltedModel = null;
-    }
-
-
-    /**
-     * Eases a fade so that what it fades starts and settles softly
-     */
-    private static float ease(final double fade) {
-        return (float) (fade * fade * (3 - 2 * fade));
-    }
-
-    private static double now() {
-        return System.nanoTime() / 1e9;
+        TILT.rolled(model);
     }
 }

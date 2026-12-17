@@ -2,6 +2,7 @@ package com.stump.songcraft_instruments.networking.packet.instrument.util;
 
 import com.stump.songcraft_instruments.block.partial.InstrumentBlockEntity;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
+import com.stump.songcraft_instruments.entity.MusicListeners;
 import com.stump.songcraft_instruments.event.InstrumentOpenStateChangedEvent;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
 import com.stump.songcraft_instruments.networking.OpenInstrumentPacketSender;
@@ -85,6 +86,9 @@ public class InstrumentPacketUtil {
             GameEvent.INSTRUMENT_PLAY, soundMeta.pos(),
             GameEvent.Context.of(initiator)
         );
+        // Mobs around turn to listen to them
+        if (soundMeta.volume() > 0)
+            MusicListeners.hearNote(initiator.level(), initiator, initiator.position());
 
         return packet;
     }
@@ -169,6 +173,9 @@ public class InstrumentPacketUtil {
             // idk what else
         else
             level.gameEvent(null, GameEvent.INSTRUMENT_PLAY, soundMeta.pos());
+
+        if (soundMeta.volume() > 0)
+            MusicListeners.hearNote(level, null, soundMeta.pos().getCenter());
 
         return packet;
     }

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
 import com.stump.songcraft_instruments.client.ModArmPose;
+import com.stump.songcraft_instruments.client.PlayerAnimations;
 import com.stump.songcraft_instruments.client.gui.instrument.gw2_verdarach.Gw2VerdarachScreen;
 import com.stump.songcraft_instruments.event.HeldNoteSoundPlayedEvent;
 import com.stump.songcraft_instruments.event.InstrumentPlayedEvent;
@@ -34,6 +35,8 @@ import org.joml.Vector3f;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+
+import static com.stump.songcraft_instruments.client.PlayerAnimations.now;
 
 /**
  * <p>Moves players like they're really playing the GW2 Verdarach.</p>
@@ -80,8 +83,8 @@ public class VerdarachPlaying {
 
     private static final Map<UUID, Playing> PLAYING = new HashMap<>();
 
-    /** Whether the player being rendered was lowered into a crouch, for it to be undone after */
-    private static boolean lowered;
+    /** The crouch the player being rendered was lowered into, for it to be undone after */
+    private static final PlayerAnimations.PoseLayer CROUCH = new PlayerAnimations.PoseLayer();
 
     /** Where the held item layer was before it moved to a hand, for a horn being played to be moved to the head instead */
     private static final Matrix4f beforeHandPose = new Matrix4f();
@@ -149,22 +152,19 @@ public class VerdarachPlaying {
         event.getRenderer().getModel().crouching = true;
 
         final PoseStack poseStack = event.getPoseStack();
-        poseStack.pushPose();
+        CROUCH.push(poseStack);
         poseStack.translate(0, -CROUCH_DROP, 0);
-        lowered = true;
     }
 
     @SubscribeEvent
     public static void onPostRenderPlayer(final RenderPlayerEvent.Post event) {
-        if (!lowered)
-            return;
-
-        event.getPoseStack().popPose();
-        lowered = false;
+        CROUCH.pop(event.getPoseStack());
     }
 
     @SubscribeEvent
     public static void onLevelUnload(final LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide())
+            return;
         PLAYING.clear();
     }
 
@@ -272,9 +272,5 @@ public class VerdarachPlaying {
 
         final InteractionHand hand = InstrumentOpenProvider.getHand(player);
         return (hand != null) && player.getItemInHand(hand).is(ModItems.GW2_VERDARACH.get());
-    }
-
-    private static double now() {
-        return System.nanoTime() / 1e9;
     }
 }

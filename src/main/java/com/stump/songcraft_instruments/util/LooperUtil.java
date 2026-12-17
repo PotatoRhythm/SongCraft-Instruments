@@ -129,7 +129,11 @@ public class LooperUtil {
 
         // An unloaded looper is out of reach for now, not gone; and looking it up would load its chunk
         final BlockPos looperPos = LooperUtil.getLooperPos(looperData);
-        if (looperPos == null || !level.isLoaded(looperPos))
+        if (looperPos == null) {
+            onInvalid.run();
+            return null;
+        }
+        if (!level.isLoaded(looperPos))
             return null;
 
         final LooperBlockEntity looperBE = getFromPos(level, looperPos);
@@ -249,29 +253,16 @@ public class LooperUtil {
             return true;
 
         pairingPlayer.displayClientMessage(
-            Component.translatable("songcraft_instruments.looper.pair_conflict").withStyle(ChatFormatting.GREEN)
+            Component.translatable("songcraft_instruments.looper.pair_conflict").withStyle(ChatFormatting.RED)
         , true);
 
         return false;
     }
 
 
-    /**
-     * @param pos The position of the block to check for
-     * @return Whether {@code looperTag} contains any position, and if it's equal to {@code pos}
-     */
-    public static boolean isSameBlock(final CompoundTag looperTag, final BlockPos pos) {
-        try {
-            return getLooperPos(looperTag).equals(pos);
-        } catch (NullPointerException e) {
-            return false;
-        }
-    }
-
     @Nullable
     public static BlockPos getLooperPos(final CompoundTag looperTag) {
-        final CompoundTag looperPosTag = looperTag.getCompound(POS_TAG);
-        return (looperPosTag == null) ? null : NbtUtils.readBlockPos(looperPosTag);
+        return looperTag.contains(POS_TAG, Tag.TAG_COMPOUND) ? NbtUtils.readBlockPos(looperTag.getCompound(POS_TAG)) : null;
     }
     
 }

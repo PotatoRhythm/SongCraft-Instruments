@@ -284,8 +284,11 @@ public class SpeakerUtil {
         if ((openInstrumentPos != null) && (level.getBlockEntity(openInstrumentPos) instanceof InstrumentBlockEntity ibe))
             return getFromBlock(level, ibe);
 
-        if (entityInfo.isBlockInstrument())
-            return getFromBlock(level, level.getBlockEntity(event.soundMeta().pos()));
+        if (entityInfo.isBlockInstrument()) {
+            // The block may be gone by the time its note arrives
+            final BlockEntity instrument = level.getBlockEntity(event.soundMeta().pos());
+            return (instrument == null) ? List.of() : getFromBlock(level, instrument);
+        }
 
         return List.of();
     }
@@ -321,10 +324,10 @@ public class SpeakerUtil {
      * stale pairings are dropped along the way.
      */
     public static List<Speaker> getFromBlock(final Level level, final BlockEntity source) {
-        final CompoundTag modTag = SCInstrumentMod.modTag(source);
-        if (pruneStaleEntries(level, modTag))
+        final PairedSpeakers paired = resolvePaired(level, SCInstrumentMod.modTag(source));
+        if (paired.dropped())
             onBlockInstrumentChanged(level, source);
-        return resolveSpeakers(level, modTag);
+        return paired.speakers();
     }
 
     /**
@@ -332,30 +335,49 @@ public class SpeakerUtil {
      * return the loaded speakers that are still paired.
      */
     private static List<Speaker> getSpeakers(final Level level, final CompoundTag modTag) {
-        pruneStaleEntries(level, modTag);
-        return resolveSpeakers(level, modTag);
+        return resolvePaired(level, modTag).speakers();
     }
+
     /**
-     * only rewrites the data when something was actually dropped,
-     * so playing a note doesn't touch the instrument's NBT every time
-     * return whether any pairing was dropped
+     * @param speakers The loaded speakers still paired, in the instrument's order
+     * @param dropped Whether any pairing was dropped from the instrument's data
      */
-    private static boolean pruneStaleEntries(final Level level, final CompoundTag modTag) {
-        final List<SpeakerEntry> valid = getValidEntries(level, modTag);
-        if (valid.size() == readEntries(modTag).size())
-            return false;
+    private record PairedSpeakers(List<Speaker> speakers, boolean dropped) {}
+    /**
+     * checks the instrument's pairings as {@link #getValidEntries} does, in a single pass that also collects their speakers,
+     * since this runs for every note played. only rewrites the data when something was actually dropped,
+     * so playing a note doesn't touch the instrument's NBT every time.
+     */
+    private static PairedSpeakers resolvePaired(final Level level, final CompoundTag modTag) {
+        final List<SpeakerEntry> entries = readEntries(modTag);
+        final UUID instrumentId = getInstrumentId(modTag);
+        final List<SpeakerEntry> valid = new ArrayList<>();
+        final List<Speaker> speakers = new ArrayList<>();
+
+        if (instrumentId != null) {
+            for (final SpeakerEntry entry : entries) {
+                // An address that isn't loaded resolves to no speaker, so there's none to collect
+                if (!entry.address().isLoaded(level)) {
+                    if (entry.address().mayStillExist(level, entry.speakerId()))
+                        valid.add(entry);
+                    continue;
+                }
+
+                final Speaker speaker = entry.address().resolve(level);
+                if ((speaker != null)
+                    && speaker.getSpeakerId().equals(entry.speakerId())
+                    && speaker.hasInstrument(instrumentId)) {
+                    valid.add(entry);
+                    speakers.add(speaker);
+                }
+            }
+        }
+
+        if (valid.size() == entries.size())
+            return new PairedSpeakers(speakers, false);
 
         writeEntries(modTag, valid);
-        return true;
-    }
-    private static List<Speaker> resolveSpeakers(final Level level, final CompoundTag modTag) {
-        final List<Speaker> speakers = new ArrayList<>();
-        for (final SpeakerEntry entry : readEntries(modTag)) {
-            final Speaker speaker = entry.address().resolve(level);
-            if (speaker != null)
-                speakers.add(speaker);
-        }
-        return speakers;
+        return new PairedSpeakers(speakers, true);
     }
 
     //#endregion

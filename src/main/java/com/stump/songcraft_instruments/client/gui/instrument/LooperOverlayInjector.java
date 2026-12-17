@@ -52,7 +52,9 @@ import java.util.stream.Stream;
 public class LooperOverlayInjector {
     private static final int REC_BTN_WIDTH = 120, REC_BTN_Y = 5;
     private static final int RESTART_BTN_SIZE = 20, RESTART_BTN_GAP = 4;
-    // A counter-clockwise arrow, centered in the restart button
+    // A counter-clockwise arrow in the restart button. The arrow is 13 pixels across, half a pixel up and left of center
+    // in its 16 pixel sprite. It is drawn half a pixel right, which centers it sideways in the button,
+    // and a quarter pixel down, which leaves it a quarter pixel above center
     private static final ResourceLocation RESTART_ICON =
         new ResourceLocation(SCInstrumentMod.MODID, "textures/gui/sprites/restart.png");
     private static final int RESTART_ICON_SIZE = 16;
@@ -167,9 +169,12 @@ public class LooperOverlayInjector {
             @Override
             public void renderString(GuiGraphics gui, Font font, int color) {
                 final int margin = (RESTART_BTN_SIZE - RESTART_ICON_SIZE) / 2;
+                gui.pose().pushPose();
+                gui.pose().translate(0.5f, 0.25f, 0);
                 gui.blit(RESTART_ICON, getX() + margin, getY() + margin, 0, 0,
                     RESTART_ICON_SIZE, RESTART_ICON_SIZE, RESTART_ICON_SIZE, RESTART_ICON_SIZE
                 );
+                gui.pose().popPose();
             }
         };
 

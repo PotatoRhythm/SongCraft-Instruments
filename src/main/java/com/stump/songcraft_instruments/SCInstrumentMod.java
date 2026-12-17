@@ -15,7 +15,6 @@ import com.stump.songcraft_instruments.item.crafting.ModRecipeSerializers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -66,8 +65,6 @@ public class SCInstrumentMod
         ModParticles.register(bus);
 
         SCSounds.register(bus);
-        SCCreativeModeTabs.regsiter(bus);
-
-        MinecraftForge.EVENT_BUS.register(this);
+        SCCreativeModeTabs.register(bus);
     }
 }

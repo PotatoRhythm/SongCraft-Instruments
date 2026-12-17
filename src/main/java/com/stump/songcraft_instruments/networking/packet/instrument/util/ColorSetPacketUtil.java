@@ -34,6 +34,6 @@ public final class ColorSetPacketUtil {
         ColorSetManager.setActiveSet(sets.size() - 1);
         ColorSetManager.save();
 
-        mc.player.sendSystemMessage(Component.literal("Imported color set: " + set.getName()));
+        mc.player.sendSystemMessage(Component.translatable("gui.songcraft_instruments.color_editor.imported", set.getName()));
     }
 }

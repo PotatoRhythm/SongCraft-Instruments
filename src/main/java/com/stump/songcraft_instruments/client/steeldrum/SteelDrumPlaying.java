@@ -30,11 +30,12 @@ public class SteelDrumPlaying {
     /**
      * Where each hand grips the drum, against the middle of its side, at its widest:
      * the holding hand on its own side and the other hand on the far side.
-     * The drum's sides are 5.5 pixels either side of the middle of the body; the hands are 2 further out,
-     * for the fists to rest against them rather than through them.
+     * The drum's sides are 5.5 pixels either side of the middle of the body. An arm's box sits 1 pixel further out
+     * than the line it's aimed along, and a tilted arm reaches in a little further at its fist, so the hands are aimed
+     * 1.5 further out than the sides, for the fists to rest against them rather than float beside them or sink in.
      */
-    private static final Vector3f HOLDING_HAND = new Vector3f(-2.5f, 7, -5.5f),
-        OTHER_HAND = new Vector3f(12.5f, 7, -5.5f);
+    private static final Vector3f HOLDING_HAND = new Vector3f(-2, 7, -5.5f),
+        OTHER_HAND = new Vector3f(12, 7, -5.5f);
 
     /** How far vanilla raises the arms of a crouching player once they're posed */
     private static final float CROUCHING_ARM_RAISE = 0.4f;

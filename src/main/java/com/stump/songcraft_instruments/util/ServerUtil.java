@@ -80,6 +80,7 @@ public class ServerUtil {
     @SuppressWarnings("deprecation")
     public static boolean isMaliciousPos(final Player player, final CompoundTag looperTag) {
         final BlockPos looperPos = LooperUtil.getLooperPos(looperTag);
-        return !player.level().hasChunkAt(looperPos);
+        // A tag without a position is invalid rather than malicious: looking the looper up drops it
+        return (looperPos != null) && !player.level().hasChunkAt(looperPos);
     }
 }

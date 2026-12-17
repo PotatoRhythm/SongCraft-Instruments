@@ -28,9 +28,6 @@ public class ModCapabilities {
             if (!player.getCapability(InstrumentOpenProvider.INSTRUMENT_OPEN).isPresent())
                 event.addCapability(new ResourceLocation(SCInstrumentMod.MODID, "instrument_caps"), new InstrumentOpenProvider());
 
-            // If they previously had their instrument open, and unsuccessfully closed:
-            InstrumentOpenProvider.setClosed(player);
-
             if (!event.getObject().getCapability(RecordingCapabilityProvider.CAPABILITY).isPresent())
                 event.addCapability(new ResourceLocation(SCInstrumentMod.MODID, "emi_caps"), new RecordingCapabilityProvider());
         }

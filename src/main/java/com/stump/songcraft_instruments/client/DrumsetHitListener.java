@@ -25,10 +25,13 @@ public class DrumsetHitListener {
         if (!event.level().isClientSide || !DrumsetScreen.INSTRUMENT_ID.equals(event.soundMeta().instrumentId()))
             return;
 
-        if (!(event.level().getBlockEntity(event.soundMeta().pos()) instanceof DrumsetBlockEntity drumset))
-            return;
-
         final int note = event.sound().index;
+        if (!(event.level().getBlockEntity(event.soundMeta().pos()) instanceof DrumsetBlockEntity drumset)) {
+            // A mob holding a drumset plays it in its hands
+            HeldBlockInstruments.drumsPlayedOn(event).ifPresent((drums) -> drums.hit(note, event.volume()));
+            return;
+        }
+
         drumset.getMotion().hit(note, event.volume());
 
         if (event.isByPlayer())

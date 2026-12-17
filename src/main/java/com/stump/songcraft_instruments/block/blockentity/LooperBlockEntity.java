@@ -25,7 +25,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -56,8 +56,28 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
         // The notes recorded so far onto an empty record, in the recording file format
         DRAFT_TAG = "Draft",
         // The volume set with the buttons on the looper's side, in percent
-        VOLUME_TAG = "Volume"
+        VOLUME_TAG = "Volume",
+        // Holds the looper's own data, see #looperData()
+        LOOPER_DATA_TAG = "LooperData"
     ;
+
+    /**
+     * The keys of the looper's own data that older versions kept in Forge's persistent data (ForgeData),
+     * moved to {@link #looperData()} when such a looper is loaded
+     */
+    private static final String[] LEGACY_DATA_KEYS = {
+        RECORD_TAG, TICKS_TAG, SYNCED_LOOPER_TAG, LooperConnections.CONNECTIONS_TAG,
+        RecordingSession.RECORDING_TAG, RecordingSession.GROUP_STATE_TAG,
+        RecordingSession.BACKING_ID_TAG, RecordingSession.BACKING_NAME_TAG
+    };
+
+    /**
+     * The looper's saved state: its record, synced looper, connections and recording session.
+     * Kept apart from Forge's persistent data, which is meant for other mods to attach their own data to.
+     * The ticks are kept in {@link #ticks} instead, and only written here when saved.
+     */
+    private CompoundTag looperData = new CompoundTag();
+    private int ticks;
 
     private ItemStack recordIn = ItemStack.EMPTY;
     /**
@@ -90,6 +110,13 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
     }
     public LooperVolumeControls volumeControls() {
         return volumeControls;
+    }
+
+    /**
+     * @return The looper's saved state, shared with its parts. Changes to it are saved once {@link #setChanged()} is called.
+     */
+    public CompoundTag looperData() {
+        return looperData;
     }
 
 
@@ -145,22 +172,22 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
     }
 
     private void updateRecordNBT() {
-        getPersistentData().put(RECORD_TAG, recordIn.save(new CompoundTag()));
+        looperData.put(RECORD_TAG, recordIn.save(new CompoundTag()));
     }
 
     //#region Synced looper
 
     public @Nullable BlockPos getSyncedLooperPos() {
-        final CompoundTag data = getPersistentData();
+        final CompoundTag data = looperData;
         return data.contains(SYNCED_LOOPER_TAG, Tag.TAG_COMPOUND)
             ? NbtUtils.readBlockPos(data.getCompound(SYNCED_LOOPER_TAG))
             : null;
     }
     public void setSyncedLooperPos(final @Nullable BlockPos pos) {
         if (pos == null)
-            getPersistentData().remove(SYNCED_LOOPER_TAG);
+            looperData.remove(SYNCED_LOOPER_TAG);
         else
-            getPersistentData().put(SYNCED_LOOPER_TAG, NbtUtils.writeBlockPos(pos));
+            looperData.put(SYNCED_LOOPER_TAG, NbtUtils.writeBlockPos(pos));
         setChanged();
     }
 
@@ -238,16 +265,44 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
     @Override
     public void load(CompoundTag pTag) {
         super.load(pTag);
-        recordIn = ItemStack.of(getPersistentData().getCompound(RECORD_TAG));
+        looperData = pTag.contains(LOOPER_DATA_TAG, Tag.TAG_COMPOUND)
+            ? pTag.getCompound(LOOPER_DATA_TAG).copy()
+            : takeLegacyData();
+        ticks = looperData.getInt(TICKS_TAG);
+        looperData.remove(TICKS_TAG);
+
+        recordIn = ItemStack.of(looperData.getCompound(RECORD_TAG));
         updateRecording(pTag.contains(DRAFT_TAG, Tag.TAG_BYTE_ARRAY) ? pTag.getByteArray(DRAFT_TAG) : null);
         connections.load();
         session.load();
         volumeControls.setVolume(pTag.contains(VOLUME_TAG, Tag.TAG_INT) ? pTag.getInt(VOLUME_TAG) : LooperVolumeControls.MAX_VOLUME);
     }
 
+    /**
+     * Moves the looper's own data out of Forge's persistent data, where older versions kept it
+     * @return The looper's data, empty for a new looper
+     */
+    private CompoundTag takeLegacyData() {
+        final CompoundTag persistentData = getPersistentData();
+        final CompoundTag data = new CompoundTag();
+
+        for (final String key : LEGACY_DATA_KEYS) {
+            final Tag value = persistentData.get(key);
+            if (value != null) {
+                data.put(key, value);
+                persistentData.remove(key);
+            }
+        }
+
+        return data;
+    }
+
     @Override
     protected void saveAdditional(CompoundTag pTag) {
         super.saveAdditional(pTag);
+        final CompoundTag data = looperData.copy();
+        data.putInt(TICKS_TAG, ticks);
+        pTag.put(LOOPER_DATA_TAG, data);
         // Saved with the looper rather than the world's recordings, as it may still be discarded.
         // Never sent to clients.
         if (draft != null && !draft.isEmpty())
@@ -357,7 +412,7 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
             3
         );
 
-        getPersistentData().remove(RECORD_TAG);
+        looperData.remove(RECORD_TAG);
         updateRecording(null);
         reset();
         syncSyncedLooperConnections();
@@ -393,11 +448,6 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
         this.playback = new LooperPlayback(this, new InitiatorID("block",
             String.format("x%sy%sz%s", pPos.getX(), pPos.getY(), pPos.getZ())
         ));
-
-        final CompoundTag data = getPersistentData();
-
-        if (!data.contains(TICKS_TAG, CompoundTag.TAG_INT))
-            setTicks(0);
     }
 
 
@@ -420,7 +470,7 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
 
 
     public void setTicks(final int ticks) {
-        getPersistentData().putInt(TICKS_TAG, ticks);
+        this.ticks = ticks;
     }
 
     /**
@@ -492,7 +542,7 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
     }
 
     public int getTicks() {
-        return getPersistentData().getInt(TICKS_TAG);
+        return ticks;
     }
     public int getRepeatTick() {
         final Recording recording = getRecording();
@@ -541,11 +591,9 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
         final BlockState newState = state.setValue(LooperBlock.PLAYING, isPlaying);
 
         // If it's the server;
-        if (!getLevel().isClientSide) {
-            // Update the clients
-            getLevel().players().forEach((player) ->
-                SCPacketHandler.sendToClient(new LooperPlayStatePacket(isPlaying, getBlockPos()), (ServerPlayer)player)
-            );
+        if (getLevel() instanceof ServerLevel serverLevel) {
+            // Update the clients; only those tracking the looper may have mobs close enough to dance to it
+            SCPacketHandler.sendToTracking(new LooperPlayStatePacket(isPlaying, getBlockPos()), serverLevel, getBlockPos());
 
             // Cycle held notes
             playback.notifyHeldNotesPhase(playing ? HeldSoundPhase.ATTACK : HeldSoundPhase.RELEASE);
@@ -556,24 +604,22 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
 
 
     public void tick(Level pLevel, BlockPos pPos, BlockState pState) {
-        // idk why the state isn't updated but here we are
-        final LooperBlockEntity lbe = LooperUtil.getFromPos(pLevel, pPos);
-        final boolean isPlaying = lbe.getBlockState().getValue(LooperBlock.PLAYING);
+        final boolean isPlaying = getBlockState().getValue(LooperBlock.PLAYING);
 
-        lbe.session().tick();
+        session().tick();
 
-        if (!isPlaying && !lbe.session().isRecording())
+        if (!isPlaying && !session().isRecording())
             return;
 
-        if (lbe.session().isRecording()) {
-            lbe.session().playBacking(lbe.getTicks());
-            lbe.incrementTick();
+        if (session().isRecording()) {
+            session().playBacking(getTicks());
+            incrementTick();
         }
 
         if (!isPlaying)
             return;
 
-        final Recording recording = lbe.getRecording();
+        final Recording recording = getRecording();
         if (recording == null)
             return;
 
@@ -584,9 +630,9 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
         if (ticks == 0)
             RecordingStore.get(pLevel.getServer()).markSeen(WritableRecordItem.getRecordingId(recordIn));
 
-        recording.forEachNoteAt(ticks, (note) -> lbe.playback().playNote(recording, note));
+        recording.forEachNoteAt(ticks, (note) -> playback.playNote(recording, note));
 
-        lbe.incrementTick();
+        incrementTick();
     }
 
     public void popRecord() {
@@ -594,14 +640,20 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
         playback.stopAndClearHeldSounds();
 
         // Finally, pop it
-        Vec3 popVec = Vec3.atLowerCornerWithOffset(getBlockPos(), 0.5D, 1.01D, 0.5D)
-            .offsetRandom(getLevel().random, 0.7F);
-
-        ItemEntity itementity = new ItemEntity(getLevel(), popVec.x(), popVec.y(), popVec.z(), recordIn);
-        itementity.setDefaultPickUpDelay();
-        getLevel().addFreshEntity(itementity);
+        spawnRecordItem();
 
         removeItem(0, 1);
+    }
+
+    /**
+     * Drops the inserted record on top of the looper
+     */
+    private void spawnRecordItem() {
+        final Vec3 popVec = Vec3.atLowerCornerWithOffset(getBlockPos(), 0.5D, 1.01D, 0.5D)
+            .offsetRandom(getLevel().random, 0.7F);
+        final ItemEntity itementity = new ItemEntity(getLevel(), popVec.x(), popVec.y(), popVec.z(), recordIn);
+        itementity.setDefaultPickUpDelay();
+        getLevel().addFreshEntity(itementity);
     }
 
 
@@ -615,14 +667,10 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
         if (recordIn.isEmpty())
             return;
 
-        final Vec3 popVec = Vec3.atLowerCornerWithOffset(getBlockPos(), 0.5D, 1.01D, 0.5D)
-            .offsetRandom(getLevel().random, 0.7F);
-        final ItemEntity itementity = new ItemEntity(getLevel(), popVec.x(), popVec.y(), popVec.z(), recordIn);
-        itementity.setDefaultPickUpDelay();
-        getLevel().addFreshEntity(itementity);
+        spawnRecordItem();
 
         recordIn = ItemStack.EMPTY;
-        getPersistentData().remove(RECORD_TAG);
+        looperData.remove(RECORD_TAG);
         updateRecording(null);
         reset();
         syncSyncedLooperConnections();

@@ -40,7 +40,7 @@ public class ConfirmationScreen extends Screen {
 
         addRenderableWidget(
                 Button.builder(
-                        Component.literal("Yes"),
+                        Component.translatable("gui.songcraft_instruments.color_editor.yes"),
                         btn -> {
                             confirmed = true;
                             onClose();
@@ -55,7 +55,7 @@ public class ConfirmationScreen extends Screen {
 
         addRenderableWidget(
                 Button.builder(
-                        Component.literal("No"),
+                        Component.translatable("gui.songcraft_instruments.color_editor.no"),
                         btn -> onClose()
                 ).bounds(
                         noX,

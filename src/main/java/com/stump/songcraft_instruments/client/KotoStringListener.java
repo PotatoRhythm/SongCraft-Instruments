@@ -42,15 +42,16 @@ public class KotoStringListener {
 
 
     /**
-     * @return The strings of the koto the event's note was played on, if it was played on one.
+     * @return The strings of the koto the event's note was played on, if it was played on one, placed or held by a mob.
      * Notes relayed through speakers or loopers come from those blocks instead, so they pluck no strings.
      */
     private static Optional<KotoStrings> getStrings(final InstrumentPlayedEvent<?> event) {
         if (!event.level().isClientSide || !KotoScreen.INSTRUMENT_ID.equals(event.soundMeta().instrumentId()))
             return Optional.empty();
 
+        // A mob holding a koto plays it in its hands
         return (event.level().getBlockEntity(event.soundMeta().pos()) instanceof KotoBlockEntity koto)
             ? Optional.of(koto.getKotoStrings())
-            : Optional.empty();
+            : HeldBlockInstruments.stringsPlayedOn(event);
     }
 }

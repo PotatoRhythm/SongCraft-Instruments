@@ -32,7 +32,7 @@ public class ColorPickerScreen extends Screen {
     private boolean draggingHue, draggingSat, draggingVal;
 
     public ColorPickerScreen(int initialColor, IntConsumer previewCallback, IntConsumer confirmCallback) {
-        super(Component.literal("Color Picker"));
+        super(Component.translatable("gui.songcraft_instruments.color_editor.color_picker"));
 
         this.previewCallback = previewCallback;
         this.confirmCallback = confirmCallback;
@@ -162,7 +162,7 @@ public class ColorPickerScreen extends Screen {
 
         addRenderableWidget(
                 Button.builder(
-                        Component.literal("Save"),
+                        Component.translatable("gui.songcraft_instruments.color_editor.save"),
                         btn -> {
                             confirmed = true;
                             confirmCallback.accept(getCurrentColor());
@@ -190,9 +190,9 @@ public class ColorPickerScreen extends Screen {
         g.fill(panelX, panelY,
                 panelX + PANEL_WIDTH, panelY + PANEL_HEIGHT, 0xFF2D2D2D);
 
-        g.drawString(font, "Hue", panelX + SLIDER_X, panelY + 5, 0xFFFFFF);
-        g.drawString(font, "Saturation", panelX + SLIDER_X, panelY + 30, 0xFFFFFF);
-        g.drawString(font, "Value", panelX + SLIDER_X, panelY + 55, 0xFFFFFF);
+        g.drawString(font, Component.translatable("gui.songcraft_instruments.color_editor.hue"), panelX + SLIDER_X, panelY + 5, 0xFFFFFF);
+        g.drawString(font, Component.translatable("gui.songcraft_instruments.color_editor.saturation"), panelX + SLIDER_X, panelY + 30, 0xFFFFFF);
+        g.drawString(font, Component.translatable("gui.songcraft_instruments.color_editor.value"), panelX + SLIDER_X, panelY + 55, 0xFFFFFF);
 
         g.fill(panelX + SLIDER_X - 1, panelY + 15 - 1,
                 panelX + SLIDER_X + SLIDER_WIDTH + 1, panelY + 15 + SLIDER_HEIGHT + 1, 0xFF000000);

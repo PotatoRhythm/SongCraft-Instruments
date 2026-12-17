@@ -14,6 +14,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.AL11;
 import org.lwjgl.openal.ALC10;
+import org.lwjgl.openal.ALC11;
 import org.lwjgl.openal.EXTEfx;
 import org.lwjgl.openal.SOFTHRTF;
 import org.lwjgl.system.MemoryStack;
@@ -458,14 +459,26 @@ public final class UnderwaterMuffling {
             return 0;
         }
 
-        // Resetting the device resets every attribute not given, so keep HRTF as Minecraft set it
+        // Resetting the device resets every attribute not given, so keep HRTF as Minecraft set it,
+        // and the output rate and source counts as they are: other mods may have raised them, and Minecraft
+        // has already sized its sound channels by the source counts
+        ALC10.alcGetError(device);
         final boolean hrtf = ALC10.alcGetInteger(device, SOFTHRTF.ALC_HRTF_SOFT) == ALC10.ALC_TRUE;
+        final int frequency = ALC10.alcGetInteger(device, ALC10.ALC_FREQUENCY),
+            monoSources = ALC10.alcGetInteger(device, ALC11.ALC_MONO_SOURCES),
+            stereoSources = ALC10.alcGetInteger(device, ALC11.ALC_STEREO_SOURCES);
+        // A failed query leaves its value at 0; those are left out, to be reset as before
+        final boolean queried = ALC10.alcGetError(device) == ALC10.ALC_NO_ERROR;
+
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            final IntBuffer attributes = stack.mallocInt(5)
+            final IntBuffer attributes = stack.mallocInt(11)
                 .put(SOFTHRTF.ALC_HRTF_SOFT).put(hrtf ? ALC10.ALC_TRUE : ALC10.ALC_FALSE)
-                .put(EXTEfx.ALC_MAX_AUXILIARY_SENDS).put(firstSend + RESERVED_SENDS)
-                .put(0)
-                .flip();
+                .put(EXTEfx.ALC_MAX_AUXILIARY_SENDS).put(firstSend + RESERVED_SENDS);
+            if (queried && (frequency > 0))
+                attributes.put(ALC10.ALC_FREQUENCY).put(frequency);
+            if (queried && (monoSources > 0) && (stereoSources > 0))
+                attributes.put(ALC11.ALC_MONO_SOURCES).put(monoSources).put(ALC11.ALC_STEREO_SOURCES).put(stereoSources);
+            attributes.put(0).flip();
 
             if (!SOFTHRTF.alcResetDeviceSOFT(device, attributes)) {
                 LOGGER.warn("Failed to reserve OpenAL auxiliary sends: {}", ALC10.alcGetString(device, ALC10.alcGetError(device)));

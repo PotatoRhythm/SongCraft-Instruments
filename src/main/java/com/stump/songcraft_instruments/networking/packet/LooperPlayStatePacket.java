@@ -1,5 +1,6 @@
 package com.stump.songcraft_instruments.networking.packet;
 
+import com.stump.songcraft_instruments.client.NoteDancingParrots;
 import com.stump.songcraft_instruments.networking.IModPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -43,6 +44,8 @@ public class LooperPlayStatePacket implements IModPacket {
             // Parrots go brrrr
             for (final LivingEntity livingentity : level.getEntitiesOfClass(LivingEntity.class, (new AABB(blockPos)).inflate(3)))
                 livingentity.setRecordPlayingNearby(blockPos, isPlaying);
+            // Vanilla only keeps them dancing next to a jukebox
+            NoteDancingParrots.onLooperPlayState(level, blockPos, isPlaying);
         });
     }
 

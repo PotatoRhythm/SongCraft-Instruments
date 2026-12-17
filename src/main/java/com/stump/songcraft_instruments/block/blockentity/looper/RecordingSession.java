@@ -73,7 +73,7 @@ public class RecordingSession {
     }
 
     public void load() {
-        final String rawGroupState = looper.getPersistentData().getString(GROUP_STATE_TAG);
+        final String rawGroupState = looper.looperData().getString(GROUP_STATE_TAG);
         groupState = rawGroupState.isEmpty() ? LooperSessionState.IDLE : LooperSessionState.valueOf(rawGroupState);
         // Restart an interrupted countdown from the top
         countdownTicks = 0;
@@ -88,11 +88,11 @@ public class RecordingSession {
     }
 
     public boolean isRecording() {
-        return looper.getPersistentData().getBoolean(RECORDING_TAG);
+        return looper.looperData().getBoolean(RECORDING_TAG);
     }
     public void setRecording(final boolean recording) {
         final boolean changed = isRecording() != recording;
-        looper.getPersistentData().putBoolean(RECORDING_TAG, recording);
+        looper.looperData().putBoolean(RECORDING_TAG, recording);
 
         if (changed)
             looper.connections().sync();
@@ -117,7 +117,7 @@ public class RecordingSession {
         // Silently end the group session; the connections' removal will sync it
         groupState = LooperSessionState.IDLE;
         absentTicks = -1;
-        looper.getPersistentData().remove(GROUP_STATE_TAG);
+        looper.looperData().remove(GROUP_STATE_TAG);
     }
 
     /**
@@ -153,7 +153,7 @@ public class RecordingSession {
         groupState = state;
         if (state == LooperSessionState.IDLE)
             absentTicks = -1;
-        looper.getPersistentData().putString(GROUP_STATE_TAG, state.name());
+        looper.looperData().putString(GROUP_STATE_TAG, state.name());
         looper.setChanged();
         looper.connections().sync();
     }
@@ -331,7 +331,7 @@ public class RecordingSession {
      * @return Whether this session records over a synced looper's record
      */
     public boolean isOverdub() {
-        return looper.getPersistentData().contains(BACKING_ID_TAG, Tag.TAG_STRING);
+        return looper.looperData().contains(BACKING_ID_TAG, Tag.TAG_STRING);
     }
 
     /**
@@ -346,15 +346,15 @@ public class RecordingSession {
             return;
 
         final ItemStack record = backingLooper.getItem(0);
-        looper.getPersistentData().putString(BACKING_ID_TAG, WritableRecordItem.getRecordingId(record));
-        looper.getPersistentData().putString(BACKING_NAME_TAG, Component.Serializer.toJson(record.getHoverName()));
+        looper.looperData().putString(BACKING_ID_TAG, WritableRecordItem.getRecordingId(record));
+        looper.looperData().putString(BACKING_NAME_TAG, Component.Serializer.toJson(record.getHoverName()));
         backing = backingLooper.getRecording();
         backingResolved = true;
     }
 
     public void clearBacking() {
-        looper.getPersistentData().remove(BACKING_ID_TAG);
-        looper.getPersistentData().remove(BACKING_NAME_TAG);
+        looper.looperData().remove(BACKING_ID_TAG);
+        looper.looperData().remove(BACKING_NAME_TAG);
         backing = null;
         backingResolved = false;
     }
@@ -369,7 +369,7 @@ public class RecordingSession {
         if (!backingResolved && looper.getLevel() != null && looper.getLevel().getServer() != null) {
             backingResolved = true;
             backing = RecordingStore.get(looper.getLevel().getServer())
-                .get(looper.getPersistentData().getString(BACKING_ID_TAG))
+                .get(looper.looperData().getString(BACKING_ID_TAG))
                 .orElse(null);
         }
 
@@ -382,7 +382,7 @@ public class RecordingSession {
      */
     public @Nullable Component getBackingName() {
         if (isOverdub())
-            return Component.Serializer.fromJson(looper.getPersistentData().getString(BACKING_NAME_TAG));
+            return Component.Serializer.fromJson(looper.looperData().getString(BACKING_NAME_TAG));
 
         final LooperBlockEntity backingLooper = isGroupSession() ? null : looper.getBackingLooper();
         return (backingLooper != null) ? backingLooper.getItem(0).getHoverName() : null;
