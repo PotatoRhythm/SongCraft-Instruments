@@ -1,0 +1,15 @@
+{
+    "parent": "songcraft_instruments:item/bell_chimes",
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [-90, 0, -180],
+            "translation": [-6, 4, 4.768],
+            "scale": [0.55, 0.55, 0.55]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [-90, 0, -180],
+            "translation": [-6, 4, 4.768],
+            "scale": [0.55, 0.55, 0.55]
+        }
+    }
+}

@@ -26,6 +26,7 @@ import java.util.Map;
 public class ArtCredits {
     private static final int SOLFIST_RED = 0xFF5555;
     private static final int APOLLO_PINK = 0xFFB3D9;
+    private static final int ALINA_CYAN = 0x4CCDE3;
     /** For artists whose colour preference isn't known */
     private static final int WHITE = 0xFFFFFF;
 
@@ -57,8 +58,12 @@ public class ArtCredits {
             credit(ModItems.DRUMSET.get(), ArtType.MODEL, "Apollo", APOLLO_PINK);
             for (Item item : List.of(ModItems.ELECTRIC_GUITAR.get(), ModItems.BASS_GUITAR.get(),
                     ModItems.CELLO.get(), ModItems.DOUBLE_BASS.get(), ModItems.OCARINA.get(),
-                    ModItems.STEEL_DRUM.get(), ModItems.XIAO.get()))
+                    ModItems.STEEL_DRUM.get(), ModItems.XIAO.get(), ModItems.KALIMBA.get(), ModItems.DRUM.get(),
+                    ModItems.SYNTH.get(), ModItems.FLUTE.get()))
                 credit(item, ArtType.SPRITE, "Apollo", APOLLO_PINK);
+            for (Item item : List.of(ModItems.ANIMAL_CALL.get(), ModItems.BELL_CHIMES.get(), ModItems.CONCERTINA.get(),
+                    ModItems.HARP.get()))
+                credit(item, ArtType.SPRITE, "Alina", ALINA_CYAN);
 
             // From Genshin Instruments and Even More Instruments!
             for (Item item : List.of(ModItems.WINDSONG_LYRE.get(), ModItems.VINTAGE_LYRE.get(),

@@ -1,21 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
-
   "key": {
-    "P": {
-      "item": "minecraft:potato"
-    },
-    "I": {
+    "#": {
       "item": "minecraft:iron_ingot"
+    },
+    "X": {
+      "item": "minecraft:fire_charge"
     }
   },
-
   "pattern": [
-    " I ",
-    "IPI",
-    " I "
+    "  #",
+    "#X ",
+    "## "
   ],
-
   "result": {
     "item": "songcraft_instruments:gw2_bass"
   }

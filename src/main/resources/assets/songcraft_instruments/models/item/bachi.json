@@ -11,7 +11,7 @@
             "scale": [0.55, 0.55, 0.55]
         },
         "thirdperson_lefthand": {
-            "rotation": [33.5, 88, -180],
+            "rotation": [-33.5, -88, 0],
             "translation": [-2.25, -1, 2.25],
             "scale": [0.55, 0.55, 0.55]
         }

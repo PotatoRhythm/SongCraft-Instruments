@@ -2,7 +2,9 @@ package com.stump.songcraft_instruments.client.gui.instrument.partial.layout;
 
 import com.stump.songcraft_instruments.client.config.enumType.LayoutSoundType;
 import com.stump.songcraft_instruments.client.config.enumType.SoundType;
+import com.stump.songcraft_instruments.client.gui.instrument.djemdjemdrum.DjemDjemDrumScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentScreen;
+import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentThemeLoader;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.SoundTypeOption;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.grid.GridInstrumentScreen;
 import com.stump.songcraft_instruments.sound.SoundOption;
@@ -49,7 +51,15 @@ public abstract class LayoutGridInstrumentScreen extends GridInstrumentScreen {
      * @return This instrument's pads, starting with the given sound type
      */
     public LayoutPadScreen padScreen(final SoundType soundType) {
-        return new LayoutPadScreen(getInstrumentId(), soundTypeOption(), this::newGridScreen, soundType);
+        return new LayoutPadScreen(getInstrumentId(), soundTypeOption(), this::newGridScreen, padThemeLoader(), soundType);
+    }
+
+    /**
+     * @return The colours of this instrument's pads. Instruments with pads should return
+     * their own {@link LayoutPadScreen#themeLoader(net.minecraft.resources.ResourceLocation)}, kept in a static field.
+     */
+    protected InstrumentThemeLoader padThemeLoader() {
+        return DjemDjemDrumScreen.THEME_LOADER;
     }
 
 

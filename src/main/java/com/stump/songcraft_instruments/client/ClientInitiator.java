@@ -35,7 +35,7 @@ import com.stump.songcraft_instruments.client.gui.instrument.kalimba.KalimbaScre
 import com.stump.songcraft_instruments.client.gui.instrument.ocarina.OcarinaScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.animalcall.AnimalCallScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.synth.SynthScreen;
-import com.stump.songcraft_instruments.client.gui.instrument.bell.BellScreen;
+import com.stump.songcraft_instruments.client.gui.instrument.bellchimes.BellChimesScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.noteblockinstrument.NoteBlockInstrumentScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.pipa.PipaScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.shamisen.ShamisenScreen;
@@ -92,7 +92,7 @@ public class ClientInitiator {
                 Map.entry(OcarinaScreen.INSTRUMENT_ID, OcarinaScreen::new),
                 Map.entry(AnimalCallScreen.INSTRUMENT_ID, AnimalCallScreen::create),
                 Map.entry(SynthScreen.INSTRUMENT_ID, SynthScreen::new),
-                Map.entry(BellScreen.INSTRUMENT_ID, BellScreen::create),
+                Map.entry(BellChimesScreen.INSTRUMENT_ID, BellChimesScreen::create),
                 Map.entry(NoteBlockInstrumentScreen.INSTRUMENT_ID, NoteBlockInstrumentScreen::new),
 
                 Map.entry(Gw2BassScreen.INSTRUMENT_ID, Gw2BassScreen::new),

@@ -2,5 +2,17 @@
     "parent": "songcraft_instruments:item/instrument",
     "textures": {
         "layer0": "songcraft_instruments:item/windsong_lyre"
+    },
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [110.49, -86.92, 95],
+            "translation": [-2.3, -0.5, 3.25],
+            "scale": [0.7, 0.7, 0.7]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [-69.51, 86.92, 85],
+            "translation": [-2.3, -0.5, 3.25],
+            "scale": [0.7, 0.7, 0.7]
+        }
     }
 }

@@ -1,21 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
-
   "key": {
     "P": {
-      "item": "minecraft:potato"
+      "item": "minecraft:water_bucket"
     },
     "I": {
       "item": "minecraft:copper_ingot"
     }
   },
-
   "pattern": [
     " I ",
     "IPI",
     " I "
   ],
-
   "result": {
     "item": "songcraft_instruments:gw2_verdarach"
   }

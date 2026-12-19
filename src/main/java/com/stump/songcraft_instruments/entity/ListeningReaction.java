@@ -13,10 +13,12 @@ import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.goal.BegGoal;
 import net.minecraft.world.entity.ai.goal.OfferFlowerGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Panda;
 import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -93,6 +95,11 @@ public abstract class ListeningReaction<M extends Mob> {
             return new FrogCroak(frog);
         if (mob instanceof Sniffer sniffer)
             return new SnifferJoy(sniffer);
+        if (mob instanceof Cat cat)
+            return new CatSit(cat);
+        // Camels are horses too
+        if (mob instanceof Camel camel)
+            return new CamelSit(camel);
         if (mob instanceof AbstractHorse horse)
             return new HorseRear(horse);
         return null;
@@ -409,6 +416,60 @@ public abstract class ListeningReaction<M extends Mob> {
         }
     }
 
+    /** Cats sit down, as they do when told to. Not while lying down, which they purr through */
+    private static class CatSit extends ListeningReaction<Cat> {
+        CatSit(final Cat cat) {
+            super(cat, WHILE_LISTENING, WHILE_LISTENING, 20, 20);
+        }
+
+        @Override
+        protected boolean canStart() {
+            return !mob.isInSittingPose() && !mob.isLying() && mob.onGround() && !mob.isInWater();
+        }
+        @Override
+        protected boolean canContinue() {
+            return !mob.isInWater();
+        }
+        @Override
+        protected void start() {
+            mob.setInSittingPose(true);
+        }
+        /** Stays sitting if it was told to meanwhile */
+        @Override
+        protected void stop() {
+            if (!mob.isOrderedToSit())
+                mob.setInSittingPose(false);
+        }
+    }
+
+    /**
+     * Camels nobody rides sit down, as they do now and then by themselves. If their brain has them stand up meanwhile,
+     * they wait a while before sitting down again
+     */
+    private static class CamelSit extends ListeningReaction<Camel> {
+        CamelSit(final Camel camel) {
+            super(camel, WHILE_LISTENING, WHILE_LISTENING, 200, 400);
+        }
+
+        @Override
+        protected boolean canStart() {
+            return !mob.isCamelSitting() && !mob.isInPoseTransition() && !mob.isVehicle() && !mob.isPassenger()
+                && !mob.isLeashed() && mob.onGround() && !mob.isInWater() && !mob.isPanicking();
+        }
+        @Override
+        protected boolean canContinue() {
+            return mob.isCamelSitting();
+        }
+        @Override
+        protected void start() {
+            mob.sitDown();
+        }
+        @Override
+        protected void stop() {
+            mob.standUp();
+        }
+    }
+
     /** Horses nobody rides rear up now and then. They come back down by themselves after a second */
     private static class HorseRear extends ListeningReaction<AbstractHorse> {
         HorseRear(final AbstractHorse horse) {
@@ -422,7 +483,7 @@ public abstract class ListeningReaction<M extends Mob> {
         @Override
         protected void start() {
             mob.standIfPossible();
-            // Llamas and camels can't rear
+            // Llamas can't rear
             final SoundEvent sound = mob.isStanding() ? mob.getAmbientStandSound() : null;
             if (sound != null)
                 mob.playSound(sound);

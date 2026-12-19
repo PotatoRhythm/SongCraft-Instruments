@@ -235,7 +235,7 @@ public abstract class MobPerformers {
         put(map, ModItems.SYNTH,
             notes(SCSounds.SKY_BASS_SYNTH), notes(SCSounds.SKY_CHIME_SYNTH), held(SCSounds.SYNTH_SINE),
             held(SCSounds.SYNTH_SQUARE), held(SCSounds.SYNTH_SAW), held(SCSounds.SYNTH_TRIANGLE));
-        put(map, ModItems.BELL,
+        put(map, ModItems.BELL_CHIMES,
             notes(SCSounds.SKY_BELLS), notes(SCSounds.SKY_SMALL_BELL), notes(SCSounds.WWM_2), notes(SCSounds.GW2_BELL),
             notes(SCSounds.GW2_PELL));
         put(map, ModItems.NOTE_BLOCK_INSTRUMENT, Arrays.stream(NoteBlockInstrument.values())

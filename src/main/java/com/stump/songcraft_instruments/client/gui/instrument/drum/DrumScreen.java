@@ -8,7 +8,7 @@ import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentS
 import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentThemeLoader;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.SoundTypeOption;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.layout.LayoutGridInstrumentScreen;
-import com.stump.songcraft_instruments.client.gui.instrument.windsonglyre.WindsongLyreScreen;
+import com.stump.songcraft_instruments.client.gui.instrument.partial.layout.LayoutPadScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -50,9 +50,16 @@ public class DrumScreen extends LayoutGridInstrumentScreen {
     }
 
 
+    public static final InstrumentThemeLoader THEME_LOADER = new InstrumentThemeLoader(INSTRUMENT_ID);
     @Override
     public InstrumentThemeLoader getThemeLoader() {
-        // Genshin-style buttons for now
-        return WindsongLyreScreen.THEME_LOADER;
+        return THEME_LOADER;
+    }
+
+    /** The pads take this instrument's colours onto the Djem Djem Drum's textures */
+    public static final InstrumentThemeLoader PAD_THEME_LOADER = LayoutPadScreen.themeLoader(INSTRUMENT_ID);
+    @Override
+    protected InstrumentThemeLoader padThemeLoader() {
+        return PAD_THEME_LOADER;
     }
 }

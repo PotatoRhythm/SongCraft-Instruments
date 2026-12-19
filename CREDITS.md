@@ -21,8 +21,8 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 
 ### Sprites and Textures
 
-- **Apollo** — Electric Guitar, Bass Guitar, Cello, Double Bass, Ocarina, Steel Drum, Xiao, Keyboard (new texture for StavWasPlayZ's model); the Looper and Speaker Boats, Rafts and Minecarts, and the Looper's restart icon.
-- **Alina** — Speaker block, Speaker Cable, and the Guild Wars 2 and Jianpu note buttons.
+- **Apollo** — Electric Guitar, Bass Guitar, Cello, Double Bass, Ocarina, Steel Drum, Xiao, Kalimba, Drum, Synth, Flute, Keyboard (new texture for StavWasPlayZ's model); the Looper and Speaker Boats, Rafts and Minecarts, and the Looper's restart icon.
+- **Alina** — Animal Call, Bell Chimes, Concertina, Harp, Speaker block, Speaker Cable, and the Guild Wars 2 and Jianpu note buttons.
 - **GenMode** ([Modrinth](https://modrinth.com/user/GenMode)) — Windsong Lyre, Vintage Lyre, Floral Zither, Glorious Drum, Nightwind Horn, Ukulele, Djem Djem Drum, Violin, Violin Bow, Guitar, Pipa, Bachi, Shamisen, Note Block Instrument. Made for the original mods.
 - **StavWasPlayZ** ([Modrinth](https://modrinth.com/user/StavWasPlayZ)) — Looper Adapter, Writable Record and the Looper's block textures. From the original mods.
 
@@ -198,7 +198,7 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 - **Bass Synth (Sky)**, **Chime Synth (Sky)** — See [Sky](#sky) under Game Sounds.
 - **Sine**, **Square**, **Saw**, **Triangle** — Synthesized for this mod from pure sine and band-limited square, sawtooth and triangle waves. No third-party samples.
 
-### Bell
+### Bell Chimes
 
 - **Bells (Sky)**, **Small Bell (Sky)** — See [Sky](#sky) under Game Sounds.
 - **Fangxiang Chimes (WWM)** — See [Where Winds Meet](#where-winds-meet) under Game Sounds.
@@ -323,4 +323,4 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 - Harp — Konghou (WWM)
 - Steel Drum — Hang Drum (WWM)
 - Xiao — Xiao (WWM)
-- Bell — Fangxiang Chimes (WWM)
+- Bell Chimes — Fangxiang Chimes (WWM)

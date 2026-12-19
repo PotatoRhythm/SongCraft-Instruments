@@ -65,7 +65,7 @@ public abstract class AllayHandover {
         put(map, ModItems.OCARINA, ModClientConfigs.OCARINA_SOUND_TYPE);
         put(map, ModItems.ANIMAL_CALL, ModClientConfigs.ANIMAL_CALL_SOUND_TYPE);
         put(map, ModItems.SYNTH, ModClientConfigs.SYNTH_SOUND_TYPE);
-        put(map, ModItems.BELL, ModClientConfigs.BELL_SOUND_TYPE);
+        put(map, ModItems.BELL_CHIMES, ModClientConfigs.BELL_CHIMES_SOUND_TYPE);
         put(map, ModItems.NOTE_BLOCK_INSTRUMENT, ModClientConfigs.NOTE_BLOCK_SOUND_TYPE);
         return soundTypes = map;
     }

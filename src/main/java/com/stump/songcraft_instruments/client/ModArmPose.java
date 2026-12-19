@@ -1,10 +1,17 @@
 package com.stump.songcraft_instruments.client;
 
+import com.stump.songcraft_instruments.client.animalcall.AnimalCallPlaying;
+import com.stump.songcraft_instruments.client.bellchimes.BellChimesPlaying;
+import com.stump.songcraft_instruments.client.concertina.ConcertinaPlaying;
+import com.stump.songcraft_instruments.client.drum.DrumPlaying;
+import com.stump.songcraft_instruments.client.flute.FlutePlaying;
 import com.stump.songcraft_instruments.client.gw2bass.Gw2BassPlaying;
 import com.stump.songcraft_instruments.client.heldstrings.HeldStringPlaying;
+import com.stump.songcraft_instruments.client.kalimba.KalimbaPlaying;
 import com.stump.songcraft_instruments.client.ocarina.OcarinaPlaying;
 import com.stump.songcraft_instruments.client.saxophone.SaxophonePlaying;
 import com.stump.songcraft_instruments.client.steeldrum.SteelDrumPlaying;
+import com.stump.songcraft_instruments.client.synth.SynthPlaying;
 import com.stump.songcraft_instruments.client.xiao.XiaoPlaying;
 import net.minecraft.client.model.HumanoidModel.ArmPose;
 import net.minecraft.client.model.geom.ModelPart;
@@ -19,13 +26,15 @@ public abstract class ModArmPose {
     public static void load() {}
 
 
+    /** The holding arm a little out to its side, and the other reaching across the body to the instrument */
     public static final ArmPose PLAYING_ITEM_INSTRUMENT = ArmPose.create("playing_item_instrument", true,
         (model, entity, arm) -> {
+            final boolean right = arm == HumanoidArm.RIGHT;
             model.rightArm.xRot = -HAND_HEIGHT_ROT;
-            model.rightArm.zRot = -0.35f;
+            model.rightArm.zRot = right ? -0.35f : -0.85f;
 
             model.leftArm.xRot = -HAND_HEIGHT_ROT;
-            model.leftArm.zRot = 0.85f;
+            model.leftArm.zRot = right ? 0.85f : 0.35f;
         }
     );
 
@@ -50,6 +59,41 @@ public abstract class ModArmPose {
     /** A steel drum held level in front of the body, with a hand on each side of it */
     public static final ArmPose PLAYING_STEEL_DRUM = ArmPose.create("playing_steel_drum", true,
         SteelDrumPlaying::poseArms
+    );
+
+    /** A kalimba held in front of the chest, with a hand on each side of it */
+    public static final ArmPose PLAYING_KALIMBA = ArmPose.create("playing_kalimba", true,
+        KalimbaPlaying::poseArms
+    );
+
+    /** A hand drum held upright in front of the waist, with both hands on its head */
+    public static final ArmPose PLAYING_DRUM = ArmPose.create("playing_drum", true,
+        DrumPlaying::poseArms
+    );
+
+    /** A synth held level in front of the waist, with both hands on its keys */
+    public static final ArmPose PLAYING_SYNTH = ArmPose.create("playing_synth", true,
+        SynthPlaying::poseArms
+    );
+
+    /** A flute held out sideways from the lips, with both hands under it */
+    public static final ArmPose PLAYING_FLUTE = ArmPose.create("playing_flute", true,
+        FlutePlaying::poseArms
+    );
+
+    /** A concertina held out in front of the chest, with a hand on each of its ends */
+    public static final ArmPose PLAYING_CONCERTINA = ArmPose.create("playing_concertina", true,
+        ConcertinaPlaying::poseArms
+    );
+
+    /** A rack of chime bells held up in front of the body by its edges, with a hand against each of its posts */
+    public static final ArmPose PLAYING_BELL_CHIMES = ArmPose.create("playing_bell_chimes", true,
+        BellChimesPlaying::poseArms
+    );
+
+    /** An animal call, a curved horn, held up to the lips in both hands */
+    public static final ArmPose PLAYING_ANIMAL_CALL = ArmPose.create("playing_animal_call", true,
+        AnimalCallPlaying::poseArms
     );
 
     public static final ArmPose PLAYING_BLOCK_INSTRUMENT = ArmPose.create("playing_block_instrument", true,

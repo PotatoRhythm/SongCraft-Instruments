@@ -1,0 +1,15 @@
+{
+    "parent": "songcraft_instruments:item/flute",
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [-146.06, -31.69, 165.2],
+            "translation": [-4.572, 0.545, 4.531],
+            "scale": [0.65, 0.65, 0.65]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [33.94, 31.69, 14.8],
+            "translation": [-4.572, 0.545, 4.531],
+            "scale": [0.65, 0.65, 0.65]
+        }
+    }
+}

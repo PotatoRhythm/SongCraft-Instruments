@@ -1,0 +1,15 @@
+{
+    "parent": "songcraft_instruments:item/harp",
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [110.49, -86.92, 95],
+            "translation": [-2.3, -0.5, 3.25],
+            "scale": [0.55, 0.55, 0.55]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [-69.51, 86.92, 85],
+            "translation": [-2.3, -0.5, 3.25],
+            "scale": [0.55, 0.55, 0.55]
+        }
+    }
+}

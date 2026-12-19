@@ -4,7 +4,6 @@ import com.stump.songcraft_instruments.client.config.enumType.LayoutSoundType;
 import com.stump.songcraft_instruments.client.config.enumType.SoundType;
 import com.stump.songcraft_instruments.client.gui.instrument.djemdjemdrum.DjemDjemDrumNoteButton;
 import com.stump.songcraft_instruments.client.gui.instrument.djemdjemdrum.DjemDjemDrumOptionsScreen;
-import com.stump.songcraft_instruments.client.gui.instrument.djemdjemdrum.DjemDjemDrumScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentThemeLoader;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.SoundTypeOption;
@@ -39,18 +38,22 @@ public class LayoutPadScreen extends InstrumentScreen {
     private final ResourceLocation instrumentId;
     private final SoundTypeOption<?> soundTypeOption;
     private final @Nullable Function<SoundType, InstrumentScreen> gridScreen;
+    private final InstrumentThemeLoader themeLoader;
 
     /**
      * @param gridScreen Makes the instrument's note grid with a given sound type, for switching back to it.
      *                   Null for instruments only played on pads.
+     * @param themeLoader The pads' colours, as made by {@link #themeLoader(ResourceLocation)}
      * @param soundType The sound type to start with, or null for the one saved in the configs
      */
     public LayoutPadScreen(final ResourceLocation instrumentId, final SoundTypeOption<?> soundTypeOption,
                            final @Nullable Function<SoundType, InstrumentScreen> gridScreen,
+                           final InstrumentThemeLoader themeLoader,
                            final @Nullable SoundType soundType) {
         this.instrumentId = instrumentId;
         this.soundTypeOption = soundTypeOption;
         this.gridScreen = gridScreen;
+        this.themeLoader = themeLoader;
 
         if (soundType != null)
             initPreferredSoundType(soundType);
@@ -134,7 +137,22 @@ public class LayoutPadScreen extends InstrumentScreen {
 
     @Override
     public InstrumentThemeLoader getThemeLoader() {
-        return DjemDjemDrumScreen.THEME_LOADER;
+        return themeLoader;
+    }
+
+    /**
+     * Makes a theme loader for an instrument's pads: the colours come from the instrument's own
+     * {@code instrument_style.json}, while the pad textures and labels come from its {@code pads} folder:
+     * the Djem Djem Drum's pads in the instrument's colours.
+     * Keep it in a static field, so that it is loaded with the resources.
+     */
+    public static InstrumentThemeLoader themeLoader(final ResourceLocation instrumentId) {
+        return new InstrumentThemeLoader(
+            InstrumentScreen.getInstrumentRootPath(instrumentId),
+            instrumentId,
+            instrumentId.withSuffix("/pads"),
+            false
+        );
     }
 
 

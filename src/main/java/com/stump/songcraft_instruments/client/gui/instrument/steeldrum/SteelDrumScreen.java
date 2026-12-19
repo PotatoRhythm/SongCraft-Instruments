@@ -6,7 +6,6 @@ import com.stump.songcraft_instruments.client.config.enumType.SteelDrumSoundType
 import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentThemeLoader;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.SoundTypeOption;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.layout.LayoutGridInstrumentScreen;
-import com.stump.songcraft_instruments.client.gui.instrument.windsonglyre.WindsongLyreScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -30,9 +29,9 @@ public class SteelDrumScreen extends LayoutGridInstrumentScreen {
     }
 
 
+    public static final InstrumentThemeLoader THEME_LOADER = new InstrumentThemeLoader(INSTRUMENT_ID);
     @Override
     public InstrumentThemeLoader getThemeLoader() {
-        // Genshin-style buttons for now
-        return WindsongLyreScreen.THEME_LOADER;
+        return THEME_LOADER;
     }
 }

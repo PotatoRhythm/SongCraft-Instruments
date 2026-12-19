@@ -29,6 +29,8 @@ import net.minecraftforge.registries.RegistryObject;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -144,15 +146,15 @@ public class ModItems {
         CELLO = instrument("cello", HeldStringInstrumentItem::new),
         DOUBLE_BASS = instrument("double_bass", HeldStringInstrumentItem::new),
         STEEL_DRUM = instrument("steel_drum", SteelDrumItem::new),
-        CONCERTINA = instrument("concertina", InstrumentItem::new),
-        FLUTE = instrument("flute", InstrumentItem::new),
+        CONCERTINA = instrument("concertina", ConcertinaItem::new),
+        FLUTE = instrument("flute", FluteItem::new),
         XIAO = instrument("xiao", XiaoItem::new),
-        DRUM = instrument("drum", InstrumentItem::new),
-        KALIMBA = instrument("kalimba", InstrumentItem::new),
+        DRUM = instrument("drum", DrumItem::new),
+        KALIMBA = instrument("kalimba", KalimbaItem::new),
         OCARINA = instrument("ocarina", OcarinaItem::new),
-        ANIMAL_CALL = instrument("animal_call", InstrumentItem::new),
-        SYNTH = instrument("synth", InstrumentItem::new),
-        BELL = instrument("bell", InstrumentItem::new),
+        ANIMAL_CALL = instrument("animal_call", AnimalCallItem::new),
+        SYNTH = instrument("synth", SynthItem::new),
+        BELL_CHIMES = instrument("bell_chimes", BellChimesItem::new),
         NOTE_BLOCK_INSTRUMENT = instrument("note_block_instrument", InstrumentItem::new),
 
         GW2_BASS = instrument("gw2_bass", Gw2BassItem::new),
@@ -210,6 +212,39 @@ public class ModItems {
             ));
         }
         return boats;
+    }
+
+    /**
+     * The order items appear in in each of the mod's own tabs, which is not the order they are registered in.
+     * Items a tab holds that are missing here come after these, in registration order
+     */
+    private static Map<ResourceKey<CreativeModeTab>, List<RegistryObject<Item>>> tabOrders() {
+        final List<RegistryObject<Item>> instruments = List.of(
+            // Plucked strings, then bowed strings
+            GUITAR, UKULELE, ELECTRIC_GUITAR, BASS_GUITAR, GW2_BASS, PIPA, SHAMISEN, BACHI,
+            HARP, WINDSONG_LYRE, VINTAGE_LYRE, FLORAL_ZITHER, KOTO,
+            VIOLIN, VIOLIN_BOW, CELLO, DOUBLE_BASS,
+            // Winds
+            FLUTE, XIAO, OCARINA, NIGHTWIND_HORN, ANIMAL_CALL, TROMBONE, SAXOPHONE, GW2_VERDARACH, CONCERTINA,
+            // Percussion
+            DRUMSET, DRUM, DJEM_DJEM_DRUM, GLORIOUS_DRUM, STEEL_DRUM, KALIMBA, BELL_CHIMES,
+            // Keys and vocals
+            KEYBOARD, KEYBOARD_STAND, SYNTH, MICROPHONE, MICROPHONE_STAND,
+            NOTE_BLOCK_INSTRUMENT
+        );
+
+        // The blocks, what goes in and between them, then what carries each block
+        final List<RegistryObject<Item>> production = new ArrayList<>(List.of(
+            LOOPER, SPEAKER, RECORD_WRITABLE, SPEAKER_CABLE, LOOPER_ADAPTER, LOOPER_MINECART
+        ));
+        production.addAll(LOOPER_BOATS.values());
+        production.add(SPEAKER_MINECART);
+        production.addAll(SPEAKER_BOATS.values());
+
+        return Map.of(
+            SCCreativeModeTabs.INSTRUMENTS_TAB.getKey(), instruments,
+            SCCreativeModeTabs.MUSIC_PRODUCTION_TAB.getKey(), production
+        );
     }
 
     private static ResourceLocation loc(final String path) {
@@ -271,9 +306,15 @@ public class ModItems {
 
     @SubscribeEvent
     public static void addCreative(final BuildCreativeModeTabContentsEvent event) {
-        final ArrayList<RegistryObject<Item>> items = CREATIVE_TABS_MAP.get(event.getTabKey());
-        if (items == null)
+        final ArrayList<RegistryObject<Item>> registered = CREATIVE_TABS_MAP.get(event.getTabKey());
+        if (registered == null)
             return;
+
+        final List<RegistryObject<Item>> order = tabOrders().get(event.getTabKey());
+        final LinkedHashSet<RegistryObject<Item>> items = new LinkedHashSet<>();
+        if (order != null)
+            order.stream().filter(registered::contains).forEach(items::add);
+        items.addAll(registered);
 
         event.acceptAll(
             items.stream()

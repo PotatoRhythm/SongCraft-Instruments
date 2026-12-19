@@ -1,0 +1,15 @@
+{
+    "parent": "songcraft_instruments:item/concertina",
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [-85, 0, -180],
+            "translation": [-6, 4.484, 5.805],
+            "scale": [0.72, 0.72, 0.72]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [-85, 0, -180],
+            "translation": [-6, 4.484, 5.805],
+            "scale": [0.72, 0.72, 0.72]
+        }
+    }
+}

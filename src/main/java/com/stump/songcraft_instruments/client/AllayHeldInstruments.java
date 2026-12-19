@@ -8,12 +8,14 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -61,18 +63,50 @@ public abstract class AllayHeldInstruments {
         Map.entry(ModItems.BASS_GUITAR::get, hands(0.6f, 1, -3, -1)),
         Map.entry(ModItems.TROMBONE::get, mouth(0.5f, 0, -0.5f, -4.25f)),
         Map.entry(ModItems.SAXOPHONE::get, mouth(0.5f, 0, -0.5f, -2.5f)),
-        Map.entry(ModItems.HARP::get, hands(0.6f, 1, -4, -1)),
+        Map.entry(ModItems.HARP::get, hands(0.5f, -1.5f, -2.5f, -1.5f)),
         Map.entry(ModItems.CELLO::get, hands(0.6f, 0.5f, -4, -1)),
         Map.entry(ModItems.STEEL_DRUM::get, hands(0.6f, 0, -3.5f, -1)),
-        Map.entry(ModItems.FLUTE::get, hands(0.6f, -0.5f, -4, -1)),
+        Map.entry(ModItems.KALIMBA::get, hands(0.5f, 0, -3, -1)),
+        Map.entry(ModItems.DRUM::get, hands(0.6f, 0, -3.5f, -1)),
+        Map.entry(ModItems.FLUTE::get, mouth(0.5f, 0, -1.25f, -3)),
         Map.entry(ModItems.XIAO::get, mouth(0.5f, 0, -1.25f, -3)),
         Map.entry(ModItems.OCARINA::get, mouth(0.85f, 0, -1.25f, -2.5f)),
-        Map.entry(ModItems.SYNTH::get, hands(0.6f, -0.5f, -4, -1)),
-        Map.entry(ModItems.BELL::get, hands(0.6f, 1, -4, -1)),
+        Map.entry(ModItems.SYNTH::get, hands(0.55f, 0, -3.75f, -1)),
+        Map.entry(ModItems.BELL_CHIMES::get, hands(0.5f, 0, -1, -1)),
+        Map.entry(ModItems.ANIMAL_CALL::get, mouth(0.5f, 0, -1, -2.5f)),
+        Map.entry(ModItems.CONCERTINA::get, hands(0.45f, 0, -2.41f, -4.39f)),
         Map.entry(ModItems.GW2_BASS::get, hands(0.6f, 0.5f, -1.5f, -1)),
         Map.entry(ModItems.GW2_VERDARACH::get, mouth(0.5f, 0, -0.5f, -2.5f)),
         Map.entry(ModItems.DOUBLE_BASS::get, hands(0.55f, 1.5f, -3.5f, -1)),
         Map.entry(ModItems.NOTE_BLOCK_INSTRUMENT::get, hands(0.6f, 1, -4, -1))
+    );
+    /**
+     * Instruments drawn bigger in a player's hands than suits an allay, and the scale their item model is drawn at on
+     * an allay instead, in place of the one it gives for the hand
+     */
+    private static final Map<Supplier<Item>, Float> ALLAY_ITEM_SCALES = Map.of(
+        ModItems.GUITAR::get, 0.7f,
+        ModItems.SHAMISEN::get, 0.7f
+    );
+    /**
+     * Instruments drawn somewhere else in an allay's hands than the stand-in holds them, and how far off, in pixels in
+     * the stand-in's model, for the right hand (mirrored for the left). The instrument alone moves, so the allay's
+     * arms still reach where they did: the bell sits higher in its hands, the harp rests against the inner side of
+     * the arm holding it, rather than going through its short hand, clear of its face, and the concertina is held out
+     * in front of the lower part of its face, its handles in its hands
+     */
+    private static final Map<Supplier<Item>, Vector3f> ALLAY_ITEM_OFFSETS = Map.of(
+        ModItems.BELL_CHIMES::get, new Vector3f(0, -2, 0),
+        ModItems.HARP::get, new Vector3f(2.47f, 1.5f, -1.5f),
+        ModItems.CONCERTINA::get, new Vector3f(0, -0.45f, 7.68f)
+    );
+    /**
+     * Instruments an allay holds with its arms spread wider than the stand-in's hands, and by how much each hand's
+     * reach is moved out to its side, in pixels in the stand-in's model: the concertina is wider than an allay's
+     * shoulders, so its short arms come round the outside of its ends rather than through them
+     */
+    private static final Map<Supplier<Item>, Float> ALLAY_ARM_SPREADS = Map.of(
+        ModItems.CONCERTINA::get, 5f
     );
     /** Where instruments held in the hands are placed when not given above, and those played at the mouth */
     private static final Placement HANDS_DEFAULT = hands(0.6f, -1, -4, -1), MOUTH_DEFAULT = mouth(0.5f, 0, -0.5f, -2.5f);
@@ -207,6 +241,12 @@ public abstract class AllayHeldInstruments {
         } else {
             holdingFist = standInFist(playing);
             otherFist = standInFist(playing.getOpposite());
+            for (final Map.Entry<Supplier<Item>, Float> entry : ALLAY_ARM_SPREADS.entrySet())
+                if (played.is(entry.getKey().get())) {
+                    // Out to each hand's own side: the right hand's is -x
+                    holdingFist.x += ((playing == HumanoidArm.RIGHT) ? -1 : 1) * entry.getValue();
+                    otherFist.x += ((playing == HumanoidArm.RIGHT) ? 1 : -1) * entry.getValue();
+                }
         }
         // The Verdarach's free arm is swung back away from it
         final boolean otherOnInstrument = (otherFist.y < ON_INSTRUMENT_Y) && (pose != ModArmPose.PLAYING_GW2_VERDARACH);
@@ -340,8 +380,49 @@ public abstract class AllayHeldInstruments {
         poseStack.translate(allayPoint.x / 16, allayPoint.y / 16, allayPoint.z / 16);
         poseStack.scale(scale, scale, scale);
         poseStack.translate(-standInPoint.x / 16, -standInPoint.y / 16, -standInPoint.z / 16);
+        for (final Map.Entry<Supplier<Item>, Vector3f> entry : ALLAY_ITEM_OFFSETS.entrySet())
+            if (stack.is(entry.getKey().get())) {
+                final Vector3f offset = entry.getValue();
+                poseStack.translate(((arm == HumanoidArm.RIGHT) ? offset.x : -offset.x) / 16, offset.y / 16, offset.z / 16);
+            }
 
         intoHand(entity, stack, arm, poseStack);
+        rescaleItem(entity, stack, arm, poseStack);
+    }
+
+    /**
+     * Draws an instrument from {@link #ALLAY_ITEM_SCALES} at its scale there rather than the one its item model gives
+     * for the hand. It's scaled around where its item model places it from the hand, so it stays there.
+     * Called in the hand, before the held item layer turns to draw the item from there.
+     */
+    private static void rescaleItem(final LivingEntity entity, final ItemStack stack, final HumanoidArm arm,
+                                    final PoseStack poseStack) {
+        Float allayScale = null;
+        for (final Map.Entry<Supplier<Item>, Float> entry : ALLAY_ITEM_SCALES.entrySet())
+            if (stack.is(entry.getKey().get()))
+                allayScale = entry.getValue();
+        if (allayScale == null)
+            return;
+
+        final boolean right = arm == HumanoidArm.RIGHT;
+        final ItemTransform transform = Minecraft.getInstance().getItemRenderer()
+            .getModel(stack, entity.level(), entity, entity.getId()).getTransforms()
+            .getTransform(right ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+        if (transform.scale.x() == 0)
+            return;
+        final float factor = allayScale / transform.scale.x();
+
+        // Where the item model places the item, as the held item layer then gets there from the hand:
+        // a pixel to the side, 2 down and 10 ahead, and turned over (see ItemInHandLayer#renderArmWithItem),
+        // and the item model's translation, mirrored for the left hand (see ItemTransform#apply)
+        final float x = (right ? transform.translation.x() : -transform.translation.x()) + (right ? 1 : -1) / 16f,
+            y = transform.translation.y() + 0.125f,
+            z = transform.translation.z() - 0.625f;
+        final Vector3f pivot = new Vector3f(-x, -z, -y);
+
+        poseStack.translate(pivot.x, pivot.y, pivot.z);
+        poseStack.scale(factor, factor, factor);
+        poseStack.translate(-pivot.x, -pivot.y, -pivot.z);
     }
 
     /**

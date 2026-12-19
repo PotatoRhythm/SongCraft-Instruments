@@ -1,0 +1,23 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "PCP",
+        "GGG",
+        "P P"
+    ],
+    "key": {
+        "P": {
+            "tag": "minecraft:planks"
+        },
+        "C": {
+            "item": "minecraft:string"
+        },
+        "G": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "item": "songcraft_instruments:bell_chimes",
+        "count": 1
+    }
+}

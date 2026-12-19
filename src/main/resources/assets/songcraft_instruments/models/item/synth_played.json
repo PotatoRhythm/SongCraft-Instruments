@@ -1,0 +1,15 @@
+{
+    "parent": "songcraft_instruments:item/synth",
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [-25, 0, 0],
+            "translation": [-6, 5.678, 2.498],
+            "scale": [1.125, 1.125, 1.125]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [-25, 0, 0],
+            "translation": [-6, 5.678, 2.498],
+            "scale": [1.125, 1.125, 1.125]
+        }
+    }
+}

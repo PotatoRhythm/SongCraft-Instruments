@@ -1,8 +1,14 @@
 package com.stump.songcraft_instruments.client;
 
 import com.stump.songcraft_instruments.client.verdarach.VerdarachPlaying;
+import com.stump.songcraft_instruments.item.AnimalCallItem;
+import com.stump.songcraft_instruments.item.BellChimesItem;
+import com.stump.songcraft_instruments.item.ConcertinaItem;
+import com.stump.songcraft_instruments.item.DrumItem;
 import com.stump.songcraft_instruments.item.DrumsetBlockItem;
+import com.stump.songcraft_instruments.item.FluteItem;
 import com.stump.songcraft_instruments.item.Gw2BassItem;
+import com.stump.songcraft_instruments.item.KalimbaItem;
 import com.stump.songcraft_instruments.item.KeyboardBlockItem;
 import com.stump.songcraft_instruments.item.KotoBlockItem;
 import com.stump.songcraft_instruments.item.MicrophoneStandBlockItem;
@@ -14,6 +20,7 @@ import com.stump.songcraft_instruments.item.NightwindHornItem;
 import com.stump.songcraft_instruments.item.OcarinaItem;
 import com.stump.songcraft_instruments.item.SaxophoneItem;
 import com.stump.songcraft_instruments.item.SteelDrumItem;
+import com.stump.songcraft_instruments.item.SynthItem;
 import com.stump.songcraft_instruments.item.WindInstrumentItem;
 import com.stump.songcraft_instruments.item.XiaoItem;
 import net.minecraft.client.Minecraft;
@@ -57,7 +64,8 @@ public abstract class MobInstrumentPoses {
     /** Arm poses of all instruments played at the mouth */
     public static final Set<ArmPose> MOUTH_POSES = Set.of(ModArmPose.PLAYING_WIND_INSTRUMENT,
         ModArmPose.PLAYING_SAXOPHONE, ModArmPose.PLAYING_NIGHTWIND_HORN_INSTRUMENT, ModArmPose.PLAYING_MICROPHONE,
-        ModArmPose.PLAYING_OCARINA, ModArmPose.PLAYING_XIAO, ModArmPose.PLAYING_GW2_VERDARACH);
+        ModArmPose.PLAYING_OCARINA, ModArmPose.PLAYING_XIAO, ModArmPose.PLAYING_FLUTE, ModArmPose.PLAYING_ANIMAL_CALL,
+        ModArmPose.PLAYING_GW2_VERDARACH);
     /** How far the head can turn while playing an instrument held up to the mouth in the hands, in radians */
     private static final float HANDS_AT_MOUTH_HEAD_LIMIT = 0.15f;
 
@@ -98,6 +106,20 @@ public abstract class MobInstrumentPoses {
             return ModArmPose.PLAYING_XIAO;
         if (item instanceof SteelDrumItem)
             return ModArmPose.PLAYING_STEEL_DRUM;
+        if (item instanceof KalimbaItem)
+            return ModArmPose.PLAYING_KALIMBA;
+        if (item instanceof DrumItem)
+            return ModArmPose.PLAYING_DRUM;
+        if (item instanceof SynthItem)
+            return ModArmPose.PLAYING_SYNTH;
+        if (item instanceof FluteItem)
+            return ModArmPose.PLAYING_FLUTE;
+        if (item instanceof ConcertinaItem)
+            return ModArmPose.PLAYING_CONCERTINA;
+        if (item instanceof BellChimesItem)
+            return ModArmPose.PLAYING_BELL_CHIMES;
+        if (item instanceof AnimalCallItem)
+            return ModArmPose.PLAYING_ANIMAL_CALL;
         if (item instanceof MicrophoneInstrumentItem)
             return ModArmPose.PLAYING_MICROPHONE;
         if (item instanceof InstrumentItem)

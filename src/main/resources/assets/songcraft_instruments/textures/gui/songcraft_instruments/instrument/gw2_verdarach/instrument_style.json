@@ -1,10 +1,8 @@
 {
     "note": {
-        "released": [20, 20, 20]
+        "released": [45, 78, 73]
     },
     "label": {
-        "released": [220, 220, 220]
-    },
-
-    "note_ring": [245, 245, 245]
+        "released": [148, 105, 53]
+    }
 }

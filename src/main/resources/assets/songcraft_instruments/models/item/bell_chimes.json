@@ -1,0 +1,26 @@
+{
+    "parent": "songcraft_instruments:item/instrument",
+    "textures": {
+        "layer0": "songcraft_instruments:item/bell_chimes"
+    },
+    "overrides": [
+        {
+            "predicate": {
+                "songcraft_instruments:instrument_open": 1
+            },
+            "model": "songcraft_instruments:item/bell_chimes_played"
+        }
+    ],
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [90, 90, 0],
+            "translation": [0, -2, -2.85],
+            "scale": [0.55, 0.55, 0.55]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [90, 90, 0],
+            "translation": [0, -2, -2.85],
+            "scale": [0.55, 0.55, 0.55]
+        }
+    }
+}

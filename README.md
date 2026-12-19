@@ -24,6 +24,7 @@ This mod is a heavily modified continuation of the Genshin Instruments and Even 
 - Added Jianpu and Guild Wars 2 style button icons.
 - Customizable note particle system with color set sharing.
 - Many new animations.
+- Dyeable drum set, keyboard and microphone stand.
 
 **Recording, Looper and Speakers**
 - Reworked the record system and added group recording
@@ -45,7 +46,7 @@ Plus various other minor changes and fixes.
 ## New Instrument Items:
 - **Strings:** Electric Guitar, Bass Guitar, Harp, Cello, Double Bass
 - **Winds:** Flute, Xiao, Ocarina, Concertina, Animal Call
-- **Percussion:** Drum Set, Drum, Steel Drum, Kalimba, Bell
+- **Percussion:** Drum Set, Drum, Steel Drum, Kalimba, Bell Chimes
 - **Keys and Vocals:** Synth, Microphone
 - **Guild Wars 2:** Musical Bass Guitar, Musical Verdarach
 

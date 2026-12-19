@@ -1,13 +1,13 @@
 {
     "type": "minecraft:crafting_shaped",
     "pattern": [
-        "G  ",
-        "GS ",
-        "GGG"
+        "PPP",
+        "PSP",
+        "PPP"
     ],
     "key": {
-        "G": {
-            "item": "minecraft:gold_ingot"
+        "P": {
+            "tag": "minecraft:planks"
         },
         "S": {
             "item": "minecraft:string"

@@ -1,6 +1,26 @@
 {
-  "parent": "songcraft_instruments:item/instrument",
-  "textures": {
-    "layer0": "songcraft_instruments:item/drum"
-  }
+    "parent": "songcraft_instruments:item/instrument",
+    "textures": {
+        "layer0": "songcraft_instruments:item/drum"
+    },
+    "overrides": [
+        {
+            "predicate": {
+                "songcraft_instruments:instrument_open": 1
+            },
+            "model": "songcraft_instruments:item/drum_played"
+        }
+    ],
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [-180, 90, -107.99],
+            "translation": [0, 2, 0.053],
+            "scale": [0.6, 0.6, 0.6]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [-180, -90, 107.99],
+            "translation": [0, 2, 0.053],
+            "scale": [0.6, 0.6, 0.6]
+        }
+    }
 }

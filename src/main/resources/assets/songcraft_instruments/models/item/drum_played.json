@@ -1,0 +1,15 @@
+{
+    "parent": "songcraft_instruments:item/drum",
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [-75, 0, -180],
+            "translation": [-6, 4.496, -1.219],
+            "scale": [0.7, 0.7, 0.7]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [-75, 0, 180],
+            "translation": [-6, 4.496, -1.219],
+            "scale": [0.7, 0.7, 0.7]
+        }
+    }
+}

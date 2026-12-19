@@ -1,10 +1,17 @@
 package com.stump.songcraft_instruments.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.stump.songcraft_instruments.client.animalcall.AnimalCallPlaying;
+import com.stump.songcraft_instruments.client.bellchimes.BellChimesPlaying;
+import com.stump.songcraft_instruments.client.concertina.ConcertinaPlaying;
+import com.stump.songcraft_instruments.client.drum.DrumPlaying;
+import com.stump.songcraft_instruments.client.flute.FlutePlaying;
 import com.stump.songcraft_instruments.client.gw2bass.Gw2BassPlaying;
 import com.stump.songcraft_instruments.client.heldstrings.HeldStringPlaying;
+import com.stump.songcraft_instruments.client.kalimba.KalimbaPlaying;
 import com.stump.songcraft_instruments.client.ocarina.OcarinaPlaying;
 import com.stump.songcraft_instruments.client.steeldrum.SteelDrumPlaying;
+import com.stump.songcraft_instruments.client.synth.SynthPlaying;
 import com.stump.songcraft_instruments.client.verdarach.VerdarachPlaying;
 import com.stump.songcraft_instruments.client.xiao.XiaoPlaying;
 import net.minecraft.client.model.EntityModel;
@@ -44,8 +51,15 @@ public abstract class HeldInstrumentAnchors {
         VerdarachPlaying.anchorHeldHorn(model, entity, arm, poseStack);
         HeldStringPlaying.anchorHeldInstrument(model, stack, arm, poseStack);
         SteelDrumPlaying.anchorHeldDrum(model, arm, poseStack);
+        KalimbaPlaying.anchorHeld(model, arm, poseStack);
+        DrumPlaying.anchorHeld(model, arm, poseStack);
+        SynthPlaying.anchorHeld(model, arm, poseStack);
+        ConcertinaPlaying.anchorHeld(model, arm, poseStack);
+        BellChimesPlaying.anchorHeld(model, arm, poseStack);
         XiaoPlaying.anchorHeld(model, arm, poseStack);
         OcarinaPlaying.anchorHeld(model, arm, poseStack);
+        FlutePlaying.anchorHeld(model, arm, poseStack);
+        AnimalCallPlaying.anchorHeld(model, arm, poseStack);
         BlockInstrumentHolding.anchorHeld(model, entity, stack, arm, poseStack);
         AllayHeldInstruments.anchorHeld(model, entity, stack, arm, poseStack);
     }

@@ -1,6 +1,26 @@
 {
-  "parent": "songcraft_instruments:item/instrument",
-  "textures": {
-    "layer0": "songcraft_instruments:item/flute"
-  }
+    "parent": "songcraft_instruments:item/instrument",
+    "textures": {
+        "layer0": "songcraft_instruments:item/flute"
+    },
+    "overrides": [
+        {
+            "predicate": {
+                "songcraft_instruments:instrument_open": 1
+            },
+            "model": "songcraft_instruments:item/flute_played"
+        }
+    ],
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [0, -90, 0],
+            "translation": [0, 2.48, 2.48],
+            "scale": [0.6, 0.6, 0.6]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [0, 90, 0],
+            "translation": [0, 2.48, 2.48],
+            "scale": [0.6, 0.6, 0.6]
+        }
+    }
 }

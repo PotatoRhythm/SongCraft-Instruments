@@ -1,9 +1,8 @@
 {
     "note": {
-        "pressed": [255, 255, 255],
-        "released": [206, 135, 88]
+        "released": [63, 71, 87]
     },
     "label": {
-        "released": [221, 147, 102]
+        "released": [177, 157, 123]
     }
 }
