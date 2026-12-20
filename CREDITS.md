@@ -7,7 +7,7 @@ SongCraft Instruments is a heavily modified continuation of two mods by StavWasP
 - **[Genshin Instruments](https://github.com/StavWasPlayZ/Genshin-Instruments)** by StavWasPlayZ, licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html).
 - **[Even More Instruments!](https://github.com/StavWasPlayZ/Even-More-Instruments)** by StavWasPlayZ, licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html).
 
-SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html). Its sounds are not covered by the GPL: each keeps the licence or copyright of its source, as listed below.
+SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html). Its sounds are not covered by the GPL: each keeps the license or copyright of its source, as listed below.
 
 ---
 
@@ -70,7 +70,7 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 - **Saxophone (Sky)** — See [Sky](#sky) under Game Sounds.
 - **Saxophone (FF)** — See [Final Fantasy XIV](#final-fantasy-xiv) under Game Sounds.
 - **Tenor** — Made from the Tenor_sax preset of [Alex's GM Soundfont version 1.3](https://musical-artifacts.com/artifacts/1390) by Alex Beneventi on Musical Artifacts, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Rendered into individual notes for this mod.
-- **Baritone** — Made from the Baritone Sax soundfont in the [SAXOPHONES](https://www.dropbox.com/s/uytrgjt19i8y9qd/SAXOPHONES.7z?dl=0) collection shared by Bedjka on the [MuseScore forums](https://musescore.org/en/node/101951) (original author and licence unknown). Rendered into individual notes for this mod.
+- **Baritone** — Made from the Baritone Sax soundfont in the [SAXOPHONES](https://www.dropbox.com/s/uytrgjt19i8y9qd/SAXOPHONES.7z?dl=0) collection shared by Bedjka on the [MuseScore forums](https://musescore.org/en/node/101951) (original author and license unknown). Rendered into individual notes for this mod.
 
 ### Pipa
 

@@ -72,9 +72,9 @@ Plus various other minor changes and fixes.
 ## Credits
 - Original [Genshin Instruments](https://github.com/StavWasPlayZ/Genshin-Instruments) mod by StavWasPlayZ
 - Original [Even More Instruments!](https://github.com/StavWasPlayZ/Even-More-Instruments) mod by StavWasPlayZ
-- Full credits, including the artists of the models and sprites and the source and licence of every sound: [CREDITS.md](CREDITS.md)
+- Full credits, including the artists of the models and sprites and the source and license of every sound: [CREDITS.md](CREDITS.md)
 
 ## License
 This mod is based on Genshin Instruments and Even More Instruments!, which are licensed under **GNU GPL v3**.  
 This fork's code is also licensed under **GNU GPL v3**.  
-Its sounds are not covered by the GPL: each keeps the licence or copyright of its source, as listed in [CREDITS.md](CREDITS.md).
+Its sounds are not covered by the GPL: each keeps the license or copyright of its source, as listed in [CREDITS.md](CREDITS.md).

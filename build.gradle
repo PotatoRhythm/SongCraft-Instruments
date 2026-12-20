@@ -241,7 +241,7 @@ processResources {
     // The data generators' cache, not a resource
     exclude '.cache/**'
 
-    // The licence and the credits of every sound and texture travel with the mod
+    // The license and the credits of every sound and texture travel with the mod
     from(rootProject.file('LICENSE'))
     from(rootProject.file('CREDITS.md'))
 

@@ -27,8 +27,10 @@ displayURL="https://github.com/PotatoRhythm/SongCraft-Instruments" #optional
 # A file name (in the root of the mod JAR) containing a logo for display
 logoFile="icon.png" #optional
 # A text field displayed in the mod UI
-credits='''A continuation of StavWasPlayZ's Genshin Instruments and Even More Instruments! mods
-Models and textures by GenMode (https://modrinth.com/user/GenMode), Apollo, Solfist and StavWasPlayZ
+credits='''
+Developed by Stump and Alina
+A continuation of StavWasPlayZ's Genshin Instruments and Even More Instruments! mods
+Models and textures by GenMode, StavWasPlayZ, Apollo, Solfist and Alina
 Game instrument sounds belong to their respective owners; see CREDITS.md and the in-game sound credits
 ''' #optional
 # A text field displayed in the mod UI
@@ -42,7 +44,9 @@ authors="${mod_authors}" #optional
 #displayTest="MATCH_VERSION" # MATCH_VERSION is the default if nothing is specified (#optional)
 
 # The description text for the mod (multi line!) (#mandatory)
-description='''Instruments!? A heavily modified continuation of StavWasPlayZ's Genshin Instruments and Even More Instruments! mods, with many new instruments, sounds from several games, group recording, speakers and more.'''
+description='''Instruments!?
+
+This mod is a heavily modified continuation of the Genshin Instruments and Even More Instruments! mods. It includes most content from the original mods + many new instruments and features.'''
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
 [[dependencies.${mod_id}]] #optional
     # the modid of the dependency

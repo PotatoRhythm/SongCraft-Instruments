@@ -25,7 +25,7 @@ import java.util.Map;
 @EventBusSubscriber(bus = Bus.FORGE, modid = SCInstrumentMod.MODID, value = Dist.CLIENT)
 public class ArtCredits {
     private static final int SOLFIST_RED = 0xFF5555;
-    private static final int APOLLO_PINK = 0xFFB3D9;
+    private static final int APOLLO_PINK = 0xEDAFBF;
     private static final int ALINA_CYAN = 0x4CCDE3;
     /** For artists whose colour preference isn't known */
     private static final int WHITE = 0xFFFFFF;
