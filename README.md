@@ -67,7 +67,7 @@ Plus various other minor changes and fixes.
 
 ## Build / Run
 - Use Gradle wrapper: `./gradlew build`
-- Compatible with Minecraft 1.20.1 Forge
+- Compatible with Minecraft 1.20.1 Forge and NeoForge
 
 ## Credits
 - Original [Genshin Instruments](https://github.com/StavWasPlayZ/Genshin-Instruments) mod by StavWasPlayZ
