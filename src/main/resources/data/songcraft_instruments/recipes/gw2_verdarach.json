@@ -1,17 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "P": {
-      "item": "minecraft:water_bucket"
-    },
-    "I": {
-      "item": "minecraft:copper_ingot"
-    }
+    "I": { "item": "minecraft:ice" },
+    "C": { "item": "minecraft:copper_block" },
+    "G": { "item": "minecraft:ghast_tear" },
+    "W": { "item": "minecraft:water_bucket" }
   },
   "pattern": [
-    " I ",
-    "IPI",
-    " I "
+    "I I",
+    "CGC",
+    " W "
   ],
   "result": {
     "item": "songcraft_instruments:gw2_verdarach"

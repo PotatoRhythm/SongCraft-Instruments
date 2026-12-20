@@ -2,14 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "key": {
     "#": {
-      "item": "minecraft:iron_ingot"
+      "item": "minecraft:netherite_ingot"
     },
     "X": {
       "item": "minecraft:fire_charge"
+    },
+    "F": {
+      "item": "minecraft:flint"
     }
   },
   "pattern": [
-    "  #",
+    "  F",
     "#X ",
     "## "
   ],
