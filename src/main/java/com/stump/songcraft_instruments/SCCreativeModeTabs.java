@@ -24,7 +24,7 @@ public class SCCreativeModeTabs {
     public static final RegistryObject<CreativeModeTab> INSTRUMENTS_TAB =
             TABS.register("instruments_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("songcraft_instruments.itemGroup.instruments"))
-                    .icon(() -> new ItemStack(ModItems.FLORAL_ZITHER.get()))
+                    .icon(() -> new ItemStack(ModItems.ELECTRIC_GUITAR.get()))
                     .build()
             );
 
