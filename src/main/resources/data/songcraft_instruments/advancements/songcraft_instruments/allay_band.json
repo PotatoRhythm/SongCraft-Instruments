@@ -1,0 +1,32 @@
+{
+    "parent": "songcraft_instruments:songcraft_instruments/root",
+    "display": {
+        "icon": {
+            "item": "minecraft:amethyst_shard"
+        },
+        "title": {
+            "translate": "songcraft_instruments.advancements.main.allay_band.title"
+        },
+        "description": {
+            "translate": "songcraft_instruments.advancements.main.allay_band.description"
+        }
+    },
+    "criteria": {
+        "given_to_allay": {
+            "trigger": "minecraft:player_interacted_with_entity",
+            "conditions": {
+                "item": {
+                    "tag": "songcraft_instruments:instruments"
+                },
+                "entity": {
+                    "type": "minecraft:allay"
+                }
+            }
+        }
+    },
+    "requirements": [
+        [
+            "given_to_allay"
+        ]
+    ]
+}

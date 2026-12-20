@@ -372,7 +372,7 @@
     "songcraft_instruments.advancements.main.root.title": "A Bard's Journey",
     "songcraft_instruments.advancements.main.root.description": "Though wine may not be by your side, the instruments will always walk you through the Game of Freedom.",
 
-    "songcraft_instruments.advancements.main.master.title": "A Band of One",
+    "songcraft_instruments.advancements.main.master.title": "Repertoire of Myriad Melodies",
     "songcraft_instruments.advancements.main.master.description": "Have all Genshin instruments in your inventory at once",
 
     "songcraft_instruments.advancements.main.windsong_lyre.title": "The Sound of Wind",
@@ -593,6 +593,26 @@
 
     "songcraft_instruments.advancements.main.record_writable_in.title": "Composer",
     "songcraft_instruments.advancements.main.record_writable_in.description": "Insert or burn music into a record",
+    "songcraft_instruments.advancements.main.microphone_cat.title": "OIIA OIIA",
+    "songcraft_instruments.advancements.main.microphone_cat.description": "U I I A I U I I I A I",
+    "songcraft_instruments.advancements.main.microphone_dog.title": "Dogsong",
+    "songcraft_instruments.advancements.main.microphone_dog.description": "* (The dog absorbs your microphone.)",
+    "songcraft_instruments.advancements.main.microphone_meatball_man.title": "One With The Meat",
+    "songcraft_instruments.advancements.main.microphone_meatball_man.description": "Oh, what a feat!",
+    "songcraft_instruments.advancements.main.gw2_bass.title": "Fear the Metal Legion",
+    "songcraft_instruments.advancements.main.gw2_bass.description": "Play the GW2 Bass",
+    "songcraft_instruments.advancements.main.gw2_verdarach.title": "Herald of Grenth",
+    "songcraft_instruments.advancements.main.gw2_verdarach.description": "Play the GW2 Verdarach",
+    "songcraft_instruments.advancements.main.music_boat.title": "I'm on a Boat",
+    "songcraft_instruments.advancements.main.music_boat.description": "Ride in a boat with a speaker or looper",
+    "songcraft_instruments.advancements.main.traveling_troubadour.title": "Traveling Troubadour",
+    "songcraft_instruments.advancements.main.traveling_troubadour.description": "Have every instrument in your inventory at once",
+    "songcraft_instruments.advancements.main.mob_fox.title": "What Does the Fox Say?",
+    "songcraft_instruments.advancements.main.mob_fox.description": "Throw an instrument for a fox to pick up",
+    "songcraft_instruments.advancements.main.mob_zombie.title": "Thriller",
+    "songcraft_instruments.advancements.main.mob_zombie.description": "Throw an instrument for a zombie to pick up",
+    "songcraft_instruments.advancements.main.allay_band.title": "Join the Band",
+    "songcraft_instruments.advancements.main.allay_band.description": "Give an allay an instrument",
 
 
     "button.songcraft_instruments.control_mode.genshin.description": "Genshin Impact controls",

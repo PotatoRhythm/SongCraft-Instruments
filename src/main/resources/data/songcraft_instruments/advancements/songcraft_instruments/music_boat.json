@@ -1,0 +1,42 @@
+{
+    "parent": "songcraft_instruments:songcraft_instruments/root",
+    "display": {
+        "icon": {
+            "item": "songcraft_instruments:oak_speaker_boat"
+        },
+        "title": {
+            "translate": "songcraft_instruments.advancements.main.music_boat.title"
+        },
+        "description": {
+            "translate": "songcraft_instruments.advancements.main.music_boat.description"
+        }
+    },
+    "criteria": {
+        "rode_speaker_boat": {
+            "trigger": "minecraft:started_riding",
+            "conditions": {
+                "player": {
+                    "vehicle": {
+                        "type": "songcraft_instruments:speaker_boat"
+                    }
+                }
+            }
+        },
+        "rode_looper_boat": {
+            "trigger": "minecraft:started_riding",
+            "conditions": {
+                "player": {
+                    "vehicle": {
+                        "type": "songcraft_instruments:looper_boat"
+                    }
+                }
+            }
+        }
+    },
+    "requirements": [
+        [
+            "rode_speaker_boat",
+            "rode_looper_boat"
+        ]
+    ]
+}

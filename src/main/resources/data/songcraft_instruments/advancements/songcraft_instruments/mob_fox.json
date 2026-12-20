@@ -1,0 +1,32 @@
+{
+    "parent": "songcraft_instruments:songcraft_instruments/root",
+    "display": {
+        "icon": {
+            "item": "minecraft:sweet_berries"
+        },
+        "title": {
+            "translate": "songcraft_instruments.advancements.main.mob_fox.title"
+        },
+        "description": {
+            "translate": "songcraft_instruments.advancements.main.mob_fox.description"
+        }
+    },
+    "criteria": {
+        "picked_up_by_fox": {
+            "trigger": "minecraft:thrown_item_picked_up_by_entity",
+            "conditions": {
+                "item": {
+                    "tag": "songcraft_instruments:instruments"
+                },
+                "entity": {
+                    "type": "minecraft:fox"
+                }
+            }
+        }
+    },
+    "requirements": [
+        [
+            "picked_up_by_fox"
+        ]
+    ]
+}

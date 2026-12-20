@@ -1,0 +1,32 @@
+{
+    "parent": "songcraft_instruments:songcraft_instruments/root",
+    "display": {
+        "icon": {
+            "item": "songcraft_instruments:gw2_bass"
+        },
+        "title": {
+            "translate": "songcraft_instruments.advancements.main.gw2_bass.title"
+        },
+        "description": {
+            "translate": "songcraft_instruments.advancements.main.gw2_bass.description"
+        },
+        "frame": "goal"
+    },
+    "criteria": {
+        "instrument_played": {
+            "trigger": "songcraft_instruments_instrument_played",
+            "conditions": {
+                "instrument": {
+                    "items": [
+                        "songcraft_instruments:gw2_bass"
+                    ]
+                }
+            }
+        }
+    },
+    "requirements": [
+        [
+            "instrument_played"
+        ]
+    ]
+}

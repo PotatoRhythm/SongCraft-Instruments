@@ -1,0 +1,33 @@
+{
+    "parent": "songcraft_instruments:songcraft_instruments/root",
+    "display": {
+        "icon": {
+            "item": "minecraft:bone"
+        },
+        "title": {
+            "translate": "songcraft_instruments.advancements.main.microphone_dog.title"
+        },
+        "description": {
+            "translate": "songcraft_instruments.advancements.main.microphone_dog.description"
+        },
+        "hidden": true
+    },
+    "criteria": {
+        "instrument_played": {
+            "trigger": "songcraft_instruments_instrument_played",
+            "conditions": {
+                "instrument": {
+                    "items": [
+                        "songcraft_instruments:microphone"
+                    ]
+                },
+                "sound": "songcraft_instruments:microphone_dog"
+            }
+        }
+    },
+    "requirements": [
+        [
+            "instrument_played"
+        ]
+    ]
+}

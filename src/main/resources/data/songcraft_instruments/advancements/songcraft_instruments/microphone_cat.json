@@ -1,0 +1,33 @@
+{
+    "parent": "songcraft_instruments:songcraft_instruments/root",
+    "display": {
+        "icon": {
+            "item": "minecraft:cod"
+        },
+        "title": {
+            "translate": "songcraft_instruments.advancements.main.microphone_cat.title"
+        },
+        "description": {
+            "translate": "songcraft_instruments.advancements.main.microphone_cat.description"
+        },
+        "hidden": true
+    },
+    "criteria": {
+        "instrument_played": {
+            "trigger": "songcraft_instruments_instrument_played",
+            "conditions": {
+                "instrument": {
+                    "items": [
+                        "songcraft_instruments:microphone"
+                    ]
+                },
+                "sound": "songcraft_instruments:microphone_cat"
+            }
+        }
+    },
+    "requirements": [
+        [
+            "instrument_played"
+        ]
+    ]
+}

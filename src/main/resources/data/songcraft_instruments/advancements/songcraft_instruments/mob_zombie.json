@@ -1,0 +1,68 @@
+{
+    "parent": "songcraft_instruments:songcraft_instruments/root",
+    "display": {
+        "icon": {
+            "item": "minecraft:rotten_flesh"
+        },
+        "title": {
+            "translate": "songcraft_instruments.advancements.main.mob_zombie.title"
+        },
+        "description": {
+            "translate": "songcraft_instruments.advancements.main.mob_zombie.description"
+        }
+    },
+    "criteria": {
+        "picked_up_by_zombie": {
+            "trigger": "minecraft:thrown_item_picked_up_by_entity",
+            "conditions": {
+                "item": {
+                    "tag": "songcraft_instruments:instruments"
+                },
+                "entity": {
+                    "type": "minecraft:zombie"
+                }
+            }
+        },
+        "picked_up_by_husk": {
+            "trigger": "minecraft:thrown_item_picked_up_by_entity",
+            "conditions": {
+                "item": {
+                    "tag": "songcraft_instruments:instruments"
+                },
+                "entity": {
+                    "type": "minecraft:husk"
+                }
+            }
+        },
+        "picked_up_by_drowned": {
+            "trigger": "minecraft:thrown_item_picked_up_by_entity",
+            "conditions": {
+                "item": {
+                    "tag": "songcraft_instruments:instruments"
+                },
+                "entity": {
+                    "type": "minecraft:drowned"
+                }
+            }
+        },
+        "picked_up_by_zombie_villager": {
+            "trigger": "minecraft:thrown_item_picked_up_by_entity",
+            "conditions": {
+                "item": {
+                    "tag": "songcraft_instruments:instruments"
+                },
+                "entity": {
+                    "type": "minecraft:zombie_villager"
+                }
+            }
+        }
+    },
+    "requirements": [
+        [
+            "picked_up_by_zombie",
+            "picked_up_by_husk",
+            "picked_up_by_drowned",
+            "picked_up_by_zombie_villager"
+        ]
+    ]
+}

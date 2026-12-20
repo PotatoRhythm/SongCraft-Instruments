@@ -2,11 +2,14 @@
     "type": "minecraft:crafting_shaped",
     "pattern": [
         " I ",
-        "III"
+        "ISI"
     ],
     "key": {
         "I": {
             "item": "minecraft:iron_ingot"
+        },
+        "S": {
+            "item": "minecraft:scute"
         }
     },
     "result": {

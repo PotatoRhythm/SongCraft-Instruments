@@ -1,0 +1,204 @@
+{
+    "parent": "songcraft_instruments:songcraft_instruments/master",
+    "display": {
+        "icon": {
+            "item": "songcraft_instruments:harp"
+        },
+        "title": {
+            "translate": "songcraft_instruments.advancements.main.traveling_troubadour.title"
+        },
+        "description": {
+            "translate": "songcraft_instruments.advancements.main.traveling_troubadour.description"
+        },
+        "frame": "challenge"
+    },
+    "criteria": {
+        "has_items": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "songcraft_instruments:windsong_lyre"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:vintage_lyre"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:floral_zither"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:glorious_drum"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:nightwind_horn"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:ukulele"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:djem_djem_drum"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:keyboard"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:violin"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:guitar"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:trombone"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:saxophone"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:pipa"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:shamisen"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:koto"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:microphone"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:drumset"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:electric_guitar"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:bass_guitar"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:harp"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:cello"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:double_bass"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:steel_drum"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:concertina"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:flute"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:xiao"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:drum"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:kalimba"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:ocarina"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:animal_call"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:synth"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:bell_chimes"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:note_block_instrument"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:gw2_bass"
+                        ]
+                    },
+                    {
+                        "items": [
+                            "songcraft_instruments:gw2_verdarach"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "requirements": [
+        [
+            "has_items"
+        ]
+    ]
+}
