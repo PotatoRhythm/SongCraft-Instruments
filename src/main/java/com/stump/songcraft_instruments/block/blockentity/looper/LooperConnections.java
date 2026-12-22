@@ -160,24 +160,11 @@ public class LooperConnections {
     }
 
     /**
-     * Disconnects every player who is not currently on their connected instrument's screen,
-     * as they are not to participate in a group recording that is about to start.
+     * @return Whether the player is ready to play: on their connected instrument's screen,
+     * or during a group session, on any instrument's screen (as participants are recorded on any instrument)
      */
-    public void disconnectAbsentPlayers() {
-        final PlayerList playerList = looper.getLevel().getServer().getPlayerList();
-        final List<UUID> absent = connections.keySet().stream()
-            .filter((playerId) -> {
-                final ServerPlayer player = playerList.getPlayer(playerId);
-                return player == null || !isOnConnectedInstrument(player);
-            })
-            .toList();
-
-        if (absent.isEmpty())
-            return;
-
-        absent.forEach(connections::remove);
-        save();
-        sync(null, absent);
+    private boolean isPresent(final Player player) {
+        return looper.session().isGroupSession() ? InstrumentOpenProvider.isOpen(player) : isOnConnectedInstrument(player);
     }
 
     private boolean isOnConnectedInstrument(final Player player) {
@@ -226,10 +213,6 @@ public class LooperConnections {
             .filter(isOnline)
             .forEach((playerId) -> SCPacketHandler.sendToClient(packet, playerList.getPlayer(playerId)));
     }
-    public void syncTo(final ServerPlayer player) {
-        final PlayerList playerList = looper.getLevel().getServer().getPlayerList();
-        SCPacketHandler.sendToClient(createPacket((playerId) -> playerList.getPlayer(playerId) != null), player);
-    }
 
     private LooperConnectionsPacket createPacket(final Predicate<UUID> isOnline) {
         final PlayerList playerList = looper.getLevel().getServer().getPlayerList();
@@ -241,7 +224,7 @@ public class LooperConnections {
 
                 return new LooperConnectionsPacket.Entry(
                     connection.playerId(), connection.playerName(), online,
-                    player != null && isOnConnectedInstrument(player),
+                    player != null && isPresent(player),
                     (player != null) ? RecordingCapabilityProvider.getVolume(player) : -1
                 );
             })

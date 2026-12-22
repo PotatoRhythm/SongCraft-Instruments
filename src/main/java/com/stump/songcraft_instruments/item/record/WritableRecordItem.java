@@ -21,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -72,9 +73,14 @@ public class WritableRecordItem extends Item {
         final LinkedHashMap<UUID, Performer> latest = new LinkedHashMap<>();
         for (final Performer performer : recording.performers())
             latest.merge(performer.id(), performer, (previous, current) -> current);
+        // Then by name too, as parts allays played carry their performer's name under an ID of their own,
+        // and a record imported from another server may know a player by a different ID
+        final LinkedHashMap<String, Performer> credited = new LinkedHashMap<>();
+        for (final Performer performer : latest.values())
+            credited.merge(performer.name().toLowerCase(Locale.ROOT), performer, (previous, current) -> current);
 
         final ListTag names = new ListTag(), colors = new ListTag();
-        for (final Performer performer : latest.values()) {
+        for (final Performer performer : credited.values()) {
             names.add(StringTag.valueOf(performer.name()));
             colors.add(new IntArrayTag(performer.colors()));
         }

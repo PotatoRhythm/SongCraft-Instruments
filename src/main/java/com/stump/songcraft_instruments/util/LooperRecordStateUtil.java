@@ -94,14 +94,12 @@ public class LooperRecordStateUtil {
 
     /**
      * Starts a recording session's countdown, be it with one player or many.
-     * Its participants are those on their connected instrument's screen.
+     * Every connected player takes part, whether or not they are on their instrument's screen.
      */
     public static void startRecording(ServerPlayer player, LooperBlockEntity lbe) {
         // A session the player is not participating in
         if (lbe.session().isGroupSession())
             return;
-
-        lbe.connections().disconnectAbsentPlayers();
 
         if (lbe.session().wouldExceedMaxParts()) {
             player.displayClientMessage(

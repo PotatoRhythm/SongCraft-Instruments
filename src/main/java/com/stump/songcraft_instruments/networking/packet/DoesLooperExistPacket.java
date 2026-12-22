@@ -55,7 +55,8 @@ public class DoesLooperExistPacket implements IModPacket {
         // Group participants are part of the session regardless of the instrument they opened
         final Optional<LooperBlockEntity> groupLooper = LooperConnections.getGroupSessionLooper(player);
         if (groupLooper.isPresent()) {
-            groupLooper.get().connections().syncTo(player);
+            // Everyone sees that they are back on an instrument
+            groupLooper.get().connections().sync();
             return;
         }
 

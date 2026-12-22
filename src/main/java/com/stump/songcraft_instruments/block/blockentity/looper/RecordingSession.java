@@ -9,6 +9,7 @@ import com.stump.songcraft_instruments.recording.Recording;
 import com.stump.songcraft_instruments.recording.RecordingStore;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -277,8 +278,8 @@ public class RecordingSession {
     }
 
     /**
-     * Before the record button is pressed, only updates everyone on who is still present.
-     * During a group session, the session ends once no participant has had any instrument open
+     * Updates everyone on who is still present.
+     * During a group session, the session also ends once no participant has had any instrument open
      * for {@link #GROUP_ABSENCE_TIMEOUT} ticks.
      * @param leavingPlayer A participant closing their instrument or logging out
      */
@@ -286,12 +287,13 @@ public class RecordingSession {
         if (looper.getLevel() == null || looper.getLevel().getServer() == null)
             return;
 
-        // Before the record button is pressed, only players on their connected instrument count.
-        // Update everyone on who is still present.
-        if (!isGroupSession()) {
-            looper.connections().sync(leavingPlayer, List.of());
+        // Update everyone on who is still present. Only a player logging out is shown as offline;
+        // they are still in the player list while logging out, but already marked as disconnected
+        final ServerPlayer player = looper.getLevel().getServer().getPlayerList().getPlayer(leavingPlayer);
+        final boolean loggingOut = player == null || player.hasDisconnected();
+        looper.connections().sync(loggingOut ? leavingPlayer : null, List.of());
+        if (!isGroupSession())
             return;
-        }
 
         // Give the participants a moment to come back (e.g. switching instruments) before ending the session
         if (absentTicks < 0 && !isAnyParticipantPresent(leavingPlayer))

@@ -23,8 +23,9 @@ public class LooperConnectionsPacket implements IModPacket {
     public static final NetworkDirection NETWORK_DIRECTION = NetworkDirection.PLAY_TO_CLIENT;
 
     /**
-     * @param present Whether the player is on their connected instrument's screen.
-     *                Before a group recording starts, only present players take part in it.
+     * @param present Whether the player is ready to play: on their connected instrument's screen,
+     *                or during a group session, on any instrument's screen.
+     *                Absent players still take part in group recordings.
      * @param volume The player's instrument volume in percent, or -1 if unknown
      */
     public record Entry(UUID playerId, String playerName, boolean online, boolean present, int volume) {}

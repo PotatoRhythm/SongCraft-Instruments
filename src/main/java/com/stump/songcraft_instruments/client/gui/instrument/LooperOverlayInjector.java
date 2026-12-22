@@ -63,7 +63,9 @@ public class LooperOverlayInjector {
     private static final int
         CONNECTION_COLOR = 0xFFFFFF,
         CONNECTION_SELF_COLOR = 0xFFFF55,
-        CONNECTION_OFFLINE_COLOR = 0x808080,
+        // Connected but not on an instrument's screen (or offline), so not ready to play
+        CONNECTION_ABSENT_COLOR = 0xAAAAAA,
+        CONNECTION_SELF_ABSENT_COLOR = 0xAAAA44,
         CONNECTION_RECORD_COLOR = 0x55FFFF,
         CONNECTION_VOLUME_COLOR = 0xCCCCCC
     ;
@@ -273,19 +275,8 @@ public class LooperOverlayInjector {
         };
     }
 
-    /**
-     * @return The players shown as connected. Before a group recording starts,
-     * only players on their connected instrument's screen are taking part.
-     */
-    private static List<LooperConnectionsPacket.Entry> activeConnections() {
-        if (sessionState != LooperSessionState.IDLE)
-            return connections;
-
-        return connections.stream().filter(LooperConnectionsPacket.Entry::present).toList();
-    }
-
     private static boolean isGroup() {
-        return activeConnections().size() > 1 || (looperPos != null && looperPos.equals(groupLooperPos));
+        return connections.size() > 1 || (looperPos != null && looperPos.equals(groupLooperPos));
     }
 
     private static void updateRecordButtonLabel() {
@@ -326,10 +317,9 @@ public class LooperOverlayInjector {
             y += CONNECTIONS_LINE_HEIGHT + 2;
         }
 
-        final List<LooperConnectionsPacket.Entry> shownConnections = activeConnections();
         gui.drawString(font,
             Component.translatable("gui.songcraft_instruments.looper.connected",
-                shownConnections.size() + ((backingName != null) ? 1 : 0)
+                connections.size() + ((backingName != null) ? 1 : 0)
             ),
             CONNECTIONS_X, y, CONNECTION_COLOR
         );
@@ -340,13 +330,15 @@ public class LooperOverlayInjector {
             gui.drawString(font, Component.literal("- ").append(backingName), CONNECTIONS_X, y, CONNECTION_RECORD_COLOR);
         }
 
-        for (final LooperConnectionsPacket.Entry entry : shownConnections) {
+        // Every connected player takes part; those not on an instrument (or offline) are shown in a dimmer shade
+        for (final LooperConnectionsPacket.Entry entry : connections) {
             y += CONNECTIONS_LINE_HEIGHT;
 
             final int color;
-            if (!entry.online())
-                color = CONNECTION_OFFLINE_COLOR;
-            else if (entry.playerId().equals(selfId))
+            final boolean self = entry.playerId().equals(selfId);
+            if (!entry.present())
+                color = self ? CONNECTION_SELF_ABSENT_COLOR : CONNECTION_ABSENT_COLOR;
+            else if (self)
                 color = CONNECTION_SELF_COLOR;
             else
                 color = CONNECTION_COLOR;
