@@ -131,9 +131,11 @@ public abstract class GridInstrumentScreen extends InstrumentScreen implements I
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        // The controllers below take every released key, so let go of the transposition keys first
+        // The controllers below take every released key, so let go of the transposition and sound type keys first
         if ((ModClientConfigs.CONTROL_MODE.get() != ControlModeType.GENSHIN) && checkTransposeDown(keyCode, scanCode))
             return true;
+        if (checkSoundTypeKey(keyCode, scanCode))
+            return super.keyReleased(keyCode, scanCode, modifiers);
 
         if (ModClientConfigs.CONTROL_MODE.get() == ControlModeType.HEARTOPIA) {
             heartopiaController.handleKeyRelease(keyCode);

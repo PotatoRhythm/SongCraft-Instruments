@@ -40,7 +40,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -355,8 +354,9 @@ public abstract class InstrumentScreen extends Screen {
         Button btn = initOptionsButton(vertOffset);
         initVolumeSlider(btn);
         final SoundTypeOption<?> soundTypeOption = soundTypeOption();
+        soundTypeButton = null;
         if (soundTypeOption != null) {
-            AbstractButton soundTypeButton = createSoundTypeButton(soundTypeOption, 100);
+            soundTypeButton = createSoundTypeButton(soundTypeOption, 100);
             soundTypeButton.setPosition(btn.getX() + btn.getWidth() + 6, btn.getY());
             addRenderableWidget(soundTypeButton);
         } else {
@@ -580,6 +580,14 @@ public abstract class InstrumentScreen extends Screen {
             return true;
         }
 
+        if (checkSoundTypeKey(keyCode, scanCode)) {
+            // Once per press: held keys repeat
+            if (!soundTypeKeyHeld)
+                cycleSoundType();
+            soundTypeKeyHeld = true;
+            return true;
+        }
+
         if (checkPitchTransposeUp(keyCode, scanCode))
             return true;
 
@@ -605,6 +613,11 @@ public abstract class InstrumentScreen extends Screen {
 
     @Override
     public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
+        if (checkSoundTypeKey(pKeyCode, pScanCode)) {
+            soundTypeKeyHeld = false;
+            return true;
+        }
+
         if (checkTransposeDown(pKeyCode, pScanCode))
             return true;
 
@@ -682,7 +695,12 @@ public abstract class InstrumentScreen extends Screen {
      */
     public boolean isKeyConsumed(final int keyCode, final int scanCode) {
         return (getNoteByKey(keyCode) != null)
-            || checkTransposeDownKey(keyCode, scanCode) || checkTransposeUpKey(keyCode, scanCode);
+            || checkTransposeDownKey(keyCode, scanCode) || checkTransposeUpKey(keyCode, scanCode)
+            || checkSoundTypeKey(keyCode, scanCode);
+    }
+
+    protected boolean checkSoundTypeKey(final int keyCode, final int scanCode) {
+        return InstrumentKeyMappings.INSTRUMENT_TYPE_MODIFIER.get().matches(keyCode, scanCode);
     }
 
     protected boolean checkTransposeDownKey(final int keyCode, final int scanCode) {
@@ -879,6 +897,26 @@ public abstract class InstrumentScreen extends Screen {
     public void setPreferredSoundType(final SoundType preferredSoundType) {
         this.preferredSoundType = preferredSoundType;
         setSoundOption(preferredSoundType.getSoundArr().get());
+    }
+
+    /**
+     * The button cycling through this instrument's sound types, or null if it has none
+     */
+    private @Nullable CycleButton<?> soundTypeButton;
+    private boolean soundTypeKeyHeld;
+
+    /**
+     * Switches to the next sound type, as the "Cycle Instrument Sound" key does.
+     * Goes through the {@link #soundTypeOption sound type button}, so the choice is shown and saved the same way
+     * (and the button only offers what this screen has, like unlocked hidden voices).
+     * Holding Shift goes back instead, as clicking the button does.
+     */
+    public void cycleSoundType() {
+        final SoundTypeOption<?> option = soundTypeOption();
+        if ((soundTypeButton == null) || (option == null) || (option.values().length < 2))
+            return;
+
+        soundTypeButton.onPress();
     }
 
     @SuppressWarnings("unchecked")
