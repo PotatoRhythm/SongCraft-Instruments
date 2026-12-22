@@ -322,7 +322,7 @@ public abstract class NoteButton extends AbstractButton {
                 pitch,
                 instrumentScreen.volume(),
                 pos,
-                Minecraft.getInstance().player.position().distanceToSqr(pos.getCenter()),
+                NoteSound.listenerDistSqr(pos.getCenter()),
                 instrumentScreen.getInstrumentId(),
                 Optional.ofNullable(getIdentifier())
         );

@@ -226,11 +226,15 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance
     }
 
 
+    /**
+     * @return The squared distance from the camera (where sounds are heard) to the sound's source
+     * @see NoteSound#listenerDistSqr
+     */
     protected static double distFromSourceSqr(@Nullable BlockPos soundOrigin, @Nullable Entity initiator) {
-        return Minecraft.getInstance().player.position().distanceToSqr(getSourcePos(soundOrigin, initiator));
+        return NoteSound.listenerDistSqr(getSourcePos(soundOrigin, initiator));
     }
     public double distFromSourceSqr() {
-        return Minecraft.getInstance().player.position().distanceToSqr(getSourcePos());
+        return NoteSound.listenerDistSqr(getSourcePos());
     }
 
     protected static Vec3 getSourcePos(@Nullable BlockPos soundOrigin, @Nullable Entity initiator) {
@@ -366,6 +370,18 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance
         x = initiator.get().getX();
         y = initiator.get().getY();
         z = initiator.get().getZ();
+    }
+
+    /**
+     * A Stereo note is silent once the camera moves out of Stereo range, and the engine skips a sound that starts silent.
+     * A skipped note never ticks, so it would never chain its hold and only its attack would be heard (through the Mono crossfade).
+     * <p>Only a note silenced by distance starts: a muted one (its volume or sound category at 0) is still skipped,
+     * so it takes no channel (nor any Sound Physics processing).</p>
+     */
+    @Override
+    public boolean canStartSilent() {
+        return (monoCrossfade != null) && (volume > 0)
+            && (Minecraft.getInstance().options.getSoundSourceVolume(getSource()) > 0);
     }
 
     // The parent applies the volume defined in sounds.json, which balances instruments and notes

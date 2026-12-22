@@ -128,6 +128,18 @@ public class NoteSoundInstance extends AbstractTickableSoundInstance
         monoCrossfade.update(sourcePos, currentVolume * NoteSound.crossfadeMonoGain(dist));
     }
 
+    /**
+     * A Stereo note is silent once the camera moves out of Stereo range. It must still start, so it can fade in
+     * if the camera comes back while the note rings.
+     * <p>Only a note silenced by distance starts: a muted one (its volume or sound category at 0) is still skipped,
+     * so it takes no channel (nor any Sound Physics processing).</p>
+     */
+    @Override
+    public boolean canStartSilent() {
+        return (monoCrossfade != null) && (currentVolume > 0)
+            && (Minecraft.getInstance().options.getSoundSourceVolume(getSource()) > 0);
+    }
+
     public Optional<CrossfadeMonoSoundInstance> getMonoCrossfade() {
         return Optional.ofNullable(monoCrossfade);
     }

@@ -176,6 +176,16 @@ public class NoteSound {
         return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
     }
 
+    /**
+     * Measured from the camera rather than the player's body, so how a note is played (Stereo, in the head, or positioned)
+     * agrees with where it is heard from, even when the camera is detached from the body (third person, free camera mods).
+     * @return The squared distance from where sounds are heard to the given position
+     */
+    @OnlyIn(Dist.CLIENT)
+    public static double listenerDistSqr(final Vec3 pos) {
+        return listenerPos().distanceToSqr(pos);
+    }
+
 
     /**
      * A method for packets to use for playing this note on the client's end.
@@ -192,7 +202,7 @@ public class NoteSound {
         final Level level = minecraft.level;
         final Entity initiator = initiatorId.map(level::getEntity).orElse(null);
 
-        final double playDistSqr = meta.pos().getCenter().distanceToSqr(player.position());
+        final double playDistSqr = listenerDistSqr(meta.pos().getCenter());
         ClientUtil.stopMusicIfClose(playDistSqr);
 
         MinecraftForge.EVENT_BUS.post(initiator == null
@@ -283,8 +293,7 @@ public class NoteSound {
     public void playLocally(float pitch, float volume, BlockPos pos) {
         final Minecraft minecraft = Minecraft.getInstance();
 
-        final double playDistSqr =
-                minecraft.player.position().distanceToSqr(pos.getCenter());
+        final double playDistSqr = listenerDistSqr(pos.getCenter());
 
         final NoteSoundMetadata meta = new NoteSoundMetadata(
                 pos,
@@ -333,7 +342,7 @@ public class NoteSound {
         playLocally(pitch,
                 volume,
                 pos,
-                Minecraft.getInstance().player.position().distanceToSqr(pos.getCenter()),
+                listenerDistSqr(pos.getCenter()),
                 baseSoundLocation,
                 Optional.empty()
         );
