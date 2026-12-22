@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * A looper carried by a boat or minecart. It only plays back the inserted record:
@@ -129,6 +130,9 @@ public class VehicleLooper implements Container, LooperPlayback.Host {
 
     public ContainerData data() {
         return data;
+    }
+    public LooperPlayback playback() {
+        return playback;
     }
     public LooperVolumeControls volumeControls() {
         return volumeControls;
@@ -362,6 +366,10 @@ public class VehicleLooper implements Container, LooperPlayback.Host {
     @Override
     public boolean isHostRemoved() {
         return vehicle.isRemoved();
+    }
+    @Override
+    public UUID getHostVehicle() {
+        return vehicle.getUUID();
     }
     @Override
     public int getVolume() {

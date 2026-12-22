@@ -30,6 +30,7 @@ import org.slf4j.Logger;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.IntConsumer;
 
 /**
@@ -80,6 +81,20 @@ public class LooperPlayback {
         default boolean isHostRemoved() {
             return false;
         }
+
+        /**
+         * @return The recording of the inserted record, or null if there is none: allays in the band wait a while
+         * for it to come back once it's taken out. Server only
+         */
+        @Nullable Recording getRecording();
+
+        /**
+         * @return The UUID of the vehicle carrying the looper, or null if it's a looper block: allays in the band
+         * remember it, to find it again after a reload
+         */
+        default @Nullable UUID getHostVehicle() {
+            return null;
+        }
     }
 
     private final Host looper;
@@ -107,6 +122,11 @@ public class LooperPlayback {
 
     public Host host() {
         return looper;
+    }
+
+    /** @return The allays playing along with this looper */
+    public AllayBand band() {
+        return band;
     }
 
     /**

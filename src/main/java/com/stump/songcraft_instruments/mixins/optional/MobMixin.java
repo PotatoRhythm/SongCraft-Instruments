@@ -1,5 +1,6 @@
 package com.stump.songcraft_instruments.mixins.optional;
 
+import com.stump.songcraft_instruments.entity.AllayBand;
 import com.stump.songcraft_instruments.entity.IMusicListener;
 import com.stump.songcraft_instruments.entity.ListeningReaction;
 import com.stump.songcraft_instruments.entity.MusicListeners;
@@ -85,6 +86,10 @@ public abstract class MobMixin extends LivingEntity implements IMusicListener {
         if ((songcraft_instruments$musicSource == null) && (songcraft_instruments$attentionEnd < 0))
             return false;
         final Mob self = (Mob) (Object) this;
+        // Allays playing in a looper's band are performing, not listening: they face their audience (see AllayBand),
+        // rather than turning to each bandmate who plays a note
+        if (AllayBand.isPlayingAlong(self))
+            return false;
         if (MusicListeners.isHostile(self) || (self.getTarget() != null) || isSleeping())
             return false;
         // Fleeing comes first: mobs hurt in the last 5 seconds (vanilla forgets the attacker then)

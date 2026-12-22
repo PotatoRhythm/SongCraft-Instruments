@@ -10,7 +10,9 @@ import com.stump.songcraft_instruments.networking.packet.instrument.util.NoteSou
 import com.stump.songcraft_instruments.sound.NoteSound;
 import com.stump.songcraft_instruments.sound.SCSounds;
 import com.stump.songcraft_instruments.sound.held.HeldNoteSound;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -43,6 +45,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * <p>Has mobs holding an instrument play it, now and then. Server side.</p>
@@ -365,9 +368,18 @@ public abstract class MobPerformers {
      * @param recording The {@link com.stump.songcraft_instruments.recording.Recording#hashCode hash} of the record
      * the track is of
      * @param order Its join order, which places it in the line-up
+     * @param looperPos The looper block whose band it's in, or null if it's not in one of a looper block
+     * @param vehicle The looper minecart or boat whose band it's in, or null if it's not in one of a vehicle.
+     * Without either, the allay was let go of, and only takes its seat back once it joins a band by itself
      */
-    record Seat(int recording, int track, long order) {}
-    private static final String SEAT_TAG = "seat", RECORDING_TAG = "recording", TRACK_TAG = "track", ORDER_TAG = "order";
+    record Seat(int recording, int track, long order, @Nullable BlockPos looperPos, @Nullable UUID vehicle) {
+        /** @return Whether the allay is still in the band, and goes back to it as it's loaded again */
+        boolean hasHome() {
+            return (looperPos != null) || (vehicle != null);
+        }
+    }
+    private static final String SEAT_TAG = "seat", RECORDING_TAG = "recording", TRACK_TAG = "track", ORDER_TAG = "order",
+        LOOPER_POS_TAG = "looper_pos", VEHICLE_TAG = "vehicle";
 
     /** @return Where the mob last sat in a band while holding its instrument, or null if it hasn't */
     static @Nullable Seat seat(final Mob mob) {
@@ -375,7 +387,10 @@ public abstract class MobPerformers {
         if ((performance == null) || !performance.contains(SEAT_TAG, Tag.TAG_COMPOUND))
             return null;
         final CompoundTag seat = performance.getCompound(SEAT_TAG);
-        return new Seat(seat.getInt(RECORDING_TAG), seat.getInt(TRACK_TAG), seat.getLong(ORDER_TAG));
+        return new Seat(seat.getInt(RECORDING_TAG), seat.getInt(TRACK_TAG), seat.getLong(ORDER_TAG),
+            seat.contains(LOOPER_POS_TAG, Tag.TAG_COMPOUND)
+                ? NbtUtils.readBlockPos(seat.getCompound(LOOPER_POS_TAG)) : null,
+            seat.hasUUID(VEHICLE_TAG) ? seat.getUUID(VEHICLE_TAG) : null);
     }
     static void setSeat(final Mob mob, final Seat seat) {
         final CompoundTag performance = performance(mob);
@@ -385,7 +400,20 @@ public abstract class MobPerformers {
         tag.putInt(RECORDING_TAG, seat.recording());
         tag.putInt(TRACK_TAG, seat.track());
         tag.putLong(ORDER_TAG, seat.order());
+        if (seat.looperPos() != null)
+            tag.put(LOOPER_POS_TAG, NbtUtils.writeBlockPos(seat.looperPos()));
+        if (seat.vehicle() != null)
+            tag.putUUID(VEHICLE_TAG, seat.vehicle());
         performance.put(SEAT_TAG, tag);
+    }
+    /**
+     * Has the mob forget the band it's in, as it's let go of, keeping its track and place in the line-up
+     * for when it joins a looper playing the same record by itself
+     */
+    static void leaveHome(final Mob mob) {
+        final Seat seat = seat(mob);
+        if ((seat != null) && seat.hasHome())
+            setSeat(mob, new Seat(seat.recording(), seat.track(), seat.order(), null, null));
     }
 
     /** Has the mob play its instrument with another of its sound types, until it lets go of it */

@@ -1,6 +1,7 @@
 package com.stump.songcraft_instruments.entity;
 
 import com.stump.songcraft_instruments.SCInstrumentMod;
+import com.stump.songcraft_instruments.block.blockentity.LooperBlockEntity;
 import com.stump.songcraft_instruments.block.blockentity.looper.LooperPlayback;
 import com.stump.songcraft_instruments.block.blockentity.looper.LooperVolumeControls;
 import com.stump.songcraft_instruments.block.blockentity.speaker.Speaker;
@@ -9,6 +10,8 @@ import com.stump.songcraft_instruments.entity.BandSounds.Kind;
 import com.stump.songcraft_instruments.entity.BandTracks.Track;
 import com.stump.songcraft_instruments.entity.MobPerformers.MobInstrument;
 import com.stump.songcraft_instruments.entity.MobPerformers.SoundSet;
+import com.stump.songcraft_instruments.entity.vehicle.LooperBoat;
+import com.stump.songcraft_instruments.entity.vehicle.LooperMinecart;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
 import com.stump.songcraft_instruments.networking.packet.instrument.NoteSoundMetadata;
 import com.stump.songcraft_instruments.networking.packet.instrument.s2c.S2CDampenNotesPacket;
@@ -20,7 +23,7 @@ import com.stump.songcraft_instruments.recording.Recording;
 import com.stump.songcraft_instruments.sound.NoteSound;
 import com.stump.songcraft_instruments.sound.held.HeldNoteSound;
 import com.stump.songcraft_instruments.sound.held.InitiatorID;
-import net.minecraft.core.BlockPos;
+import com.stump.songcraft_instruments.util.LooperUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -28,15 +31,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.Brain;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -50,6 +50,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -77,10 +78,12 @@ import java.util.function.IntConsumer;
  *     together (see {@link BandSounds#kitsWith}), each hit on the allay's own drums when they have it.</li>
  *     <li>An allay keeps the sound type it plays its instrument with when that (with its kit) can play the track,
  *     and only switches to another of its instrument's when it can't.</li>
- *     <li>While they play, allays line up in front of the looper in the order they joined and hover there,
- *     rather than following their player or fetching items, facing the way the looper does or looking at
- *     the nearest player. When the looper stops, such as when it's paused, they wait there a minute
- *     ({@link #WAIT_TICKS}) before they wander off, keeping their tracks.</li>
+ *     <li>While they play, allays line up in front of the looper in the order they joined and hover there, rather than
+ *     following their player or fetching items, facing out to the audience the way the looper does. They glance at a
+ *     player who comes near for {@link #GLANCE_TICKS}, then face the audience again. They stay in the band, keeping
+ *     their tracks, until they're let go of, even while the looper is stopped: an allay whose instrument is taken waits
+ *     in its place {@link #LEAVE_TICKS} for another, and the band as long for a record taken out to be put back. A
+ *     looper that's broken lets them go at once. They come back to the band as they're loaded again.</li>
  *     <li>Speakers paired to the looper relay what its allays play, as they relay the looper.</li>
  *     <li>Held notes play as held notes on held instruments. Tapped notes played on a held instrument are held
  *     until just after the track's next note starts ({@link #LEGATO_TICKS}), at most {@link #MAX_HOLD_TICKS},
@@ -92,16 +95,21 @@ import java.util.function.IntConsumer;
 public final class AllayBand {
 
     /** How close an allay comes to join, as close as allays come to dance to music, and how far it may go once in */
-    private static final double JOIN_RANGE = MusicListeners.ALLAY_DANCE_RANGE, KEEP_RANGE = 16;
+    private static final double JOIN_RANGE = MusicListeners.ALLAY_DANCE_RANGE, KEEP_RANGE = 24;
     /** How often allays are checked on, in ticks */
     private static final int REFRESH_TICKS = 10;
-    /** How long after its band last checked on it an allay may join another, in ticks */
+    /**
+     * How long after its band last checked on it while playing an allay may join another, in ticks: a looper that
+     * plays may take the allays of one that stopped
+     */
     private static final int CLAIM_TICKS = 40;
     /**
-     * How long allays wait at a looper that stopped playing, such as when it's paused, before they wander off,
-     * in ticks: a minute. A looper that plays may still take them once {@link #CLAIM_TICKS} have passed.
+     * How long an allay whose instrument was taken waits in its place before it leaves, and how long the band waits
+     * for a record taken out of the looper to be put back, in ticks: 10 seconds
      */
-    private static final int WAIT_TICKS = 20 * 60;
+    private static final int LEAVE_TICKS = 20 * 10;
+    /** How often an allay that was in a band as it was unloaded looks for its looper again, in ticks */
+    private static final int HOME_CHECK_TICKS = 20;
     /** How long tapped notes played on held instruments are held, at least and at most, in ticks */
     private static final int MIN_HOLD_TICKS = 4, MAX_HOLD_TICKS = 40;
     /**
@@ -118,31 +126,38 @@ public final class AllayBand {
     private static final Map<UUID, Claim> CLAIMS = new HashMap<>();
 
     /**
-     * @return Whether the mob plays a looper's track, and so doesn't play on its own: also while it waits at a looper
-     * that stopped playing for it to play again, for up to {@link #WAIT_TICKS}
+     * @return Whether the mob is in a looper's band, and so doesn't play on its own: while it plays a track,
+     * also while the looper is stopped, and while it waits to leave
      */
     public static boolean isPlayingAlong(final Mob mob) {
+        if (mob.level().isClientSide)
+            return false;
         final Claim claim = CLAIMS.get(mob.getUUID());
-        return (claim != null) && claim.band().isWaiting(claim, mob, mob.level().getGameTime());
+        return (claim != null) && claim.band().isWithBand(mob, mob.level().getGameTime());
     }
 
-    /** @return Whether the band checked on the allay lately, so no other band may take it */
-    private boolean isCurrent(final Claim claim, final long now) {
-        return (now - claim.checkedAt() <= CLAIM_TICKS) && hasMember(claim);
+    /** @return Whether the band checked on the allay lately while playing, so no other band may take it */
+    private boolean isCurrent(final Claim claim, final Allay allay, final long now) {
+        return (now - claim.checkedAt() <= CLAIM_TICKS) && plays(allay);
     }
+    /** @return Whether the mob is still in the band: playing a track, or waiting in its place to leave */
+    private boolean isWithBand(final Mob mob, final long now) {
+        maintain(now);
+        final Claim claim = CLAIMS.get(mob.getUUID());
+        return (claim != null) && (claim.band() == this) && (mob instanceof Allay allay)
+            && (plays(allay) || leaving.containsKey(allay));
+    }
+
     /**
-     * @return Whether the allay is still with the band: checked on lately, or waiting for the looper to play again
-     * while it still holds its instrument and the looper is still there
+     * Lets go of the allay: it's no longer in the band
+     * @param forget Whether it forgets the band, rather than coming back to it as it's loaded again: kept only when
+     * the looper is gone, as it may only have been unloaded
      */
-    private boolean isWaiting(final Claim claim, final Mob mob, final long now) {
-        if (isCurrent(claim, now))
-            return true;
-        return (now - claim.checkedAt() <= WAIT_TICKS) && hasMember(claim) && !playback.host().isHostRemoved()
-            && members.values().stream().anyMatch((member) -> (member.allay == mob)
-                && (MobPerformers.heldInstrument(mob) == member.item));
-    }
-    private boolean hasMember(final Claim claim) {
-        return members.values().stream().anyMatch((member) -> CLAIMS.get(member.allay.getUUID()) == claim);
+    private void letGo(final Allay allay, final boolean forget) {
+        CLAIMS.computeIfPresent(allay.getUUID(), (uuid, claim) -> (claim.band() == this) ? null : claim);
+        forget(allay);
+        if (forget && allay.isAlive())
+            MobPerformers.leaveHome(allay);
     }
 
     static void clearClaims() {
@@ -154,61 +169,109 @@ public final class AllayBand {
 
     //#region Line-up
 
-    /** How far in front of the looper the middle of the band is, and how far apart its allays are across, in blocks */
-    private static final double FRONT_DISTANCE = 3, SPACING = 1.5;
-    /** How much further back each allay out from the middle of its row is than the one inside it, in blocks */
-    private static final double STEP_BACK = 0.75;
-    /** How high above the looper's base the band hovers, in blocks */
-    private static final double HEIGHT = 1.5;
-    /** The most allays in a row; a bigger band stacks into a pyramid, and how far apart its rows are, in blocks */
-    private static final int ROW_SIZE = 5;
-    private static final double ROW_HEIGHT = 1;
-    /** How fast an allay flies to its place: as fast as allays follow their player, to keep up with moving vehicles */
-    private static final float PLACE_SPEED = 2.25f;
-    /** How close to its place an allay flies itself the last of the way rather than path there, in blocks */
-    private static final double STEER_DISTANCE = 1.5;
-    /** How much of the way to its place an allay steering itself goes each tick, and how much of its drift it keeps */
-    private static final double STEER = 0.15, DRIFT = 0.5;
-    /** How close a player must be for an allay playing along to look at them */
-    private static final double LOOK_RANGE = 8;
+    /**
+     * How close a player must come for an allay playing along to glance at them, and how far off they must go again
+     * to be glanced at again as they come back, in blocks: not over and over as they stand about at its edge
+     */
+    private static final double LOOK_RANGE = 8, LOOK_AWAY_RANGE = 10;
+    /**
+     * How long an allay playing along glances at a player who comes near before it faces the audience again,
+     * in ticks
+     */
+    private static final int GLANCE_TICKS = 40;
+    /**
+     * How close to its place an allay playing along is held to be there, in blocks, and how fast it turns to face the
+     * audience once it is, in degrees a tick: its body faces out the way the looper does, whichever way it flew in
+     */
+    private static final double IN_PLACE_DISTANCE = 1.5;
+    private static final float TURN_SPEED = 15;
+
+    /** Where the allays hover, worked out once a tick, and the game time it was worked out at */
+    private final BandLineUp lineUp;
+    private long placesAt = Long.MIN_VALUE;
+    /** How they fly there */
+    private final BandFlight flight = new BandFlight();
+
+    /** The players near an allay playing along, and the one it glances at, until when */
+    private static final class Gaze {
+        Set<UUID> near = Set.of();
+        @Nullable UUID glancingAt;
+        long until;
+    }
+    private final Map<Allay, Gaze> gazes = new HashMap<>();
 
     /**
-     * Keeps an allay playing along in its place in the band's line, and has it look at the nearest player,
-     * or out to the audience, the way the looper faces. Called after its brain has picked where to go and look,
-     * before it moves and turns its head.
+     * Keeps an allay in the band in its place in the line-up, facing out to the audience the way the looper faces
+     * but for glancing at players who come near (see {@link #look}). Called after its brain has picked where to go
+     * and look, before it moves and turns its head. Has an allay that was in a band as it was unloaded go back to it.
      */
     public static void stayWithBand(final Allay allay) {
+        final long now = allay.level().getGameTime();
         final Claim claim = CLAIMS.get(allay.getUUID());
-        if ((claim == null) || !claim.band().isWaiting(claim, allay, allay.level().getGameTime()))
+        if ((claim == null) || !claim.band().isWithBand(allay, now)) {
+            if (!CLAIMS.containsKey(allay.getUUID()))
+                returnHome(allay);
             return;
+        }
         final AllayBand band = claim.band();
-        final Vec3 place = band.placeOf(allay);
+        final Vec3 place = band.placeOf(allay, now);
         if (place == null)
             return;
 
-        // Flies to its place, wherever its brain would rather take it (its player, items, a stroll),
-        // pathing there from afar and steering itself in close, to hold still right in its place
-        final Brain<?> brain = allay.getBrain();
-        if (allay.position().distanceToSqr(place) > STEER_DISTANCE * STEER_DISTANCE) {
-            final BlockPos block = BlockPos.containing(place);
-            final boolean headingThere = brain.getMemory(MemoryModuleType.WALK_TARGET)
-                .map((target) -> target.getTarget().currentBlockPosition().equals(block))
-                .orElse(false);
-            if (!headingThere)
-                brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(block, PLACE_SPEED, 0));
-        } else {
-            brain.eraseMemory(MemoryModuleType.WALK_TARGET);
-            allay.getNavigation().stop();
-            allay.setDeltaMovement(allay.getDeltaMovement().scale(DRIFT).add(place.subtract(allay.position()).scale(STEER)));
+        band.flight.flyTo(allay, place, now, band.playback.host().getHostVehicle() != null);
+
+        band.look(allay, place, now);
+    }
+
+    /**
+     * Has an allay playing along face out to the audience, the way the looper faces, but for glancing at a player who
+     * comes near for {@link #GLANCE_TICKS}: the nearest, if more come at once. Once in its place, its body turns
+     * to the audience too. It's held there by small nudges, which the game takes for moving, and a moving mob's body
+     * keeps facing the way it moves, its head turning only so far from it.
+     */
+    private void look(final Allay allay, final Vec3 place, final long now) {
+        if (allay.position().distanceToSqr(place) < IN_PLACE_DISTANCE * IN_PLACE_DISTANCE) {
+            final float yaw = Mth.approachDegrees(allay.getYRot(), facing().toYRot(), TURN_SPEED);
+            allay.setYRot(yaw);
+            allay.setYBodyRot(yaw);
+        }
+        final Gaze gaze = gazes.computeIfAbsent(allay, (key) -> new Gaze());
+        Set<UUID> near = Set.of();
+        Player newcomer = null;
+        for (final Player player : allay.level().players()) {
+            if (player.isSpectator() || !player.isAlive())
+                continue;
+            final double distance = player.distanceTo(allay);
+            final boolean wasNear = gaze.near.contains(player.getUUID());
+            if ((distance > LOOK_AWAY_RANGE) || (!wasNear && (distance > LOOK_RANGE)))
+                continue;
+            if (near.isEmpty())
+                near = new HashSet<>();
+            near.add(player.getUUID());
+            if (!wasNear && ((newcomer == null) || (distance < newcomer.distanceTo(allay))))
+                newcomer = player;
+        }
+        gaze.near = near;
+        if (newcomer != null) {
+            gaze.glancingAt = newcomer.getUUID();
+            gaze.until = now + GLANCE_TICKS;
         }
 
-        final Player player = allay.level().getNearestPlayer(allay, LOOK_RANGE);
-        if (player != null) {
-            allay.getLookControl().setLookAt(player.getX(), player.getEyeY(), player.getZ());
+        final Player glancedAt = ((gaze.glancingAt != null) && (now < gaze.until) && near.contains(gaze.glancingAt))
+            ? allay.level().getPlayerByUUID(gaze.glancingAt) : null;
+        if (glancedAt != null) {
+            allay.getLookControl().setLookAt(glancedAt.getX(), glancedAt.getEyeY(), glancedAt.getZ());
         } else {
-            final Vec3 ahead = place.add(Vec3.atLowerCornerOf(band.facing().getNormal()).scale(8));
+            gaze.glancingAt = null;
+            final Vec3 ahead = place.add(Vec3.atLowerCornerOf(facing().getNormal()).scale(8));
             allay.getLookControl().setLookAt(ahead.x, allay.getEyeY(), ahead.z);
         }
+    }
+
+    /** Forgets how the allay was getting on in its place, as it leaves the band */
+    private void forget(final Allay allay) {
+        flight.forget(allay);
+        gazes.remove(allay);
     }
 
     /** @return The way the band faces: the way the looper faces, out to its audience */
@@ -217,67 +280,26 @@ public final class AllayBand {
     }
 
     /**
-     * @return Where the allay hovers while it plays: in an arc in front of the looper, across the way it faces,
-     * stacking into a pyramid past {@link #ROW_SIZE} allays.
-     * The middle one or two of a row are the furthest forward, and each allay out from them a step further back;
-     * the allays take them front to back in the order they joined, the first in the middle.
-     * A place blocked by blocks moves up, then to the looper's back.
-     * Null if the allay isn't in the band.
+     * @return Where the allay hovers while it's in the band (see {@link BandLineUp#layOut}), or null if it isn't
      */
-    private @Nullable Vec3 placeOf(final Allay allay) {
-        final List<Integer> order = new ArrayList<>(members.keySet());
-        order.sort(Comparator.comparingLong((track) -> members.get(track).joinOrder()));
-        int index = -1;
-        for (int i = 0; i < order.size(); i++)
-            if (members.get(order.get(i)).allay == allay)
-                index = i;
-        if (index < 0)
-            return null;
-
-        final Level level = allay.level();
-        final Vec3 looper = Vec3.atBottomCenterOf(playback.host().getSoundPos());
-        final Vec3 forward = Vec3.atLowerCornerOf(facing().getNormal()),
-            side = Vec3.atLowerCornerOf(facing().getClockWise().getNormal());
-        // Rows of at most 5, as few as fit the band, the lower ones taking any extra: 7 allays are 4 below 3.
-        // Each row is centered on the looper
-        final int count = order.size(), rows = (count + ROW_SIZE - 1) / ROW_SIZE;
-        int row = 0, slot = index, rowCount = count / rows + ((count % rows > 0) ? 1 : 0);
-        while (slot >= rowCount) {
-            slot -= rowCount;
-            row++;
-            rowCount = count / rows + ((row < count % rows) ? 1 : 0);
+    private @Nullable Vec3 placeOf(final Allay allay, final long now) {
+        if (placesAt != now) {
+            placesAt = now;
+            lineUp.layOut(allay.level(), line(), now);
         }
-        // Front to back in the order they joined: the first of the row in the middle, the furthest forward,
-        // then out to either side by turns
-        final double fromMiddle = frontToBack(slot, rowCount);
-        // 0 for the middle one or two, 1 for those next to them, and so on
-        final int stepsOut = (int) Math.abs(fromMiddle);
-        final double across = fromMiddle * SPACING, height = HEIGHT + row * ROW_HEIGHT,
-            ahead = FRONT_DISTANCE - stepsOut * STEP_BACK;
-        for (final double front : new double[] {ahead, -ahead})
-            for (final double up : new double[] {height, height + 1}) {
-                final Vec3 place = looper.add(forward.scale(front)).add(side.scale(across)).add(0, up, 0);
-                if (level.noCollision(allay.getType().getDimensions().makeBoundingBox(place)))
-                    return place;
-            }
-        return looper.add(0, height + 1, 0);
+        return lineUp.placeOf(allay);
     }
-
     /**
-     * @param slot Which of a row's places, front to back
-     * @param rowCount How many allays the row has
-     * @return How far across from the row's middle the place is, in places: the middle first, then out to the right
-     * and left by turns
+     * @return The allays in the band, those waiting to leave too, in the order they joined: the order they line up
+     * in
      */
-    private static double frontToBack(final int slot, final int rowCount) {
-        final double middle = (rowCount - 1) / 2.0;
-        final Integer[] columns = new Integer[rowCount];
-        for (int i = 0; i < rowCount; i++)
-            columns[i] = i;
-        // Nearest the middle first; of two as near, the one to the right (further across) first
-        Arrays.sort(columns, Comparator.<Integer>comparingDouble((column) -> Math.abs(column - middle))
-            .thenComparing(Comparator.reverseOrder()));
-        return columns[slot] - middle;
+    private List<Allay> line() {
+        final Map<Allay, Long> orders = new HashMap<>();
+        members.values().forEach((member) -> orders.put(member.allay, member.joinOrder()));
+        leaving.forEach((allay, left) -> orders.put(allay, left.order()));
+        final List<Allay> line = new ArrayList<>(orders.keySet());
+        line.sort(Comparator.<Allay>comparingLong(orders::get).thenComparingInt(Allay::getId));
+        return line;
     }
 
     //#endregion
@@ -315,6 +337,17 @@ public final class AllayBand {
     private int recordingHash;
     /** The allays playing, by the track they play */
     private final Map<Integer, Member> members = new HashMap<>();
+    /**
+     * An allay whose instrument was taken, waiting in its place in the line-up to leave, or to be handed another
+     * @param order Its join order, kept if it takes a track again
+     * @param leaveAt When it leaves
+     */
+    private record Leaving(long order, long leaveAt) {}
+    private final Map<Allay, Leaving> leaving = new HashMap<>();
+    /** When the record was found taken out of the looper, or -1 while it's still in */
+    private long recordGoneAt = -1;
+    /** The game time the band last checked on its allays at, as it does once a tick at most */
+    private long maintainedAt = Long.MIN_VALUE;
     private long nextRefresh = 0;
     /** The join order of the next allay to join */
     private long nextJoinOrder = 0;
@@ -327,6 +360,7 @@ public final class AllayBand {
 
     public AllayBand(final LooperPlayback playback) {
         this.playback = playback;
+        lineUp = new BandLineUp(playback);
     }
 
     /**
@@ -347,14 +381,14 @@ public final class AllayBand {
         if (!(playback.host().getHostLevel() instanceof ServerLevel level))
             return;
 
-        if ((recording != this.recording) || (tracks == null)) {
-            disband();
-            this.recording = recording;
-            tracks = new BandTracks(recording);
-            recordingHash = recording.hashCode();
+        if (!adopt(recording)) {
+            disband(true);
+            setRecording(recording);
+            nextRefresh = 0;
         }
 
         final long now = level.getGameTime();
+        maintain(now);
         releaseDue(now);
 
         if (now < nextRefresh)
@@ -363,22 +397,168 @@ public final class AllayBand {
         refresh(level, now);
     }
 
+    private void setRecording(final Recording recording) {
+        this.recording = recording;
+        tracks = new BandTracks(recording);
+        recordingHash = recording.hashCode();
+    }
+    /**
+     * Takes up the record as the one the band plays, if it's the one it plays, or another copy of it, as when
+     * the record is put back in, so the allays keep their tracks
+     * @return Whether it did
+     */
+    private boolean adopt(final Recording recording) {
+        if ((recording == this.recording) && (tracks != null))
+            return true;
+        if ((this.recording == null) || (recording.hashCode() != recordingHash))
+            return false;
+        this.recording = recording;
+        tracks = new BandTracks(recording);
+        return true;
+    }
+
+    /**
+     * Checks on the allays in the band, whether the looper plays or not: at most once a tick, every tick an allay
+     * of the band or the looper ticks.
+     * <ul>
+     *     <li>A broken looper lets them all go at once. A record taken out lets them go once {@link #LEAVE_TICKS}
+     *     have passed without it being put back.</li>
+     *     <li>An allay that's dead, gone, too far off, or taken by another looper's band is let go of at once.</li>
+     *     <li>An allay whose instrument was taken, or changed, waits in its place {@link #LEAVE_TICKS}, taking a track
+     *     again if it's handed another instrument meanwhile.</li>
+     * </ul>
+     */
+    private void maintain(final long now) {
+        if ((maintainedAt == now) || (members.isEmpty() && leaving.isEmpty()))
+            return;
+        maintainedAt = now;
+
+        final LooperPlayback.Host host = playback.host();
+        if (host.isHostRemoved() || !(host.getHostLevel() instanceof ServerLevel level)) {
+            disband(false);
+            return;
+        }
+
+        final Recording current = host.getRecording();
+        if ((current != null) && adopt(current)) {
+            recordGoneAt = -1;
+        } else if (recordGoneAt < 0) {
+            recordGoneAt = now;
+        } else if (now - recordGoneAt >= LEAVE_TICKS) {
+            disband(true);
+            return;
+        }
+
+        final Vec3 center = Vec3.atCenterOf(host.getSoundPos());
+        for (final Iterator<Member> it = members.values().iterator(); it.hasNext(); ) {
+            final Member member = it.next();
+            final Allay allay = member.allay;
+            final Claim claim = CLAIMS.get(allay.getUUID());
+            final boolean takenAway = (claim == null) || (claim.band() != this);
+            final boolean gone = !allay.isAlive() || allay.isRemoved() || (allay.level() != level);
+            // From its place, as it trails a moving looper; from the looper if it has none yet
+            final Vec3 place = lineUp.placeOf(allay);
+            final boolean tooFar = allay.position().distanceToSqr((place != null) ? place : center)
+                > KEEP_RANGE * KEEP_RANGE;
+            final boolean changed = (MobPerformers.heldInstrument(allay) != member.item)
+                || (MobPerformers.soundIndex(allay) != member.soundIndex);
+            if (!takenAway && !gone && !tooFar && !changed)
+                continue;
+
+            // The looper takes the track back from its next note
+            silence(member);
+            it.remove();
+            if (takenAway)
+                forget(allay);
+            else if (gone || tooFar)
+                letGo(allay, tooFar);
+            else
+                leaving.put(allay, new Leaving(member.joinOrder(), now + LEAVE_TICKS));
+        }
+
+        final List<Allay> handedAnother = new ArrayList<>();
+        for (final Iterator<Map.Entry<Allay, Leaving>> it = leaving.entrySet().iterator(); it.hasNext(); ) {
+            final Map.Entry<Allay, Leaving> entry = it.next();
+            final Allay allay = entry.getKey();
+            final Claim claim = CLAIMS.get(allay.getUUID());
+            if ((claim == null) || (claim.band() != this)) {
+                it.remove();
+                forget(allay);
+            } else if (!allay.isAlive() || allay.isRemoved() || (allay.level() != level)) {
+                it.remove();
+                letGo(allay, false);
+            } else if (now >= entry.getValue().leaveAt()) {
+                it.remove();
+                letGo(allay, true);
+            } else if (MobPerformers.instrumentOf(allay) != null) {
+                handedAnother.add(allay);
+            }
+        }
+        if ((tracks != null) && (recordGoneAt < 0))
+            handedAnother.forEach((allay) -> join(allay, now));
+    }
+
+    /**
+     * Has an allay that was in the band as it was unloaded take its seat back
+     * @return Whether it's in the band
+     */
+    private boolean rejoin(final Allay allay, final long now) {
+        final LooperPlayback.Host host = playback.host();
+        if (host.isHostRemoved()
+                || (allay.distanceToSqr(Vec3.atCenterOf(host.getSoundPos())) > KEEP_RANGE * KEEP_RANGE))
+            return false;
+        final Recording current = host.getRecording();
+        if (current == null)
+            return false;
+        if (!adopt(current)) {
+            disband(true);
+            setRecording(current);
+        }
+        if (plays(allay))
+            return true;
+        if (isClaimed(allay, now) || (members.size() >= tracks.size()))
+            return false;
+        join(allay, now);
+        return plays(allay);
+    }
+
+    /**
+     * Has an allay that was in a band as it was unloaded go back to it, once its looper is loaded too,
+     * or forget it if the looper is gone or it can't
+     */
+    private static void returnHome(final Allay allay) {
+        if (!(allay.level() instanceof ServerLevel level)
+                || ((allay.tickCount + allay.getId()) % HOME_CHECK_TICKS != 0))
+            return;
+        final MobPerformers.Seat seat = MobPerformers.seat(allay);
+        if ((seat == null) || !seat.hasHome())
+            return;
+
+        LooperPlayback looper = null;
+        if (seat.looperPos() != null) {
+            if (!level.isLoaded(seat.looperPos()))
+                return;
+            final LooperBlockEntity block = LooperUtil.getFromPos(level, seat.looperPos());
+            if (block != null)
+                looper = block.playback();
+        } else {
+            // Not found, it may not be loaded yet
+            final Entity vehicle = level.getEntity(seat.vehicle());
+            if (vehicle == null)
+                return;
+            if (vehicle instanceof LooperBoat boat)
+                looper = boat.looper().playback();
+            else if (vehicle instanceof LooperMinecart minecart)
+                looper = minecart.looper().playback();
+        }
+        if ((looper == null) || !looper.band().rejoin(allay, level.getGameTime()))
+            MobPerformers.leaveHome(allay);
+    }
+
     private void refresh(final ServerLevel level, final long now) {
         final Vec3 center = Vec3.atCenterOf(playback.host().getSoundPos());
-
-        for (final Iterator<Map.Entry<Integer, Member>> it = members.entrySet().iterator(); it.hasNext(); ) {
-            final Member member = it.next().getValue();
-            // An allay that joined another looper while this one was stopped stays with that one
-            if (stillPlays(member, level, center) && !isClaimed(member.allay, now)) {
-                CLAIMS.put(member.allay.getUUID(), new Claim(this, now));
-                continue;
-            }
-            silence(member);
-            CLAIMS.computeIfPresent(member.allay.getUUID(), (uuid, claim) -> (claim.band() == this) ? null : claim);
-            it.remove();
-        }
-        // Forgets allays whose band no longer checks on them
-        CLAIMS.values().removeIf((claim) -> now - claim.checkedAt() > WAIT_TICKS + CLAIM_TICKS);
+        for (final Member member : members.values())
+            CLAIMS.put(member.allay.getUUID(), new Claim(this, now));
 
         if ((tracks == null) || (members.size() >= tracks.size()))
             return;
@@ -408,22 +588,17 @@ public final class AllayBand {
     /** @return Whether the allay plays in another looper's band */
     private boolean isClaimed(final Allay allay, final long now) {
         final Claim claim = CLAIMS.get(allay.getUUID());
-        return (claim != null) && (claim.band() != this) && claim.band().isCurrent(claim, now);
-    }
-
-    private boolean stillPlays(final Member member, final Level level, final Vec3 center) {
-        final Allay allay = member.allay;
-        return allay.isAlive() && !allay.isRemoved() && (allay.level() == level)
-            && (allay.distanceToSqr(center) <= KEEP_RANGE * KEEP_RANGE)
-            && (MobPerformers.heldInstrument(allay) == member.item)
-            && (MobPerformers.soundIndex(allay) == member.soundIndex);
+        return (claim != null) && (claim.band() != this) && claim.band().isCurrent(claim, allay, now);
     }
 
     /**
-     * Has the allay take the first free track it can play, if any
+     * Has the allay take the first free track it can play, if any. One waiting to leave keeps its place in the line-up.
      */
     private void join(final Allay allay, final long now) {
         final MobInstrument instrument = MobPerformers.instrumentOf(allay);
+        if (instrument == null)
+            return;
+        final Leaving left = leaving.get(allay);
 
         // Its old seat, if it's free and it can still play it
         final MobPerformers.Seat seat = savedSeat(allay);
@@ -443,7 +618,7 @@ public final class AllayBand {
             if (choice == null)
                 continue;
 
-            seat(allay, instrument, i, choice, nextJoinOrder++, now);
+            seat(allay, instrument, i, choice, (left != null) ? left.order() : nextJoinOrder++, now);
             return;
         }
     }
@@ -455,10 +630,18 @@ public final class AllayBand {
         MobPerformers.setSoundIndex(allay, choice.soundIndex());
         members.put(trackIndex, new Member(allay, MobPerformers.heldInstrument(allay), instrument, choice.soundIndex(),
             choice.kit(), new HashMap<>(), order));
-        MobPerformers.setSeat(allay, new MobPerformers.Seat(recordingHash, trackIndex, order));
+        MobPerformers.setSeat(allay, seatAt(trackIndex, order));
         CLAIMS.put(allay.getUUID(), new Claim(this, now));
+        leaving.remove(allay);
         // The allay plays the track's notes from here on; the looper's own still held would hang
         playback.releaseHeldNotesOf(track.performer(), track.instrumentId());
+    }
+
+    /** @return The seat of an allay playing the track in this band, at its place in the line-up */
+    private MobPerformers.Seat seatAt(final int trackIndex, final long order) {
+        final UUID vehicle = playback.host().getHostVehicle();
+        return new MobPerformers.Seat(recordingHash, trackIndex, order,
+            (vehicle == null) ? playback.host().getSoundPos().immutable() : null, vehicle);
     }
 
     /** @return The seat the allay remembers in a band playing this band's record, or null if it has none */
@@ -519,7 +702,7 @@ public final class AllayBand {
             MobPerformers.setSoundIndex(allay, choice.soundIndex());
             members.put(to, new Member(allay, member.item, member.instrument, choice.soundIndex(), choice.kit(),
                 new HashMap<>(), member.joinOrder));
-            MobPerformers.setSeat(allay, new MobPerformers.Seat(recordingHash, to, member.joinOrder));
+            MobPerformers.setSeat(allay, seatAt(to, member.joinOrder));
             playback.releaseHeldNotesOf(track.performer(), track.instrumentId());
 
             player.displayClientMessage(Component.translatable("songcraft_instruments.allay_band.track",
@@ -610,16 +793,23 @@ public final class AllayBand {
     }
 
     /**
-     * Lets go of every allay, such as when the record changes
+     * Lets go of every allay, such as when the record changes or the looper is broken
+     * @param forget Whether they forget the band, rather than coming back to it as they're loaded again
+     * (see {@link #letGo})
      */
-    private void disband() {
+    private void disband(final boolean forget) {
         members.values().forEach((member) -> {
             silence(member);
-            CLAIMS.computeIfPresent(member.allay.getUUID(), (uuid, claim) -> (claim.band() == this) ? null : claim);
+            letGo(member.allay, forget);
         });
+        leaving.keySet().forEach((allay) -> letGo(allay, forget));
         members.clear();
+        leaving.clear();
+        flight.clear();
+        gazes.clear();
         recording = null;
         tracks = null;
+        recordGoneAt = -1;
     }
 
     //#endregion
