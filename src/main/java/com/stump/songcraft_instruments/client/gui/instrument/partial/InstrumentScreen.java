@@ -7,6 +7,7 @@ import com.stump.songcraft_instruments.client.config.enumType.SoundType;
 import com.stump.songcraft_instruments.client.gui.instrument.DisclaimerScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.InstrumentChatScreen;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.note.NoteButton;
+import com.stump.songcraft_instruments.client.gui.instrument.partial.note.held.IHoldableNoteButton;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.note.label.NoteLabelSupplier;
 import com.stump.songcraft_instruments.client.gui.options.partial.AbstractInstrumentOptionsScreen;
 import com.stump.songcraft_instruments.client.gui.options.partial.InstrumentOptionsScreen;
@@ -599,7 +600,7 @@ public abstract class InstrumentScreen extends Screen {
 
         // Arrow keys and tab are reserved for music controls (volume, octave swapping etc.),
         // so don't let them navigate between the screen's buttons
-        if (isNavigationKey(keyCode))
+        if (isNavigationKey(keyCode) || isNumpadKey(keyCode))
             return true;
 
         return super.keyPressed(keyCode, scanCode, modifiers);
@@ -609,6 +610,13 @@ public abstract class InstrumentScreen extends Screen {
         return keyCode == GLFW.GLFW_KEY_UP || keyCode == GLFW.GLFW_KEY_DOWN
             || keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT
             || keyCode == GLFW.GLFW_KEY_TAB;
+    }
+    /**
+     * Numpad keys are often used as note hotkeys, so they must never press the last clicked button
+     * (numpad enter would otherwise click it, such as the sound type button)
+     */
+    private static boolean isNumpadKey(final int keyCode) {
+        return keyCode >= GLFW.GLFW_KEY_KP_0 && keyCode <= GLFW.GLFW_KEY_KP_EQUAL;
     }
 
     @Override
@@ -756,8 +764,12 @@ public abstract class InstrumentScreen extends Screen {
         if (minecraft.screen != this)
             return;
 
-        // Key releases will go to the chat from now on, so let go of everything held
-        notesIterable().forEach(NoteButton::release);
+        // Key releases will go to the chat from now on, so let go of everything held.
+        // Only the notes that are down: releasing a held note button plays its release animation
+        notesIterable().forEach((note) -> {
+            if (note.isLocked() || ((note instanceof IHoldableNoteButton held) && held.isHeld()))
+                note.release();
+        });
         setFocused(null);
         if (isTransposed())
             resetTransposition();

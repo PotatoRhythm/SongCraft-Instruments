@@ -106,12 +106,7 @@ public abstract class NoteButton extends AbstractButton {
      * to be produced from this note button.
      */
     public BlockPos getSoundSourcePos() {
-        final Player player = Minecraft.getInstance().player;
-
-        return InstrumentOpenProvider.isItem(player)
-            ? player.blockPosition()
-            : InstrumentOpenProvider.getBlockPos(player)
-        ;
+        return InstrumentOpenProvider.getSoundSourcePos(Minecraft.getInstance().player);
     }
 
 

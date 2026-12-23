@@ -1,5 +1,6 @@
 package com.stump.songcraft_instruments.sound.held;
 
+import com.stump.songcraft_instruments.capability.instrumentOpen.InstrumentOpenProvider;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
 import com.stump.songcraft_instruments.networking.buttonidentifier.NoteButtonIdentifier;
 import com.stump.songcraft_instruments.networking.packet.instrument.NoteSoundMetadata;
@@ -93,7 +94,8 @@ public abstract class HeldNoteSounds {
         SCPacketHandler.sendToServer(new C2SHeldNoteSoundPacket(
             soundInstance.heldSoundContainer,
             new NoteSoundMetadata(
-                player.blockPosition(),
+                // From the instrument, like other releases; the keyboard and mic animations are found by it
+                InstrumentOpenProvider.getSoundSourcePos(player),
                 soundInstance.notePitch, (int)(soundInstance.getBaseVolume() * 100), soundInstance.particleColor,
                 soundInstance.instrumentId,
                 Optional.ofNullable(noteIdentifier)

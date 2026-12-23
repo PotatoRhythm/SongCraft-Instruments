@@ -76,6 +76,13 @@ public class InstrumentOpenProvider implements ICapabilityProvider, INBTSerializ
     public static BlockPos getBlockPos(final Player player) {
         return getInstrumentOpen(player, InstrumentOpen::getBlockPos, null);
     }
+    /**
+     * @return Where the sounds of the player's instrument come from: the player for a held instrument,
+     * otherwise its block. Still the last instrument's position after it is closed.
+     */
+    public static BlockPos getSoundSourcePos(final Player player) {
+        return isItem(player) ? player.blockPosition() : getBlockPos(player);
+    }
     public static InteractionHand getHand(final Player player) {
         return getInstrumentOpen(player, InstrumentOpen::getHand, null);
     }
