@@ -130,7 +130,7 @@ public class ParticleEditorScreen extends Screen {
         currentY += 14; // label
         int nameFieldHeight = 14;
         nameField = createEditBox(nameField, rightPanelX + panelPaddingX, currentY,
-                rightPanelWidth - panelPaddingX * 2, nameFieldHeight, Component.literal("Name"));
+                rightPanelWidth - panelPaddingX * 2, nameFieldHeight, Component.translatable("gui.songcraft_instruments.color_editor.name"));
         addRenderableWidget(nameField);
         currentY += nameFieldHeight + padding;
 
