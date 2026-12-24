@@ -54,21 +54,23 @@ Plus various other minor changes and fixes.
 **Commands**
 - `/screcord export <name>` — Saves the held record to your `songcraft_records` folder (see below)
 - `/screcord import <name>` — Burns a file from that folder onto the held empty record
-- `/screcord files` — Lists your record files. Hover over the folder name to see the full path, or click it to open the folder
+- `/screcord files` — Lists your record files. Click the folder name to open the folder
 - `/screcord stats` — Shows how many recordings are stored and their size (operators)
 - `/screcord cleanup <days>` — Deletes recordings no record has been seen with in that many days (operators)
 - `/sccolorimport <code>` — Imports a shared particle color set. Clicking a color set someone shared in chat runs this for you
 
 **Where record files go**
 
-Record files (`.screcord`) are kept in a `songcraft_records` folder inside your game folder. Which folder that is depends on your launcher:
+Record files (`.screc`) are saved in a `songcraft_records` folder inside your game folder. The folder doesn't exist until you export a record or run `/screcord files`, so if you can't find it, run `/screcord files` and click the folder name to open it.
 
-- **Minecraft Launcher:** `%APPDATA%\.minecraft\songcraft_records` (Windows), `~/Library/Application Support/minecraft/songcraft_records` (Mac), `~/.minecraft/songcraft_records` (Linux)
-- **CurseForge:** `curseforge\minecraft\Instances\<modpack name>\songcraft_records`. Right-click the modpack in CurseForge and pick **Open Folder** to get there
-- **Prism / MultiMC:** `instances\<instance name>\.minecraft\songcraft_records` (or `minecraft` on newer Prism). Right-click the instance and pick **Folder**
-- **Modrinth App:** `profiles\<profile name>\songcraft_records`. Use the folder button on the profile page
+| Launcher | Folder |
+|---|---|
+| Minecraft Launcher | Windows: `%APPDATA%\.minecraft\songcraft_records`<br>Mac: `~/Library/Application Support/minecraft/songcraft_records`<br>Linux: `~/.minecraft/songcraft_records` |
+| CurseForge | `Instances\<modpack>\songcraft_records` (right-click the modpack → **Open Folder**) |
+| Prism / MultiMC | `instances\<instance>\.minecraft\songcraft_records`, or `minecraft` instead of `.minecraft` on newer Prism (right-click the instance → **Folder**) |
+| Modrinth App | `profiles\<profile>\songcraft_records` (folder button on the profile page) |
 
-The folder gets made the first time you export, or when you run `/screcord files`. To import a record someone sent you, drop the file in there and run `/screcord import <name>` while holding an empty record.
+To import a record someone sent you, put the file in this folder, hold an empty record and run `/screcord import <name>`, using the file name without `.screc`.
 
 **Server config**
 - `max_notes` (default `1000000`) — The most notes one record can hold, including imports. -1 for no limit
