@@ -521,6 +521,7 @@
         "From Minecraft by Mojang Studios": "З Minecraft від Mojang Studios",
         "From the trombone Lightweiged collection soundfont": "Із саундфонту trombone Lightweiged collection",
         "Model by: %s": "Модель: %s",
-        "Sprite by: %s": "Спрайт: %s"
+        "Sprite by: %s": "Спрайт: %s",
+        "Dampen Notes": "Заглушити ноти"
     }
 }

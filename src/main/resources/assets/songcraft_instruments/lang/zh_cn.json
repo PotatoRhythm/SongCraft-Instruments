@@ -341,6 +341,7 @@
     "songcraft_instruments.keymaps.instrument_type_modifier": "切换乐器音色",
     "songcraft_instruments.keymaps.record": "录制",
     "songcraft_instruments.keymaps.open_chat": "打开聊天栏",
+    "songcraft_instruments.keymaps.dampen": "止音",
     "itemGroup.songcraft_instruments.music_production_tab": "音乐制作",
     "item.shift.hint.show": "按住 Shift 了解更多",
     "item.shift.hint.hide": "松开 Shift 以隐藏",

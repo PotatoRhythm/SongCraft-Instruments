@@ -341,6 +341,7 @@
     "songcraft_instruments.keymaps.instrument_type_modifier": "楽器の音色を切り替え",
     "songcraft_instruments.keymaps.record": "録音",
     "songcraft_instruments.keymaps.open_chat": "チャットを開く",
+    "songcraft_instruments.keymaps.dampen": "音を止める",
     "itemGroup.songcraft_instruments.music_production_tab": "音楽制作",
     "item.shift.hint.show": "Shiftを押し続けると詳細を表示",
     "item.shift.hint.hide": "Shiftを離すと非表示",

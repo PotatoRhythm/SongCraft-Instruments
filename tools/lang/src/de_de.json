@@ -531,6 +531,7 @@
         "From the trombone Lightweiged collection soundfont": "Aus der Soundfont trombone Lightweiged collection",
         "Model by: %s": "Modell von: %s",
         "Sprite by: %s": "Sprite von: %s",
-        "Composer": "Komponist"
+        "Composer": "Komponist",
+        "Dampen Notes": "Töne abdämpfen"
     }
 }

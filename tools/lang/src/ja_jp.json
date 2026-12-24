@@ -530,6 +530,7 @@
         "From Minecraft by Mojang Studios": "Mojang Studiosの「Minecraft」より",
         "From the trombone Lightweiged collection soundfont": "サウンドフォント trombone Lightweiged collectionより",
         "Model by: %s": "モデル制作：%s",
-        "Sprite by: %s": "スプライト制作：%s"
+        "Sprite by: %s": "スプライト制作：%s",
+        "Dampen Notes": "音を止める"
     }
 }

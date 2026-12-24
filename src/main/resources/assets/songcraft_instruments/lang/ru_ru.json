@@ -341,6 +341,7 @@
     "songcraft_instruments.keymaps.instrument_type_modifier": "Сменить звук инструмента",
     "songcraft_instruments.keymaps.record": "Запись",
     "songcraft_instruments.keymaps.open_chat": "Открыть чат",
+    "songcraft_instruments.keymaps.dampen": "Заглушить ноты",
     "itemGroup.songcraft_instruments.music_production_tab": "Музыкальное производство",
     "item.shift.hint.show": "Удерживайте Shift, чтобы узнать больше",
     "item.shift.hint.hide": "Отпустите Shift, чтобы скрыть",

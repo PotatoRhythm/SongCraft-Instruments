@@ -522,6 +522,7 @@
         "From Minecraft by Mojang Studios": "Z Minecrafta od Mojang Studios",
         "From the trombone Lightweiged collection soundfont": "Z soundfontu trombone Lightweiged collection",
         "Model by: %s": "Model: %s",
-        "Sprite by: %s": "Sprite: %s"
+        "Sprite by: %s": "Sprite: %s",
+        "Dampen Notes": "Wycisz dźwięki"
     }
 }

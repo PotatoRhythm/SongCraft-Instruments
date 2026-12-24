@@ -522,6 +522,7 @@
         "From the trombone Lightweiged collection soundfont": "Из саундфонта trombone Lightweiged collection",
         "Model by: %s": "Модель: %s",
         "Sprite by: %s": "Спрайт: %s",
-        "do re mi": "до ре ми"
+        "do re mi": "до ре ми",
+        "Dampen Notes": "Заглушить ноты"
     }
 }

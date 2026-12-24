@@ -341,6 +341,7 @@
     "songcraft_instruments.keymaps.instrument_type_modifier": "Cambiar sonido del instrumento",
     "songcraft_instruments.keymaps.record": "Grabar",
     "songcraft_instruments.keymaps.open_chat": "Abrir chat",
+    "songcraft_instruments.keymaps.dampen": "Apagar notas",
     "itemGroup.songcraft_instruments.music_production_tab": "Producción musical",
     "item.shift.hint.show": "Mantén Mayús para saber más",
     "item.shift.hint.hide": "Suelta Mayús para ocultar",

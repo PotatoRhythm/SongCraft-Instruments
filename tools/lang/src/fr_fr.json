@@ -534,6 +534,7 @@
         "Model by: %s": "Modèle par : %s",
         "Sprite by: %s": "Sprite par : %s",
         "Tenor": "Ténor",
-        "Synth": "Synthétiseur"
+        "Synth": "Synthétiseur",
+        "Dampen Notes": "Étouffer les notes"
     }
 }

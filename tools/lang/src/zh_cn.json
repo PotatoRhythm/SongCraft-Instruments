@@ -524,6 +524,7 @@
         "From Minecraft by Mojang Studios": "来自 Mojang Studios 的《Minecraft》",
         "From the trombone Lightweiged collection soundfont": "来自 trombone Lightweiged collection 音色库",
         "Model by: %s": "模型作者：%s",
-        "Sprite by: %s": "贴图作者：%s"
+        "Sprite by: %s": "贴图作者：%s",
+        "Dampen Notes": "止音"
     }
 }

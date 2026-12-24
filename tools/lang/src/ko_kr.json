@@ -521,6 +521,7 @@
         "From Minecraft by Mojang Studios": "Mojang Studios의 Minecraft에서",
         "From the trombone Lightweiged collection soundfont": "trombone Lightweiged collection 사운드폰트에서",
         "Model by: %s": "모델 제작: %s",
-        "Sprite by: %s": "스프라이트 제작: %s"
+        "Sprite by: %s": "스프라이트 제작: %s",
+        "Dampen Notes": "음 멈추기"
     }
 }

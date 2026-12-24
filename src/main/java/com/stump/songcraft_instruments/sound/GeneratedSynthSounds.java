@@ -30,8 +30,8 @@ import java.util.regex.Pattern;
  *     except for the sine, whose Stereo sound is its Mono voice in both channels.</li>
  *     <li>The attack fades in over 5 ms, then fades out linearly over 0.5 s.
  *     The hold is 3 s long and fades in and out linearly over 0.5 s, crossfading with the attack and with itself.</li>
- *     <li>Notes are at the level the old files shipped at, which includes the gains they were encoded with,
- *     so they keep those files' volume trims in sounds.json.</li>
+ *     <li>Notes are at the level the old files shipped at, raised by {@link Wave#gain} where the volume
+ *     balance needed more than a sounds.json volume of 1, and they keep those files' volume trims in sounds.json.</li>
  * </ul>
  */
 @OnlyIn(Dist.CLIENT)
@@ -60,26 +60,27 @@ public final class GeneratedSynthSounds {
     private static final Pattern PATH = Pattern.compile("sounds/generated/synth_([a-z]+)/(attack|hold)/(\\d+)(\\.stereo)?\\.ogg");
 
     private enum Wave {
-        SINE(-20, 0.08f, ""),
-        SQUARE(-26, 1.37f,
+        SINE(-20, 15.56f, ""),
+        SQUARE(-26, 7.00f,
             "attack/0=0.4 attack/0.stereo=0.4 attack/1=0.3 attack/1.stereo=0.3 attack/2=0.1 " +
             "attack/2.stereo=0.1 attack/3=0.3 attack/3.stereo=0.3 attack/4=0.3 attack/4.stereo=0.2 " +
             "attack/5=0.1 attack/5.stereo=0.1 attack/7=0.1 attack/7.stereo=0.1 attack/8=0.1 hold/0=0.3 " +
             "hold/0.stereo=0.3 hold/1=0.3 hold/1.stereo=0.3 hold/2=0.1 hold/2.stereo=0.1 hold/3=0.3 " +
             "hold/3.stereo=0.3 hold/4=0.2 hold/4.stereo=0.2 hold/5=0.2 hold/5.stereo=0.2 hold/7=0.1 " +
             "hold/7.stereo=0.1 hold/8=0.1 hold/8.stereo=0.1"),
-        SAW(-26, 1.06f,
+        SAW(-26, 5.23f,
             "attack/0=0.2 attack/0.stereo=0.2 attack/1=0.1 attack/1.stereo=0.1 attack/2=0.1 " +
             "attack/2.stereo=0.1 attack/3=0.2 attack/3.stereo=0.2 attack/4=0.1 attack/4.stereo=0.1 " +
             "hold/0=0.2 hold/0.stereo=0.2 hold/1=0.2 hold/1.stereo=0.2 hold/3=0.2 hold/3.stereo=0.2 " +
             "hold/4=0.1 hold/4.stereo=0.1 hold/5=0.1 hold/5.stereo=0.1"),
-        TRIANGLE(-17.5f, 0.07f, "");
+        TRIANGLE(-17.5f, 7.01f, "");
 
         /** The loudness each voice is scaled to, in dBFS RMS */
         final float rms;
         /**
-         * The gain the old files were encoded with, in dB: 1.3 dB for the square and 1 dB for the saw,
-         * plus the 0.07 dB or so that Vorbis encoding added to every file
+         * The gain the notes are generated with, in dB: the gain the old files were encoded with
+         * (1.3 dB for the square and 1 dB for the saw, plus the 0.07 dB or so that Vorbis encoding added),
+         * plus the volume balance that would have needed a sounds.json volume above 1
          */
         final float gain;
         /**
