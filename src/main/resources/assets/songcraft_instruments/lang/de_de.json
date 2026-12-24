@@ -482,6 +482,7 @@
     "commands.songcraft_instruments.screcord.failed.illegal_name": "Ungültiger Dateiname: %s. Verwende bis zu 64 Buchstaben, Ziffern, - und _",
     "commands.songcraft_instruments.screcord.failed.import_disabled": "Auf diesem Server können nur Operatoren Schallplatten importieren",
     "commands.songcraft_instruments.screcord.failed.import_pending": "Warte, bis dein aktueller Import abgeschlossen ist",
+    "commands.songcraft_instruments.screcord.failed.import_cooldown": "Warte %s Sekunden, bevor du eine weitere Schallplatte importierst",
     "commands.songcraft_instruments.screcord.failed.import_daily_limit": "Du hast heute %s KB neue Schallplatten importiert, das Maximum auf diesem Server (%s KB). Versuche es in %s Stunden erneut",
     "commands.songcraft_instruments.screcord.failed.io": "Die Aufnahmen dieser Welt konnten nicht gelesen oder geschrieben werden. Siehe Serverprotokoll",
     "commands.songcraft_instruments.screcord.export.started": "%s wird an dich gesendet …",

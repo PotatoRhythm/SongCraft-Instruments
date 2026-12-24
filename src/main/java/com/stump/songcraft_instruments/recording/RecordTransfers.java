@@ -37,7 +37,8 @@ import java.util.UUID;
 /**
  * Sends record files between the server and players' computers for {@code /screcord export} and {@code import},
  * in parts small enough for any packet.
- * Exported files are saved in the player's {@code .minecraft/songcraft_records} folder.
+ * Exported files are saved in the {@code songcraft_records} folder of the player's game folder
+ * (the launcher's instance folder, which is only {@code .minecraft} with the vanilla launcher).
  */
 @EventBusSubscriber(bus = Bus.FORGE, modid = SCInstrumentMod.MODID)
 public final class RecordTransfers {
@@ -51,6 +52,11 @@ public final class RecordTransfers {
     public static final String FOLDER_NAME = "songcraft_records";
     private static final long IMPORT_TIMEOUT_MS = 60 * 1000;
     /**
+     * How long players wait between imports. Importing a record the world already has is free towards the
+     * daily limit, so without this the same file could be sent over and over, each one read on the server thread
+     */
+    private static final long IMPORT_COOLDOWN_MS = 15 * 1000;
+    /**
      * The largest single import, bounding the memory an upload takes while it arrives
      * (for operators and servers without a daily limit; otherwise the player's remaining daily limit is used)
      */
@@ -58,6 +64,10 @@ public final class RecordTransfers {
 
     private record PendingImport(String fileName, int maxBytes, long startedAt, ByteArrayOutputStream data, int[] nextPart) {}
     private static final Map<UUID, PendingImport> PENDING_IMPORTS = new HashMap<>();
+    /**
+     * When each player's last upload arrived. Kept through logouts, so leaving and rejoining doesn't skip the wait
+     */
+    private static final Map<UUID, Long> LAST_IMPORTS = new HashMap<>();
 
     private RecordTransfers() {}
 
@@ -98,6 +108,10 @@ public final class RecordTransfers {
             return null;
 
         final long now = System.currentTimeMillis();
+
+        final Long lastImport = LAST_IMPORTS.get(player.getUUID());
+        if (lastImport != null && now - lastImport < IMPORT_COOLDOWN_MS)
+            return message("failed.import_cooldown", (IMPORT_COOLDOWN_MS - (now - lastImport) + 999) / 1000);
 
         final long limit = ModServerConfigs.RECORD_IMPORT_DAILY_LIMIT_KB.get() * 1024L;
         if (limit >= 0) {
@@ -178,6 +192,8 @@ public final class RecordTransfers {
 
         if (part == parts - 1) {
             PENDING_IMPORTS.remove(player.getUUID());
+            // Counted whether or not the file turns out to be valid, as reading it is the costly part
+            LAST_IMPORTS.put(player.getUUID(), System.currentTimeMillis());
             completeImport(player, pending.data().toByteArray());
         }
     }
@@ -275,11 +291,21 @@ public final class RecordTransfers {
     @SubscribeEvent
     public static void onServerStopped(final ServerStoppedEvent event) {
         PENDING_IMPORTS.clear();
+        LAST_IMPORTS.clear();
     }
 
     @SubscribeEvent
     public static void onServerTick(final TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || PENDING_IMPORTS.isEmpty())
+        if (event.phase != TickEvent.Phase.END)
+            return;
+
+        // Forget waits that are over, now and then
+        if (!LAST_IMPORTS.isEmpty() && event.getServer().getTickCount() % 1200 == 0) {
+            final long now = System.currentTimeMillis();
+            LAST_IMPORTS.values().removeIf((time) -> now - time >= IMPORT_COOLDOWN_MS);
+        }
+
+        if (PENDING_IMPORTS.isEmpty())
             return;
 
         PENDING_IMPORTS.entrySet().removeIf((entry) -> {

@@ -432,6 +432,7 @@
         "Invalid file name: %s. Use up to 64 letters, numbers, - and _": "잘못된 파일 이름: %s. 영문자, 숫자, -, _만 사용하여 64자 이내로 입력하세요",
         "Only operators can import records on this server": "이 서버에서는 관리자만 음반을 가져올 수 있습니다",
         "Wait for your current import to finish": "현재 가져오기가 끝날 때까지 기다리세요",
+        "Wait %s seconds before importing another record": "다른 음반을 가져오려면 %s초 기다리세요",
         "You've imported %s KB of new records today, the most this server allows (%s KB). Try again in %s hours": "오늘 새 음반을 %s KB 가져와 이 서버의 한도(%s KB)에 도달했습니다. %s시간 후에 다시 시도하세요",
         "Could not read or write the recordings of this world. See the server log": "이 세계의 녹음 데이터를 읽거나 쓸 수 없습니다. 서버 로그를 확인하세요",
         "Sending %s to you...": "%s을(를) 보내는 중...",

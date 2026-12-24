@@ -23,13 +23,15 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * The player's record files, in {@code .minecraft/songcraft_records}. Client only.
+ * The player's record files, in the {@code songcraft_records} folder of the game folder
+ * (the launcher's instance folder, which is only {@code .minecraft} with the vanilla launcher). Client only.
  */
 public final class RecordFilesClient {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /**
-     * Exported files still arriving, by file name. Null when a part arrived for a file that can't be saved.
+     * The exported file still arriving, by file name. Null when a part arrived for a file that can't be saved.
+     * Only one at a time, as the server sends each export's parts all together
      */
     private static final Map<String, ByteArrayOutputStream> INCOMING = new HashMap<>();
 
@@ -58,6 +60,7 @@ public final class RecordFilesClient {
             return;
 
         if (part == 0) {
+            INCOMING.clear();
             if (Files.exists(file(fileName))) {
                 INCOMING.put(fileName, null);
                 fail(RecordTransfers.message("export.exists", fileName));
@@ -69,6 +72,12 @@ public final class RecordFilesClient {
         final ByteArrayOutputStream incoming = INCOMING.get(fileName);
         if (incoming == null)
             return;
+        // No real export is this big, so don't let a server fill up memory
+        if (incoming.size() + data.length > RecordTransfers.MAX_UPLOAD_BYTES) {
+            LOGGER.warn("Ignored record file {} from the server, as it is too large", fileName);
+            INCOMING.put(fileName, null);
+            return;
+        }
         incoming.write(data, 0, data.length);
 
         if (part != parts - 1)
@@ -92,6 +101,7 @@ public final class RecordFilesClient {
 
         final Path file = file(fileName);
         if (!Files.isRegularFile(file)) {
+            createFolder();
             fail(RecordTransfers.message("import.not_found", fileName, pathLink(folder())));
             SCPacketHandler.sendToServer(C2SRecordFilePartPacket.cancel(fileName));
             return;
@@ -134,6 +144,7 @@ public final class RecordFilesClient {
         }
 
         if (files.isEmpty()) {
+            createFolder();
             tell(RecordTransfers.message("files.none", pathLink(folder())));
             return;
         }
@@ -159,12 +170,24 @@ public final class RecordFilesClient {
     }
 
     /**
-     * @return The path, opening its folder when clicked
+     * Makes the records folder, so players have somewhere to put their files and the folder link opens
+     */
+    private static void createFolder() {
+        try {
+            Files.createDirectories(folder());
+        } catch (IOException e) {
+            LOGGER.warn("Could not create the record files folder {}", folder(), e);
+        }
+    }
+
+    /**
+     * @return The path, showing its full location on hover and opening its folder when clicked
      */
     private static Component pathLink(final Path path) {
         final Path folder = Files.isDirectory(path) ? path : path.getParent();
         return Component.literal(FMLPaths.GAMEDIR.get().relativize(path).toString()).withStyle((style) -> style
             .withUnderlined(true)
+            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(path.toAbsolutePath().toString())))
             .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, folder.toAbsolutePath().toString())));
     }
 }

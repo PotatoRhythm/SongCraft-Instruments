@@ -482,6 +482,7 @@
     "commands.songcraft_instruments.screcord.failed.illegal_name": "Geçersiz dosya adı: %s. En fazla 64 harf, rakam, - ve _ kullan",
     "commands.songcraft_instruments.screcord.failed.import_disabled": "Bu sunucuda yalnızca operatörler plak içe aktarabilir",
     "commands.songcraft_instruments.screcord.failed.import_pending": "Mevcut içe aktarmanın bitmesini bekle",
+    "commands.songcraft_instruments.screcord.failed.import_cooldown": "Başka bir plak içe aktarmadan önce %s saniye bekle",
     "commands.songcraft_instruments.screcord.failed.import_daily_limit": "Bugün %s KB yeni plak içe aktardın; bu sunucunun izin verdiği en fazla miktar bu (%s KB). %s saat sonra tekrar dene",
     "commands.songcraft_instruments.screcord.failed.io": "Bu dünyanın kayıtları okunamadı veya yazılamadı. Sunucu günlüğüne bak",
     "commands.songcraft_instruments.screcord.export.started": "%s sana gönderiliyor...",

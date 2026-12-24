@@ -482,6 +482,7 @@
     "commands.songcraft_instruments.screcord.failed.illegal_name": "無効なファイル名です：%s。英字・数字・-・_ を64文字以内で使用してください",
     "commands.songcraft_instruments.screcord.failed.import_disabled": "このサーバーでレコードを読み込めるのはオペレーターだけです",
     "commands.songcraft_instruments.screcord.failed.import_pending": "現在の読み込みが終わるまでお待ちください",
+    "commands.songcraft_instruments.screcord.failed.import_cooldown": "次のレコードを読み込むまで%s秒お待ちください",
     "commands.songcraft_instruments.screcord.failed.import_daily_limit": "本日は新しいレコードを%s KB読み込みました。これはこのサーバーの上限（%s KB）です。%s時間後にもう一度お試しください",
     "commands.songcraft_instruments.screcord.failed.io": "このワールドの録音データを読み書きできませんでした。サーバーログを確認してください",
     "commands.songcraft_instruments.screcord.export.started": "%s を送信しています…",

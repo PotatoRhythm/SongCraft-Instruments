@@ -482,6 +482,7 @@
     "commands.songcraft_instruments.screcord.failed.illegal_name": "Nome de arquivo inválido: %s. Use até 64 letras, números, - e _",
     "commands.songcraft_instruments.screcord.failed.import_disabled": "Neste servidor, só operadores podem importar discos",
     "commands.songcraft_instruments.screcord.failed.import_pending": "Espere sua importação atual terminar",
+    "commands.songcraft_instruments.screcord.failed.import_cooldown": "Espere %s segundos antes de importar outro disco",
     "commands.songcraft_instruments.screcord.failed.import_daily_limit": "Você importou %s KB de discos novos hoje, o máximo que este servidor permite (%s KB). Tente de novo em %s horas",
     "commands.songcraft_instruments.screcord.failed.io": "Não foi possível ler ou gravar as gravações deste mundo. Veja o log do servidor",
     "commands.songcraft_instruments.screcord.export.started": "Enviando %s para você...",

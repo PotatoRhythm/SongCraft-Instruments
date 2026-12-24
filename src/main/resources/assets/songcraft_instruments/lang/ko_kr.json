@@ -482,6 +482,7 @@
     "commands.songcraft_instruments.screcord.failed.illegal_name": "잘못된 파일 이름: %s. 영문자, 숫자, -, _만 사용하여 64자 이내로 입력하세요",
     "commands.songcraft_instruments.screcord.failed.import_disabled": "이 서버에서는 관리자만 음반을 가져올 수 있습니다",
     "commands.songcraft_instruments.screcord.failed.import_pending": "현재 가져오기가 끝날 때까지 기다리세요",
+    "commands.songcraft_instruments.screcord.failed.import_cooldown": "다른 음반을 가져오려면 %s초 기다리세요",
     "commands.songcraft_instruments.screcord.failed.import_daily_limit": "오늘 새 음반을 %s KB 가져와 이 서버의 한도(%s KB)에 도달했습니다. %s시간 후에 다시 시도하세요",
     "commands.songcraft_instruments.screcord.failed.io": "이 세계의 녹음 데이터를 읽거나 쓸 수 없습니다. 서버 로그를 확인하세요",
     "commands.songcraft_instruments.screcord.export.started": "%s을(를) 보내는 중...",

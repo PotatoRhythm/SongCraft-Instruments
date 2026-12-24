@@ -435,6 +435,7 @@
         "Invalid file name: %s. Use up to 64 letters, numbers, - and _": "无效的文件名：%s。最多使用 64 个字母、数字、- 和 _",
         "Only operators can import records on this server": "在此服务器上只有管理员可以导入唱片",
         "Wait for your current import to finish": "请等待当前导入完成",
+        "Wait %s seconds before importing another record": "请等待 %s 秒后再导入下一张唱片",
         "You've imported %s KB of new records today, the most this server allows (%s KB). Try again in %s hours": "你今天已导入 %s KB 的新唱片，已达到此服务器允许的上限（%s KB）。请在 %s 小时后再试",
         "Could not read or write the recordings of this world. See the server log": "无法读取或写入此世界的录音。请查看服务器日志",
         "Sending %s to you...": "正在向你发送 %s……",

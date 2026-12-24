@@ -482,6 +482,7 @@
     "commands.songcraft_instruments.screcord.failed.illegal_name": "Nieprawidłowa nazwa pliku: %s. Użyj do 64 liter, cyfr, - i _",
     "commands.songcraft_instruments.screcord.failed.import_disabled": "Na tym serwerze tylko operatorzy mogą importować płyty",
     "commands.songcraft_instruments.screcord.failed.import_pending": "Poczekaj na zakończenie bieżącego importu",
+    "commands.songcraft_instruments.screcord.failed.import_cooldown": "Poczekaj %s s przed zaimportowaniem kolejnej płyty",
     "commands.songcraft_instruments.screcord.failed.import_daily_limit": "Zaimportowano dziś %s KB nowych płyt — to limit tego serwera (%s KB). Spróbuj ponownie za %s godz.",
     "commands.songcraft_instruments.screcord.failed.io": "Nie udało się odczytać ani zapisać nagrań tego świata. Sprawdź dziennik serwera",
     "commands.songcraft_instruments.screcord.export.started": "Wysyłanie %s...",

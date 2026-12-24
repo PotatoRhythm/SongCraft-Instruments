@@ -435,6 +435,7 @@
         "Invalid file name: %s. Use up to 64 letters, numbers, - and _": "Geçersiz dosya adı: %s. En fazla 64 harf, rakam, - ve _ kullan",
         "Only operators can import records on this server": "Bu sunucuda yalnızca operatörler plak içe aktarabilir",
         "Wait for your current import to finish": "Mevcut içe aktarmanın bitmesini bekle",
+        "Wait %s seconds before importing another record": "Başka bir plak içe aktarmadan önce %s saniye bekle",
         "You've imported %s KB of new records today, the most this server allows (%s KB). Try again in %s hours": "Bugün %s KB yeni plak içe aktardın; bu sunucunun izin verdiği en fazla miktar bu (%s KB). %s saat sonra tekrar dene",
         "Could not read or write the recordings of this world. See the server log": "Bu dünyanın kayıtları okunamadı veya yazılamadı. Sunucu günlüğüne bak",
         "Sending %s to you...": "%s sana gönderiliyor...",

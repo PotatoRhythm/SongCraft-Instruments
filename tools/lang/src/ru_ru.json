@@ -432,6 +432,7 @@
         "Invalid file name: %s. Use up to 64 letters, numbers, - and _": "Недопустимое имя файла: %s. Используйте до 64 латинских букв, цифр, - и _",
         "Only operators can import records on this server": "На этом сервере импортировать пластинки могут только операторы",
         "Wait for your current import to finish": "Дождитесь окончания текущего импорта",
+        "Wait %s seconds before importing another record": "Подождите %s сек. перед импортом следующей пластинки",
         "You've imported %s KB of new records today, the most this server allows (%s KB). Try again in %s hours": "Сегодня вы импортировали %s КБ новых пластинок — это предел сервера (%s КБ). Попробуйте снова через %s ч.",
         "Could not read or write the recordings of this world. See the server log": "Не удалось прочитать или записать записи этого мира. Смотрите журнал сервера",
         "Sending %s to you...": "Отправка %s...",

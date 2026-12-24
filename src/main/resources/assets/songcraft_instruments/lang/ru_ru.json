@@ -482,6 +482,7 @@
     "commands.songcraft_instruments.screcord.failed.illegal_name": "Недопустимое имя файла: %s. Используйте до 64 латинских букв, цифр, - и _",
     "commands.songcraft_instruments.screcord.failed.import_disabled": "На этом сервере импортировать пластинки могут только операторы",
     "commands.songcraft_instruments.screcord.failed.import_pending": "Дождитесь окончания текущего импорта",
+    "commands.songcraft_instruments.screcord.failed.import_cooldown": "Подождите %s сек. перед импортом следующей пластинки",
     "commands.songcraft_instruments.screcord.failed.import_daily_limit": "Сегодня вы импортировали %s КБ новых пластинок — это предел сервера (%s КБ). Попробуйте снова через %s ч.",
     "commands.songcraft_instruments.screcord.failed.io": "Не удалось прочитать или записать записи этого мира. Смотрите журнал сервера",
     "commands.songcraft_instruments.screcord.export.started": "Отправка %s...",

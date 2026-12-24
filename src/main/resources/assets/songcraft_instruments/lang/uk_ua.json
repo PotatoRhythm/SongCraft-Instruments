@@ -482,6 +482,7 @@
     "commands.songcraft_instruments.screcord.failed.illegal_name": "Неприпустима назва файлу: %s. Використовуйте до 64 латинських літер, цифр, - і _",
     "commands.songcraft_instruments.screcord.failed.import_disabled": "На цьому сервері імпортувати платівки можуть лише оператори",
     "commands.songcraft_instruments.screcord.failed.import_pending": "Дочекайтеся завершення поточного імпорту",
+    "commands.songcraft_instruments.screcord.failed.import_cooldown": "Зачекайте %s сек. перед імпортом наступної платівки",
     "commands.songcraft_instruments.screcord.failed.import_daily_limit": "Сьогодні ви імпортували %s КБ нових платівок — це межа сервера (%s КБ). Спробуйте знову через %s год.",
     "commands.songcraft_instruments.screcord.failed.io": "Не вдалося прочитати або записати записи цього світу. Перегляньте журнал сервера",
     "commands.songcraft_instruments.screcord.export.started": "Надсилання %s...",

@@ -482,6 +482,7 @@
     "commands.songcraft_instruments.screcord.failed.illegal_name": "无效的文件名：%s。最多使用 64 个字母、数字、- 和 _",
     "commands.songcraft_instruments.screcord.failed.import_disabled": "在此服务器上只有管理员可以导入唱片",
     "commands.songcraft_instruments.screcord.failed.import_pending": "请等待当前导入完成",
+    "commands.songcraft_instruments.screcord.failed.import_cooldown": "请等待 %s 秒后再导入下一张唱片",
     "commands.songcraft_instruments.screcord.failed.import_daily_limit": "你今天已导入 %s KB 的新唱片，已达到此服务器允许的上限（%s KB）。请在 %s 小时后再试",
     "commands.songcraft_instruments.screcord.failed.io": "无法读取或写入此世界的录音。请查看服务器日志",
     "commands.songcraft_instruments.screcord.export.started": "正在向你发送 %s……",

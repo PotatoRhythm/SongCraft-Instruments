@@ -482,6 +482,7 @@
     "commands.songcraft_instruments.screcord.failed.illegal_name": "Nom de fichier invalide : %s. Utilisez jusqu'à 64 lettres, chiffres, - et _",
     "commands.songcraft_instruments.screcord.failed.import_disabled": "Seuls les opérateurs peuvent importer des disques sur ce serveur",
     "commands.songcraft_instruments.screcord.failed.import_pending": "Attendez la fin de votre importation en cours",
+    "commands.songcraft_instruments.screcord.failed.import_cooldown": "Attendez %s secondes avant d'importer un autre disque",
     "commands.songcraft_instruments.screcord.failed.import_daily_limit": "Vous avez importé %s Ko de nouveaux disques aujourd'hui, le maximum autorisé par ce serveur (%s Ko). Réessayez dans %s heures",
     "commands.songcraft_instruments.screcord.failed.io": "Impossible de lire ou d'écrire les enregistrements de ce monde. Consultez le journal du serveur",
     "commands.songcraft_instruments.screcord.export.started": "Envoi de %s...",

@@ -57,6 +57,11 @@ public final class RecordingCodec {
      * The most strings a palette may hold, and how long each may be (as {@code writeUTF} writes them)
      */
     public static final int MAX_STRING_PALETTE = 4096, MAX_STRING_LENGTH = 256;
+    /**
+     * The longest performer name. Names are copied onto the record item, so a long one would bloat the item's data.
+     * Player names are at most 16, but an offline player's name is saved as their UUID (36)
+     */
+    public static final int MAX_NAME_LENGTH = 64;
     private static final int MAX_PERFORMERS = 1024, MAX_PERFORMER_COLORS = 64,
         MAX_COLORS = 65536;
 
@@ -295,6 +300,7 @@ public final class RecordingCodec {
         for (int i = 0; i < performerCount; i++) {
             final UUID id = new UUID(in.readLong(), in.readLong());
             final String name = in.readUTF();
+            check(name.length() <= MAX_NAME_LENGTH, "performer name");
             final int colorCount = readVarInt(in);
             check(colorCount >= 0 && colorCount <= MAX_PERFORMER_COLORS, "performer color count");
             final int[] colors = new int[colorCount];
@@ -381,8 +387,11 @@ public final class RecordingCodec {
         final int count = readVarInt(in);
         check(count >= 0 && count <= MAX_STRING_PALETTE, "palette size");
         final List<String> strings = new ArrayList<>(count);
-        for (int i = 0; i < count; i++)
-            strings.add(in.readUTF());
+        for (int i = 0; i < count; i++) {
+            final String string = in.readUTF();
+            check(string.length() <= MAX_STRING_LENGTH, "palette string");
+            strings.add(string);
+        }
         return strings;
     }
 

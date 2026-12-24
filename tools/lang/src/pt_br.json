@@ -435,6 +435,7 @@
         "Invalid file name: %s. Use up to 64 letters, numbers, - and _": "Nome de arquivo inválido: %s. Use até 64 letras, números, - e _",
         "Only operators can import records on this server": "Neste servidor, só operadores podem importar discos",
         "Wait for your current import to finish": "Espere sua importação atual terminar",
+        "Wait %s seconds before importing another record": "Espere %s segundos antes de importar outro disco",
         "You've imported %s KB of new records today, the most this server allows (%s KB). Try again in %s hours": "Você importou %s KB de discos novos hoje, o máximo que este servidor permite (%s KB). Tente de novo em %s horas",
         "Could not read or write the recordings of this world. See the server log": "Não foi possível ler ou gravar as gravações deste mundo. Veja o log do servidor",
         "Sending %s to you...": "Enviando %s para você...",

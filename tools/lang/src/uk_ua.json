@@ -432,6 +432,7 @@
         "Invalid file name: %s. Use up to 64 letters, numbers, - and _": "Неприпустима назва файлу: %s. Використовуйте до 64 латинських літер, цифр, - і _",
         "Only operators can import records on this server": "На цьому сервері імпортувати платівки можуть лише оператори",
         "Wait for your current import to finish": "Дочекайтеся завершення поточного імпорту",
+        "Wait %s seconds before importing another record": "Зачекайте %s сек. перед імпортом наступної платівки",
         "You've imported %s KB of new records today, the most this server allows (%s KB). Try again in %s hours": "Сьогодні ви імпортували %s КБ нових платівок — це межа сервера (%s КБ). Спробуйте знову через %s год.",
         "Could not read or write the recordings of this world. See the server log": "Не вдалося прочитати або записати записи цього світу. Перегляньте журнал сервера",
         "Sending %s to you...": "Надсилання %s...",

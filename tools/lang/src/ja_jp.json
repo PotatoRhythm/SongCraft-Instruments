@@ -441,6 +441,7 @@
         "Invalid file name: %s. Use up to 64 letters, numbers, - and _": "無効なファイル名です：%s。英字・数字・-・_ を64文字以内で使用してください",
         "Only operators can import records on this server": "このサーバーでレコードを読み込めるのはオペレーターだけです",
         "Wait for your current import to finish": "現在の読み込みが終わるまでお待ちください",
+        "Wait %s seconds before importing another record": "次のレコードを読み込むまで%s秒お待ちください",
         "You've imported %s KB of new records today, the most this server allows (%s KB). Try again in %s hours": "本日は新しいレコードを%s KB読み込みました。これはこのサーバーの上限（%s KB）です。%s時間後にもう一度お試しください",
         "Could not read or write the recordings of this world. See the server log": "このワールドの録音データを読み書きできませんでした。サーバーログを確認してください",
         "Sending %s to you...": "%s を送信しています…",
