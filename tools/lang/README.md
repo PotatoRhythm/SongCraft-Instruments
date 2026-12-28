@@ -1,6 +1,6 @@
 # Translations
 
-The 12 translated lang files in `src/main/resources/assets/songcraft_instruments/lang/` are built from the sources in `src/` here. Edit the source, not the built file.
+The 12 translated lang files in `common/src/main/resources/assets/songcraft_instruments/lang/` are built from the sources in `src/` here. Edit the source, not the built file.
 
 ```
 python tools/lang/build_lang.py          # rebuild every language and check it

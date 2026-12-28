@@ -47,6 +47,7 @@
         "Jianpu"
     ],
     "by_key": {
+        "button.songcraft_instruments.midiDevice.unplugged": "%s (débranché)",
         "button.songcraft_instruments.label.keyboard_layout": "Clavier",
         "block.songcraft_instruments.keyboard": "Clavier",
         "button.songcraft_instruments.microphone.soundType.teto_sneaky": "Not Teto (chuchotement)",

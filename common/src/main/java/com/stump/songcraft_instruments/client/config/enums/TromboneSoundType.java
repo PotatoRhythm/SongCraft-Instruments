@@ -1,0 +1,33 @@
+package com.stump.songcraft_instruments.client.config.enums;
+
+import com.stump.songcraft_instruments.sound.SCSounds;
+import com.stump.songcraft_instruments.sound.SoundOption;
+
+import java.util.function.Supplier;
+
+public enum TromboneSoundType implements LayoutSoundType {
+    PHGM(3, () -> new SoundOption(SCSounds.TROMBONE_PHGM)),
+    FF14_TROMBONE(3, () -> new SoundOption(SCSounds.FF14_TROMBONE)),
+    WESTGATE(3, () -> new SoundOption(SCSounds.TRUMPET_WESTGATE_STUDIOS)),
+    SKY_TRUMPET(2, () -> new SoundOption(SCSounds.SKY_TRUMPET)),
+    FF14_TRUMPET(3, () -> new SoundOption(SCSounds.FF14_TRUMPET)),
+    FF14_TUBA(3, () -> new SoundOption(SCSounds.FF14_TUBA)),
+    GW2_HORN(3, () -> new SoundOption(SCSounds.GW2_HORN));
+
+    private final int rows;
+    private final Supplier<SoundOption> soundArr;
+    private TromboneSoundType(final int rows, final Supplier<SoundOption> soundType) {
+        this.rows = rows;
+        this.soundArr = soundType;
+    }
+
+    @Override
+    public Supplier<SoundOption> getSoundArr() {
+        return soundArr;
+    }
+
+    @Override
+    public int rows() {
+        return rows;
+    }
+}

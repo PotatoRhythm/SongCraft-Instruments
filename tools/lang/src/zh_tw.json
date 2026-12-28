@@ -13,6 +13,7 @@
         "%s / %s"
     ],
     "by_key": {
+        "button.songcraft_instruments.midiDevice.unplugged": "%s（未連接）",
         "button.songcraft_instruments.label.keyboard_layout": "鍵盤",
         "block.songcraft_instruments.keyboard": "電子琴",
         "button.songcraft_instruments.microphone.soundType.teto_sneaky": "Not Teto（耳語）",

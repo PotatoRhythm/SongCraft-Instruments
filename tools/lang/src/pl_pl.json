@@ -43,6 +43,7 @@
         "Standard"
     ],
     "by_key": {
+        "button.songcraft_instruments.midiDevice.unplugged": "%s (niepodłączone)",
         "button.songcraft_instruments.label.keyboard_layout": "Klawiatura",
         "block.songcraft_instruments.keyboard": "Keyboard",
         "button.songcraft_instruments.microphone.soundType.teto_sneaky": "Not Teto (szept)",

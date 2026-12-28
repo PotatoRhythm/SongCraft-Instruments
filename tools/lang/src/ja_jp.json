@@ -13,6 +13,7 @@
         "%s / %s"
     ],
     "by_key": {
+        "button.songcraft_instruments.midiDevice.unplugged": "%s（未接続）",
         "button.songcraft_instruments.label.keyboard_layout": "キーボード",
         "button.songcraft_instruments.microphone.soundType.teto_sneaky": "Not Teto（ささやき）",
         "button.songcraft_instruments.keyboard.soundType.ff14_piano": "グランドピアノ (FF14)",

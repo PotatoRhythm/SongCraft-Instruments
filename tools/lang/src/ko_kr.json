@@ -14,6 +14,7 @@
         "TR-909"
     ],
     "by_key": {
+        "button.songcraft_instruments.midiDevice.unplugged": "%s (연결되지 않음)",
         "button.songcraft_instruments.label.keyboard_layout": "키보드",
         "button.songcraft_instruments.microphone.soundType.teto_sneaky": "Not Teto (속삭임)",
         "gui.songcraft_instruments.color_editor.new_set": "새 세트",

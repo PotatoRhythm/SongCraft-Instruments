@@ -15,6 +15,7 @@
         "MIDI"
     ],
     "by_key": {
+        "button.songcraft_instruments.midiDevice.unplugged": "%s (не подключено)",
         "button.songcraft_instruments.label.keyboard_layout": "Клавиатура",
         "button.songcraft_instruments.microphone.soundType.teto_sneaky": "Not Teto (шёпот)",
         "gui.songcraft_instruments.color_editor.new_set": "+ Набор",

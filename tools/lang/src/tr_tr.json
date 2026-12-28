@@ -42,6 +42,7 @@
         "Ukulele"
     ],
     "by_key": {
+        "button.songcraft_instruments.midiDevice.unplugged": "%s (bağlı değil)",
         "button.songcraft_instruments.label.keyboard_layout": "Klavye",
         "block.songcraft_instruments.keyboard": "Klavye",
         "button.songcraft_instruments.microphone.soundType.teto_sneaky": "Not Teto (Fısıltı)",

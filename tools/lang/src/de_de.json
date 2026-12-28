@@ -29,6 +29,7 @@
         "Thriller"
     ],
     "by_key": {
+        "button.songcraft_instruments.midiDevice.unplugged": "%s (nicht angeschlossen)",
         "button.songcraft_instruments.label.keyboard_layout": "Tastatur",
         "button.songcraft_instruments.microphone.soundType.teto_sneaky": "Not Teto (Flüstern)",
         "button.songcraft_instruments.keyboard.soundType.ff14_piano": "Klavier (FF14)",

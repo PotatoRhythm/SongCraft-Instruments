@@ -44,6 +44,7 @@
         "Volume"
     ],
     "by_key": {
+        "button.songcraft_instruments.midiDevice.unplugged": "%s (desconectado)",
         "button.songcraft_instruments.label.keyboard_layout": "Teclado",
         "block.songcraft_instruments.keyboard": "Teclado",
         "button.songcraft_instruments.microphone.soundType.teto_sneaky": "Not Teto (Sussurro)",

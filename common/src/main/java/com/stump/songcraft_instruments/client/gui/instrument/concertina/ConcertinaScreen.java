@@ -1,0 +1,34 @@
+package com.stump.songcraft_instruments.client.gui.instrument.concertina;
+
+import com.stump.songcraft_instruments.SCInstrumentMod;
+import com.stump.songcraft_instruments.client.config.ModClientConfigs;
+import com.stump.songcraft_instruments.client.config.enums.ConcertinaSoundType;
+import com.stump.songcraft_instruments.client.gui.instrument.partial.InstrumentThemeLoader;
+import com.stump.songcraft_instruments.client.gui.instrument.partial.SoundTypeOption;
+import com.stump.songcraft_instruments.client.gui.instrument.partial.layout.LayoutGridInstrumentScreen;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * The Concertina's note grid, for the concertina, bagpipes and harmonica.
+ */
+public class ConcertinaScreen extends LayoutGridInstrumentScreen {
+    public static final ResourceLocation INSTRUMENT_ID = new ResourceLocation(SCInstrumentMod.MODID, "concertina");
+
+    @Override
+    public ResourceLocation getInstrumentId() {
+        return INSTRUMENT_ID;
+    }
+
+    @Override
+    public SoundTypeOption<ConcertinaSoundType> soundTypeOption() {
+        return new SoundTypeOption<>(ConcertinaSoundType.values(), ModClientConfigs.CONCERTINA_SOUND_TYPE,
+            "button.songcraft_instruments.concertina.soundType");
+    }
+
+
+    public static final InstrumentThemeLoader THEME_LOADER = new InstrumentThemeLoader(INSTRUMENT_ID);
+    @Override
+    public InstrumentThemeLoader getThemeLoader() {
+        return THEME_LOADER;
+    }
+}

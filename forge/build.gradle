@@ -1,0 +1,77 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+def mixinConfigs = [
+    'mixins.songcraft_instruments.optional.json',
+    'mixins.songcraft_instruments.required.json',
+    'mixins.songcraft_instruments.soundphysics.json',
+    'mixins.songcraft_instruments.forge.json'
+]
+
+mixin {
+    add(sourceSets.main, 'mixins.songcraft_instruments.refmap.json')
+    // For the runs below
+    mixinConfigs.each { config(it) }
+}
+
+jar {
+    // For the jar
+    manifest.attributes('MixinConfigs': mixinConfigs.join(','))
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    parchment {
+        minecraftVersion = parchment_minecraft_version
+        mappingsVersion = parchment_version
+    }
+
+    runs {
+        configureEach {
+            // The folder with the development worlds and settings
+            gameDirectory = rootProject.file('run')
+
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+        client {
+            client()
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
+        server {
+            server()
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
+        // Runs all registered gametests, then exits
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
+        data {
+            data()
+            // The generated resources are the same on every loader
+            programArguments.addAll '--mod', mod_id, '--all',
+                '--output', rootProject.file('common/src/generated/resources/').absolutePath,
+                '--existing', rootProject.file('common/src/main/resources/').absolutePath
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    modImplementation "software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}"
+
+    // Optional Sound Physics Remastered integration; also loaded in dev to test it
+    modCompileOnly "maven.modrinth:sound-physics-remastered:forge-${sound_physics_version}"
+    modRuntimeOnly "maven.modrinth:sound-physics-remastered:forge-${sound_physics_version}"
+}

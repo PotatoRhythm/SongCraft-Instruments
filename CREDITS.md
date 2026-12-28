@@ -205,6 +205,12 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 
 ---
 
+## Libraries
+
+- [Forge Config API Port](https://github.com/Fuzss/forgeconfigapiport) by Fuzs, licensed under [MPL 2.0](https://www.mozilla.org/MPL/2.0/). Included in the Fabric version's jar, for the mod's settings.
+
+---
+
 ## Game Sounds
 
 ### Genshin Impact

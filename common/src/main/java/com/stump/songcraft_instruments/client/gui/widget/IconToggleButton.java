@@ -1,0 +1,60 @@
+package com.stump.songcraft_instruments.client.gui.widget;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.resources.ResourceLocation;
+
+public class IconToggleButton extends Button {
+    private static final int ICON_MARGIN = 1;
+
+    protected boolean enabled = false;
+    private final ResourceLocation iconEnabled, iconDisabled;
+
+    public IconToggleButton(int x, int y, int size,
+                            ResourceLocation iconEnabled, ResourceLocation iconDisabled,
+                            OnPress onPress) {
+        super(x, y, size, size, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
+
+        this.iconDisabled = iconDisabled;
+        this.iconEnabled = iconEnabled;
+    }
+    public IconToggleButton(int x, int y, ResourceLocation iconEnabled, ResourceLocation iconDisabled, OnPress onPress) {
+        this(x, y, DEFAULT_HEIGHT, iconEnabled, iconDisabled, onPress);
+    }
+
+    public boolean enabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+    /**
+     * Toggles the value of {@link IconToggleButton#enabled}
+     */
+    public void toggle() {
+        setEnabled(!enabled);
+    }
+
+    @Override
+    protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        super.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+
+        final int size = getHeight() - ICON_MARGIN;
+        pGuiGraphics.blit(
+            enabled ? iconEnabled : iconDisabled,
+            getX() + ICON_MARGIN, getY() + ICON_MARGIN,
+
+            0, 0,
+            size, size,
+            size, size
+        );
+    }
+
+    @Override
+    public void onPress() {
+        toggle();
+        super.onPress();
+    }
+}

@@ -1,0 +1,42 @@
+{
+    "schemaVersion": 1,
+    "id": "${mod_id}",
+    "version": "${mod_version}",
+    "name": "${mod_name}",
+    "description": "Instruments!?\n\nThis mod is a heavily modified continuation of the Genshin Instruments and Even More Instruments! mods. It includes most content from the original mods + many new instruments and features.",
+    "authors": [ "Stump", "Alina" ],
+    "contributors": [ "StavWasPlayZ", "GenMode", "Apollo", "Solfist" ],
+    "contact": {
+        "homepage": "https://github.com/PotatoRhythm/SongCraft-Instruments",
+        "sources": "https://github.com/PotatoRhythm/SongCraft-Instruments",
+        "issues": "https://github.com/PotatoRhythm/SongCraft-Instruments/issues"
+    },
+    "license": "${mod_license}",
+    "icon": "icon.png",
+
+    "environment": "*",
+    "entrypoints": {
+        "main": [ "com.stump.songcraft_instruments.fabric.SCInstrumentModFabric" ],
+        "client": [ "com.stump.songcraft_instruments.fabric.client.SCInstrumentModFabricClient" ],
+        "modmenu": [ "com.stump.songcraft_instruments.fabric.client.ModMenuIntegration" ]
+    },
+    "mixins": [
+        "mixins.songcraft_instruments.required.json",
+        "mixins.songcraft_instruments.optional.json",
+        "mixins.songcraft_instruments.soundphysics.json",
+        "mixins.songcraft_instruments.fabric.json"
+    ],
+    "accessWidener": "songcraft_instruments.accesswidener",
+
+    "depends": {
+        "fabricloader": "${fabric_loader_version_range}",
+        "fabric-api": "${fabric_api_version_range}",
+        "minecraft": "${minecraft_version}",
+        "java": ">=17",
+        "geckolib": "${fabric_geckolib_version_range}"
+    },
+    "suggests": {
+        "modmenu": "*",
+        "sound_physics_remastered": "*"
+    }
+}

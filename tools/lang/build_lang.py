@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LANG_DIR = ROOT / "src/main/resources/assets/songcraft_instruments/lang"
+LANG_DIR = ROOT / "common/src/main/resources/assets/songcraft_instruments/lang"
 SRC_DIR = Path(__file__).resolve().parent / "src"
 TAGGED = re.compile(r"^(.*) \(([^()]+)\)$")
 PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?([sd%])")

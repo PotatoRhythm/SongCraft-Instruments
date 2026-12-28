@@ -1,0 +1,126 @@
+import groovy.json.JsonSlurper
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.tree.ClassNode
+
+plugins {
+    id 'multiloader-loader'
+    id 'fabric-loom'
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Terraformers'
+                url = 'https://maven.terraformersmc.com/releases/'
+            }
+        }
+        filter { includeGroup('com.terraformersmc') }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft_version}:${parchment_version}@zip")
+    }
+
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    modImplementation "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
+
+    // Forge's configs on Fabric. Ships inside the mod's jar, so players don't have to install it
+    modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+    include "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+
+    // Optional: opens the mod's settings from Mod Menu
+    modCompileOnly "com.terraformersmc:modmenu:${mod_menu_version}"
+    modLocalRuntime "com.terraformersmc:modmenu:${mod_menu_version}"
+
+    // Optional Sound Physics Remastered integration; also loaded in dev to test it
+    modCompileOnly "maven.modrinth:sound-physics-remastered:fabric-${sound_physics_version}"
+    modLocalRuntime "maven.modrinth:sound-physics-remastered:fabric-${sound_physics_version}"
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/${mod_id}.accesswidener")
+
+    mixin {
+        defaultRefmapName = 'mixins.songcraft_instruments.refmap.json'
+    }
+
+    runs {
+        client {
+            client()
+            configName = 'Fabric Client'
+            ideConfigGenerated = true
+            runDir = 'run'
+        }
+        server {
+            server()
+            configName = 'Fabric Server'
+            ideConfigGenerated = true
+            runDir = 'run'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+remapJar {
+    // Loom writes into the jar of an earlier build rather than replacing it, which would keep files that are since gone
+    doFirst {
+        archiveFile.get().asFile.delete()
+    }
+}
+
+
+// Dedicated servers have none of the client's classes, and crash on code that uses them. All of the common project
+// but its client package runs on servers too, so the build also compiles that part alone, against a Minecraft without
+// what's only on the client. It's done here for Fabric's Minecraft has all of that marked.
+
+tasks.register('serverMinecraft', Jar) {
+    destinationDirectory = layout.buildDirectory.dir('serverCheck')
+    archiveFileName = 'minecraft.jar'
+
+    from { configurations.minecraftNamedCompile.findAll { it.name.startsWith('minecraft-') }.collect { zipTree(it) } }
+    include '**/*.class'
+    exclude { !it.directory && isOnlyOnClient(it.file) }
+}
+static boolean isOnlyOnClient(final File file) {
+    def type = new ClassNode()
+    new ClassReader(file.bytes).accept(type, ClassReader.SKIP_CODE)
+    // The annotation's value is the name of its enum and of the constant
+    return [type.visibleAnnotations, type.invisibleAnnotations].any { annotations ->
+        annotations?.any { it.desc == 'Lnet/fabricmc/api/Environment;' && it.values[1][1] == 'CLIENT' }
+    }
+}
+
+tasks.register('checkServerCode', JavaCompile) {
+    description = 'Checks that the common code servers run uses nothing of the client'
+    group = 'verification'
+
+    source = configurations.commonJava
+    exclude 'com/stump/songcraft_instruments/client/**'
+    // The mixins only applied on the client, as listed in their configs
+    exclude fileTree(project(':common').file('src/main/resources')) { include 'mixins.*.json' }.collectMany { config ->
+        def json = new JsonSlurper().parse(config)
+        (json.client ?: []).collect { "${json.package}.$it".replace('.', '/') + '.java' }
+    }
+
+    // Without the common project's own classes, as the client's are among them
+    classpath = files(tasks.named('serverMinecraft')) + sourceSets.main.compileClasspath.filter {
+        !it.name.startsWith('minecraft-') && !it.toPath().startsWith(project(':common').projectDir.toPath())
+    }
+    destinationDirectory = layout.buildDirectory.dir('serverCheck/classes')
+    options.annotationProcessorPath = files()
+}
+tasks.named('check') {
+    dependsOn('checkServerCode')
+}

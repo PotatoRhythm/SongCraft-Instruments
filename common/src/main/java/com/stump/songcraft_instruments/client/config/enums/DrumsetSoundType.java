@@ -1,0 +1,24 @@
+package com.stump.songcraft_instruments.client.config.enums;
+
+import com.stump.songcraft_instruments.sound.SCSounds;
+import com.stump.songcraft_instruments.sound.SoundOption;
+
+import java.util.function.Supplier;
+
+public enum DrumsetSoundType implements SoundType {
+    STANDARD(() -> new SoundOption(SCSounds.DRUMSET_STANDARD)),
+    POWER(() -> new SoundOption(SCSounds.DRUMSET_POWER)),
+    ORCHESTRAL(() -> new SoundOption(SCSounds.DRUMSET_ORCHESTRAL)),
+    COZY(() -> new SoundOption(SCSounds.DRUMSET_COZY)),
+    GW2(() -> new SoundOption(SCSounds.DRUMSET_GW2));
+
+    private final Supplier<SoundOption> soundArr;
+    private DrumsetSoundType(final Supplier<SoundOption> soundType) {
+        this.soundArr = soundType;
+    }
+
+    @Override
+    public Supplier<SoundOption> getSoundArr() {
+        return soundArr;
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "required": true,
+    "package": "com.stump.songcraft_instruments.mixins.forge",
+    "compatibilityLevel": "JAVA_17",
+    "refmap": "mixins.songcraft_instruments.refmap.json",
+    "mixins": [
+        "ExtendedItemMixin",
+        "InstrumentBlockEntityMixin",
+        "KeyboardStandBlockMixin"
+    ],
+    "minVersion": "0.8"
+}

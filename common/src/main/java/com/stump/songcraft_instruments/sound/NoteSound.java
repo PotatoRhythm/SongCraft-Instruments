@@ -1,0 +1,198 @@
+package com.stump.songcraft_instruments.sound;
+
+import com.stump.songcraft_instruments.sound.registrar.NoteSoundRegistrar;
+import com.stump.songcraft_instruments.util.LabelUtil;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import org.jetbrains.annotations.ApiStatus.Internal;
+import org.jetbrains.annotations.Nullable;
+
+
+/**
+ * A class holding sound information for an instrument's note
+ */
+public class NoteSound {
+    public static final SoundSource INSTRUMENT_SOUND_SOURCE = SoundSource.RECORDS;
+
+    /**
+     * The range at which Stereo starts crossfading into Mono.
+     */
+    public static final double STEREO_FADE_START = 4;
+    /**
+     * The range at which players will only hear Mono instead of Stereo.
+     * Between {@link #STEREO_FADE_START} and this range, both are heard as a crossfade.
+    */
+    public static final double STEREO_RANGE = 8;
+    /**
+     * The distance at which Mono sounds fully fade out (their sounds.json attenuation distance)
+     */
+    public static final int MONO_DISTANCE = 32;
+    /**
+     * A volume multiplier for Stereo sounds, for balancing them against their Mono counterparts.
+     * <p>OpenAL Soft plays a Mono sound at the listener at -4.5 dB in each speaker,
+     * while a Stereo sound plays its channels at full volume. -4.5 dB makes a Stereo file with identical channels
+     * exactly as loud as its Mono file, so the crossfade between them keeps a steady volume.
+     * Stereo files whose channels differ are matched to their Mono files in sounds.json.</p>
+     */
+    public static final float STEREO_VOLUME = 0.596f;
+    /**
+     * The range from which players will hear instruments from their local sound output rather than the level's
+     */
+    public static final double LOCAL_RANGE = STEREO_RANGE;
+
+    public final int index;
+    public final ResourceLocation baseSoundLocation;
+    /**
+     * For a grid instrument whose samples reach below its note grid, how many rows (octaves of 7 natural notes)
+     * of its sound array come before the grid's bottom row
+     * @see NoteSoundRegistrar#registerExtendedGrid
+     */
+    public int lowerRows = 0;
+    /**
+     * The MIDI note this sound's grid starts at: the pitch its bottom-left note sounds at (C3 is 48).
+     * MIDI notes play at their own pitch when {@code midi_true_pitch} is on.
+     * @see NoteSoundRegistrar#baseNote
+     */
+    public int gridBaseNote = DEFAULT_GRID_BASE_NOTE;
+    public static final int DEFAULT_GRID_BASE_NOTE = 48;
+
+    public SoundEvent mono;
+    public SoundEvent stereo;
+
+    /**
+     * Constructor for assigning mono & stereo lazily
+     * @apiNote Please use {@link NoteSoundRegistrar}!
+     */
+    @Internal
+    public NoteSound(int index, ResourceLocation baseSoundLocation) {
+        this.index = index;
+        this.baseSoundLocation = baseSoundLocation;
+    }
+
+    /**
+     * @return The index of this sound counted from its grid's bottom row, as a {@link #index} is for most instruments;
+     * negative for samples below the grid
+     */
+    public int gridIndex() {
+        return index - lowerRows * 7;
+    }
+
+    public static int getMinPitch() {
+        return -LabelUtil.NOTES_PER_SCALE * 2;
+    }
+
+    public static int getMaxPitch() {
+        return LabelUtil.NOTES_PER_SCALE * 2;
+    }
+
+    public SoundEvent getMono() {
+        return mono;
+    }
+
+    public boolean hasStereo() {
+        return stereo != null;
+    }
+    @Nullable
+    public SoundEvent getStereo() {
+        return stereo;
+    }
+
+    /**
+     * @param playDistSqr The distance between this player and the position of the note's sound squared
+     * @return Whether this note should play as Stereo (crossfading into Mono with distance)
+     */
+    public boolean usesStereo(final double playDistSqr) {
+        return hasStereo() && (playDistSqr <= Mth.square(STEREO_RANGE));
+    }
+
+    /**
+     * Determines which sound type should play based on this player's distance from the instrument player.
+     * Stereo is heard up close, and Mono further away, since only Mono sounds fade out with distance.
+     * <p>This method is fired from the server.</p>
+     * @param playDistSqr The distance between this player and the position of the note's sound squared
+     * @return Either the Mono or Stereo sound
+     */
+    public SoundEvent getByDistance(final double playDistSqr) {
+        return usesStereo(playDistSqr) ? getStereo() : mono;
+    }
+
+    /**
+     * @return How much of the Stereo sound should be heard at the given distance, from 0 to 1.
+     * The Mono sound should be heard at the remainder.
+     */
+    public static float stereoMix(final double dist) {
+        return 1 - (float) Mth.clamp((dist - STEREO_FADE_START) / (STEREO_RANGE - STEREO_FADE_START), 0, 1);
+    }
+
+    /**
+     * Stereo sounds are not attenuated by OpenAL, so we mimic the linear attenuation Mono sounds get.
+     * @return The volume multiplier of a Stereo sound at the given distance
+     */
+    public static float stereoGain(final double dist) {
+        final float attenuation = Math.max(0, 1 - (float) dist / MONO_DISTANCE);
+        return stereoMix(dist) * attenuation * STEREO_VOLUME;
+    }
+
+    /**
+     * @return The volume multiplier of the crossfading Mono sound at the given distance.
+     * OpenAL attenuates it on its own.
+     */
+    public static float crossfadeMonoGain(final double dist) {
+        return 1 - stereoMix(dist);
+    }
+
+    /**
+     * Clams the given {@code pitch} between the set range
+     */
+    public static int clampPitch(final int pitch) {
+        return Mth.clamp(pitch, getMinPitch(), getMaxPitch());
+    }
+    /**
+     * Clamps the pitch a note is played at, which MIDI may take far past the instrument's own range,
+     * to what OpenAL can play: no faster than 10 times a sound's speed, just over 39 semitones up.
+     */
+    public static int clampPlayPitch(final int pitch) {
+        return Mth.clamp(pitch, MIN_PLAY_PITCH, MAX_PLAY_PITCH);
+    }
+    public static final int MIN_PLAY_PITCH = -60, MAX_PLAY_PITCH = 39;
+    /**
+     * Converts the given note offset to Minecraft pitch.
+     * @apiNote Formula taken from
+     * <a href="https://github.com/Specy/genshin-music/blob/bb8229a279c7e5885ad3ab270b7afbe41f00d1c2/src/lib/Utilities.ts#L207C4-L207C4">
+     * Specy's Genshin music app
+     * </a>
+     */
+    public static float getPitchByNoteOffset(final int pitch) {
+        return (float)Math.pow(2, (double)pitch / LabelUtil.NOTES_PER_SCALE);
+    }
+
+
+
+    public void writeToNetwork(final FriendlyByteBuf buf) {
+        buf.writeResourceLocation(baseSoundLocation);
+        buf.writeInt(index);
+    }
+    public static NoteSound readFromNetwork(final FriendlyByteBuf buf) {
+        return NoteSoundRegistrar.getSounds(buf.readResourceLocation())[buf.readInt()];
+    }
+
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+
+        if (!(obj instanceof NoteSound other))
+            return false;
+
+        // Mono is enough to determine if the sounds are the same
+        return baseSoundLocation.equals(other.baseSoundLocation) && (index == other.index);
+    }
+    @Override
+    public int hashCode() {
+        return 31 * baseSoundLocation.hashCode() + index;
+    }
+}

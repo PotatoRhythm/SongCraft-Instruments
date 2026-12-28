@@ -13,6 +13,7 @@
         "%s / %s"
     ],
     "by_key": {
+        "button.songcraft_instruments.midiDevice.unplugged": "%s（未连接）",
         "button.songcraft_instruments.label.keyboard_layout": "键盘",
         "block.songcraft_instruments.keyboard": "电子琴",
         "label.songcraft_instruments.keyboard_options": "电子琴选项",

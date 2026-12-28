@@ -1,0 +1,62 @@
+package com.stump.songcraft_instruments.client.gui.instrument.partial.note.animation;
+
+import com.stump.songcraft_instruments.client.animation.AnimationController;
+import com.stump.songcraft_instruments.client.gui.instrument.partial.note.NoteButton;
+import com.stump.songcraft_instruments.client.platform.ClientServices;
+
+public class NoteAnimationController extends AnimationController {
+    protected final static double SCALE_FACTOR = 1.5;
+
+    /** The size of this button in double */
+    protected double dSize;
+    protected NoteButton button;
+    public NoteAnimationController(double duration, double targetValue, final NoteButton button) {
+        super(duration, targetValue);
+        this.button = button;
+    }
+
+
+    @Override
+    public void update() {
+        // Stay pressed in for as long as the button is held down
+        if (isPlaying() && button.isHeldDown() && (getAnimTime() > minecraft.getFps() * duration / 2))
+            return;
+
+        super.update();
+    }
+
+    @Override
+    protected void animFrame(final double targetTime, final double deltaValue) {
+        // Assuming the shape will always be a square
+        if (getAnimTime() > targetTime/2)
+            dSize += deltaValue * SCALE_FACTOR;
+        else
+            dSize -= deltaValue * SCALE_FACTOR;
+        
+        updateButton();
+    }
+    protected void updateButton() {
+        final int size = (int)dSize;
+        button.setWidth(size);
+        ClientServices.CLIENT.setHeight(button, size);
+
+        button.moveToCenter();
+    }
+
+    @Override
+    protected void resetAnimVars() {
+        super.resetAnimVars();
+
+        button.setWidth(button.instrumentScreen.getNoteSize());
+        ClientServices.CLIENT.setHeight(button, button.instrumentScreen.getNoteSize());
+        dSize = button.instrumentScreen.getNoteSize();
+
+        button.setPosition(button.getInitX(), button.getInitY());
+    }
+
+    public void play(final boolean isForeign) {
+        play();
+        if (isForeign)
+            targetValue /= 1.75f;
+    }
+}
