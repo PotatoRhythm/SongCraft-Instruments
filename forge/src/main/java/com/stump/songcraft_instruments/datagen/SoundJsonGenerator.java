@@ -28,6 +28,8 @@ import java.util.stream.Stream;
  * instruments (pianos, guitars, harps, pads) -5. Within each role, instruments sit halfway between their level in
  * that balance and the role's perceived level (drums sit fully at it), at most 4 dB from the former.
  * About 45 sound types were then adjusted by ear, by 0.5 to 3 dB, after playing in game.</p>
+ * <p>Every sound type was then set by ear in game, next to the Yamaha Grand at 50% volume: the volume setting that
+ * sounded right for it became its 50% level. These levels override the measured balance above.</p>
  * <p>Volumes stay at or below 1, since Minecraft clamps the final volume to 1. Sets that needed more were
  * re-encoded louder from their WAV masters.</p>
  */
@@ -46,185 +48,185 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
     public void registerSounds() {
         trackMissingTwins();
 
-        registerInstrument("windsong_lyre", 20, 0.56f, false, true);
+        registerInstrument("windsong_lyre", 20, 0.725f, false, true);
 
-        registerInstrument("vintage_lyre", 20, 0.432f, false, false);
+        registerInstrument("vintage_lyre", 20, 0.506f, false, false);
 
-        registerInstrument("floral_zither_new", 20, 0.544f, false, false);
-        registerInstrument("floral_zither_old", 20, 0.475f, false, false);
+        registerInstrument("floral_zither_new", 20, 0.522f, false, false);
+        registerInstrument("floral_zither_old", 20, 0.494f, false, false);
 
-        registerInstrument("ukulele", 20, 0.662f, false, false);
+        registerInstrument("ukulele", 20, 0.53f, false, false);
 
-        registerInstrument("djem_djem_drum", 7, 0.365f, false, false);
+        registerInstrument("djem_djem_drum", 7, 0.511f, false, false);
 
-        registerInstrument("nightwind_horn", 13, 0.645f, true, true);
+        registerInstrument("nightwind_horn", 13, 0.619f, true, true);
 
-        registerInstrument("shamisen", 20, 0.661f, false, true);
+        registerInstrument("shamisen", 20, 0.595f, false, true);
 
-        registerInstrument("koto", 20, 0.166f, false, false);
+        registerInstrument("koto", 20, 0.216f, false, false);
 
-        registerInstrument("pipa_regular", 20, 0.568f, false, false);
-        registerInstrument("pipa_tremolo", 20, 0.591f, false, false);
+        registerInstrument("pipa_regular", 20, 0.593f, false, false);
+        registerInstrument("pipa_tremolo", 20, 0.532f, false, false);
 
-        registerInstrument("keyboard_gw2", 20, 0.162f, false, true);
+        registerInstrument("keyboard_gw2", 20, 0.243f, false, true);
         // 50 natural notes, C1 to C8 (see SCSounds#KEYBOARD_YAMAHA_C5)
         registerInstrument("keyboard_yamaha_c5", 49, 0.683f, false, true);
-        registerInstrument("keyboard_heartopia", 20, 0.802f, false, true);
+        registerInstrument("keyboard_heartopia", 20, 0.996f, false, true);
 
-        registerInstrument("heartopia_harp", 20, 0.4f, false, true);
+        registerInstrument("heartopia_harp", 20, 0.528f, false, true);
         registerInstrument("heartopia_kalimba", 13, 0.694f, false, true);
-        registerInstrument("heartopia_lyre", 13, 0.369f, false, true);
-        registerInstrument("heartopia_hang", 13, 0.944f, false, true);
-        registerInstrument("heartopia_acoustic_bass", 13, 0.75f, false, true);
-        registerInstrument("heartopia_concertina", 13, 0.517f, true, true);
-        registerInstrument("heartopia_lute", 13, 0.591f, false, true);
-        registerInstrument("heartopia_xiao", 13, 1f, true, true);
-        registerInstrument("heartopia_bagpipes", 13, 1f, true, true);
-        registerInstrument("heartopia_cello", 13, 0.944f, true, true);
-        registerInstrument("heartopia_violin", 13, 1f, true, true);
-        registerInstrument("heartopia_ocarina", 13, 1f, true, true);
-        registerInstrument("heartopia_soprano_recorder", 13, 0.792f, true, true);
-        registerInstrument("heartopia_sax", 13, 0.931f, true, true);
-        registerInstrument("heartopia_conch_shells", 6, 1f, true, true);
-        registerInstrument("heartopia_cajon", 7, 0.494f, false, true);
-        registerInstrument("heartopia_conga_bongos", 7, 0.725f, false, true);
+        registerInstrument("heartopia_lyre", 13, 0.487f, false, true);
+        registerInstrument("heartopia_hang", 13, 0.755f, false, true);
+        registerInstrument("heartopia_acoustic_bass", 13, 0.675f, false, true);
+        registerInstrument("heartopia_concertina", 13, 0.62f, true, true);
+        registerInstrument("heartopia_lute", 13, 0.612f, false, true);
+        registerInstrument("heartopia_xiao", 13, 0.852f, true, true);
+        registerInstrument("heartopia_bagpipes", 13, 0.8f, true, true);
+        registerInstrument("heartopia_cello", 13, 0.876f, true, true);
+        registerInstrument("heartopia_violin", 13, 0.99f, true, true);
+        registerInstrument("heartopia_ocarina", 13, 0.998f, true, true);
+        registerInstrument("heartopia_soprano_recorder", 13, 0.895f, true, true);
+        registerInstrument("heartopia_sax", 13, 0.989f, true, true);
+        registerInstrument("heartopia_conch_shells", 6, 0.998f, true, true);
+        registerInstrument("heartopia_cajon", 7, 0.395f, false, true);
+        registerInstrument("heartopia_conga_bongos", 7, 0.652f, false, true);
 
-        registerInstrument("sky_piano", 20, 0.66f, false, true);
-        registerInstrument("sky_grand_piano", 20, 0.651f, false, true);
-        registerInstrument("sky_winter_piano", 20, 0.741f, false, true);
-        registerInstrument("sky_guitar", 13, 0.553f, false, true);
-        registerInstrument("sky_light_guitar", 13, 0.841f, true, true);
-        registerInstrument("sky_toy_ukulele", 13, 0.458f, false, true);
-        registerInstrument("sky_pipa", 13, 0.877f, false, true);
+        registerInstrument("sky_piano", 20, 0.858f, false, true);
+        registerInstrument("sky_grand_piano", 20, 0.846f, false, true);
+        registerInstrument("sky_winter_piano", 20, 0.963f, false, true);
+        registerInstrument("sky_guitar", 13, 0.913f, false, true);
+        registerInstrument("sky_light_guitar", 13, 1f, true, true);
+        registerInstrument("sky_toy_ukulele", 13, 0.474f, false, true);
+        registerInstrument("sky_pipa", 13, 0.584f, false, true);
         registerInstrument("sky_kalimba", 13, 0.556f, false, true);
-        registerInstrument("sky_xylophone", 13, 0.639f, false, true);
-        registerInstrument("sky_contrabass", 13, 0.891f, false, true);
+        registerInstrument("sky_xylophone", 13, 0.46f, false, true);
+        registerInstrument("sky_contrabass", 13, 0.802f, false, true);
         registerInstrument("sky_cello", 13, 1f, true, true);
-        registerInstrument("sky_violin", 13, 1f, true, true);
-        registerInstrument("sky_flute", 13, 1f, true, true);
-        registerInstrument("sky_transverse_flute", 13, 1f, true, true);
-        registerInstrument("sky_panflute", 13, 1f, true, true);
-        registerInstrument("sky_ocarina", 13, 1f, true, true);
-        registerInstrument("sky_manta_ocarina", 13, 1f, true, true);
+        registerInstrument("sky_violin", 13, 0.998f, true, true);
+        registerInstrument("sky_flute", 13, 0.998f, true, true);
+        registerInstrument("sky_transverse_flute", 13, 0.99f, true, true);
+        registerInstrument("sky_panflute", 13, 0.858f, true, true);
+        registerInstrument("sky_ocarina", 13, 0.991f, true, true);
+        registerInstrument("sky_manta_ocarina", 13, 0.991f, true, true);
         registerInstrument("sky_horn", 13, 0.856f, true, true);
-        registerInstrument("sky_trumpet", 13, 0.736f, true, true);
-        registerInstrument("sky_saxophone", 13, 0.911f, true, true);
+        registerInstrument("sky_trumpet", 13, 1f, true, true);
+        registerInstrument("sky_saxophone", 13, 1f, true, true);
         registerInstrument("sky_harmonica", 13, 0.696f, true, true);
-        registerInstrument("sky_aurora", 13, 1f, true, true);
-        registerInstrument("sky_bells", 7, 0.708f, false, true);
+        registerInstrument("sky_aurora", 13, 0.991f, true, true);
+        registerInstrument("sky_bells", 7, 0.609f, false, true);
         registerInstrument("sky_small_bell", 7, 0.708f, false, true);
-        registerInstrument("sky_handpan", 13, 0.441f, false, true);
-        registerInstrument("sky_triumph_handpan", 13, 0.699f, false, true);
+        registerInstrument("sky_handpan", 13, 0.617f, false, true);
+        registerInstrument("sky_triumph_handpan", 13, 0.979f, false, true);
         registerInstrument("sky_krill_horn", 7, 0.412f, false, true);
         registerInstrument("sky_drum", 7, 0.462f, false, true);
-        registerInstrument("sky_dundun", 7, 0.286f, false, true);
-        registerInstrument("sky_fortune_drum", 3, 0.361f, false, true);
-        registerInstrument("sky_cymbals", 3, 0.403f, false, true);
+        registerInstrument("sky_dundun", 7, 0.315f, false, true);
+        registerInstrument("sky_fortune_drum", 3, 0.433f, false, true);
+        registerInstrument("sky_cymbals", 3, 0.443f, false, true);
         registerInstrument("sky_bird_call", 13, 0.562f, false, true);
-        registerInstrument("sky_crab_call", 13, 0.476f, false, true);
-        registerInstrument("sky_fish_call", 13, 0.73f, false, true);
+        registerInstrument("sky_crab_call", 13, 0.428f, false, true);
+        registerInstrument("sky_fish_call", 13, 0.584f, false, true);
         registerInstrument("sky_jelly_call", 13, 0.597f, false, true);
-        registerInstrument("sky_manta_call", 13, 0.631f, false, true);
-        registerInstrument("sky_spirit_manta_call", 13, 0.974f, false, true);
-        registerInstrument("sky_moth_call", 13, 0.625f, false, true);
-        registerInstrument("sky_bass_synth", 13, 0.668f, false, true);
-        registerInstrument("sky_chime_synth", 13, 0.794f, false, true);
-        registerGeneratedSynth("synth_sine", 49, 0.794f);
-        registerGeneratedSynth("synth_square", 49, 0.668f);
-        registerGeneratedSynth("synth_saw", 49, 0.668f);
-        registerGeneratedSynth("synth_triangle", 49, 0.794f);
-        registerInstrument("sky_tr_909", 7, 0.409f, false, true);
-        registerInstrument("sky_dance", 5, 0.582f, false, true);
+        registerInstrument("sky_manta_call", 13, 0.606f, false, true);
+        registerInstrument("sky_spirit_manta_call", 13, 0.935f, false, true);
+        registerInstrument("sky_moth_call", 13, 0.562f, false, true);
+        registerInstrument("sky_bass_synth", 13, 0.534f, false, true);
+        registerInstrument("sky_chime_synth", 13, 0.635f, false, true);
+        registerGeneratedSynth("synth_sine", 49, 0.635f);
+        registerGeneratedSynth("synth_square", 49, 0.534f);
+        registerGeneratedSynth("synth_saw", 49, 0.481f);
+        registerGeneratedSynth("synth_triangle", 49, 0.635f);
+        registerInstrument("sky_tr_909", 7, 0.491f, false, true);
+        registerInstrument("sky_dance", 5, 0.524f, false, true);
 
-        registerInstrument("ff14_harp", 20, 0.372f, false, false);
-        registerInstrument("ff14_piano", 20, 0.321f, false, false);
-        registerInstrument("ff14_lute", 20, 0.419f, false, false);
-        registerInstrument("ff14_fiddle", 20, 1f, false, false);
-        registerInstrument("ff14_flute", 20, 1f, true, false);
-        registerInstrument("ff14_oboe", 20, 0.943f, true, false);
-        registerInstrument("ff14_clarinet", 20, 0.782f, true, false);
-        registerInstrument("ff14_fife", 20, 1f, true, false);
-        registerInstrument("ff14_panpipes", 20, 1f, true, false);
-        registerInstrument("ff14_timpani", 20, 0.453f, false, false);
+        registerInstrument("ff14_harp", 20, 0.368f, false, false);
+        registerInstrument("ff14_piano", 20, 0.449f, false, false);
+        registerInstrument("ff14_lute", 20, 0.415f, false, false);
+        registerInstrument("ff14_fiddle", 20, 0.992f, false, false);
+        registerInstrument("ff14_flute", 20, 0.762f, true, false);
+        registerInstrument("ff14_oboe", 20, 0.72f, true, false);
+        registerInstrument("ff14_clarinet", 20, 0.61f, true, false);
+        registerInstrument("ff14_fife", 20, 0.718f, true, false);
+        registerInstrument("ff14_panpipes", 20, 0.86f, true, false);
+        registerInstrument("ff14_timpani", 20, 0.634f, false, false);
         registerInstrument("ff14_bongo", 7, 0.609f, false, false);
-        registerInstrument("ff14_marching_drums", 20, 0.228f, false, false);
-        registerInstrument("ff14_drum_kit", 7, 0.295f, false, false);
-        registerInstrument("ff14_trumpet", 20, 0.643f, true, false);
-        registerInstrument("ff14_trombone", 20, 0.67f, true, false);
+        registerInstrument("ff14_marching_drums", 20, 0.274f, false, false);
+        registerInstrument("ff14_drum_kit", 7, 0.324f, false, false);
+        registerInstrument("ff14_trumpet", 20, 0.874f, true, false);
+        registerInstrument("ff14_trombone", 20, 0.911f, true, false);
         registerInstrument("ff14_tuba", 20, 1f, true, false);
-        registerInstrument("ff14_horn", 20, 1f, true, false);
-        registerInstrument("ff14_saxophone", 20, 0.832f, true, false);
-        registerInstrument("ff14_violin", 20, 1f, true, false);
-        registerInstrument("ff14_viola", 20, 0.723f, true, false);
-        registerInstrument("ff14_cello", 20, 0.927f, true, false);
-        registerInstrument("ff14_double_bass", 20, 0.668f, true, false);
-        registerInstrument("ff14_overdriven_guitar", 20, 0.79f, true, false);
-        registerInstrument("ff14_clean_guitar", 20, 0.43f, true, false);
-        registerInstrument("ff14_muted_guitar", 20, 0.71f, false, false);
-        registerInstrument("ff14_power_chords_guitar", 20, 0.631f, true, false);
-        registerInstrument("ff14_special_guitar", 20, 0.617f, false, false);
+        registerInstrument("ff14_horn", 20, 0.851f, true, false);
+        registerInstrument("ff14_saxophone", 20, 0.749f, true, false);
+        registerInstrument("ff14_violin", 20, 0.998f, true, false);
+        registerInstrument("ff14_viola", 20, 0.716f, true, false);
+        registerInstrument("ff14_cello", 20, 0.967f, true, false);
+        registerInstrument("ff14_double_bass", 20, 0.735f, true, false);
+        registerInstrument("ff14_overdriven_guitar", 20, 0.73f, true, false);
+        registerInstrument("ff14_clean_guitar", 20, 0.533f, true, false);
+        registerInstrument("ff14_muted_guitar", 20, 0.568f, false, false);
+        registerInstrument("ff14_power_chords_guitar", 20, 0.667f, true, false);
+        registerInstrument("ff14_special_guitar", 20, 0.652f, false, false);
 
-        registerInstrument("wwm_1", 20, 0.522f, false, true);
-        registerInstrument("wwm_2", 20, 0.708f, false, true);
-        registerInstrument("wwm_3", 20, 0.783f, false, true);
-        registerInstrument("wwm_4", 20, 1f, true, true);
-        registerInstrument("wwm_5", 20, 1f, true, true);
-        registerInstrument("wwm_6", 20, 0.328f, false, true);
-        registerInstrument("wwm_7", 13, 0.619f, false, true);
-        registerInstrument("keyboard_electric", 49, 0.543f, false, true);
-        registerInstrument("keyboard_harpsichord", 49, 0.428f, false, true);
+        registerInstrument("wwm_1", 20, 0.689f, false, true);
+        registerInstrument("wwm_2", 20, 0.51f, false, true);
+        registerInstrument("wwm_3", 20, 0.54f, false, true);
+        registerInstrument("wwm_4", 20, 0.858f, true, true);
+        registerInstrument("wwm_5", 20, 0.9f, true, true);
+        registerInstrument("wwm_6", 20, 0.492f, false, true);
+        registerInstrument("wwm_7", 13, 0.743f, false, true);
+        registerInstrument("keyboard_electric", 49, 0.815f, false, true);
+        registerInstrument("keyboard_harpsichord", 49, 0.515f, false, true);
 
-        registerInstrument("trumpet_westgate_studios", 20, 0.444f, true, true);
-        registerInstrument("trombone_phgm", 27, 0.545f, true, true);
+        registerInstrument("trumpet_westgate_studios", 20, 0.604f, true, true);
+        registerInstrument("trombone_phgm", 27, 0.818f, true, true);
 
-        registerInstrument("saxophone_baritone", 20, 0.56f, true, true);
-        registerInstrument("saxophone_tenor", 20, 0.406f, true, true);
+        registerInstrument("saxophone_baritone", 20, 0.616f, true, true);
+        registerInstrument("saxophone_tenor", 20, 0.447f, true, true);
 
-        registerInstrument("guitar", 20, 0.417f, false, false);
-        registerInstrument("guitar_steel", 20, 0.252f, false, true);
+        registerInstrument("guitar", 20, 0.584f, false, false);
+        registerInstrument("guitar_steel", 20, 0.275f, false, true);
 
-        registerInstrument("guitar_clean", 27, 0.391f, false, true);
-        registerInstrument("guitar_distortion", 27, 0.416f, true, true);
-        registerInstrument("guitar_harmonics", 20, 0.279f, false, true);
+        registerInstrument("guitar_clean", 27, 0.516f, false, true);
+        registerInstrument("guitar_distortion", 27, 0.384f, true, true);
+        registerInstrument("guitar_harmonics", 20, 0.294f, false, true);
 
-        registerInstrument("bass_acoustic", 20, 1f, false, true);
-        registerInstrument("bass_finger", 20, 0.717f, false, true);
-        registerInstrument("bass_slap", 20, 0.472f, false, true);
-        registerInstrument("bass_picked", 20, 0.841f, false, true);
+        registerInstrument("bass_acoustic", 20, 0.9f, false, true);
+        registerInstrument("bass_finger", 20, 0.689f, false, true);
+        registerInstrument("bass_slap", 20, 0.454f, false, true);
+        registerInstrument("bass_picked", 20, 0.908f, false, true);
 
         registerInstrument("violin_pizzicato", 20, 0.891f, false, true);
 
-        registerInstrument("microphone_irina_brochin", 20, 0.227f, true, true);
-        registerInstrument("microphone_bass_choir", 20, 0.485f, true, true);
-        registerInstrument("microphone_not_miku", 20, 0.891f, true, true);
-        registerInstrument("microphone_not_teto", 20, 0.881f, true, true);
-        registerInstrument("microphone_not_teto_sneaky", 20, 0.794f, true, true);
-        registerInstrument("microphone_cat", 13, 0.266f, false, false);
-        registerInstrument("microphone_dog", 13, 0.363f, false, false);
-        registerInstrument("microphone_meatball_man", 20, 0.231f, true, true);
+        registerInstrument("microphone_irina_brochin", 20, 0.386f, true, true);
+        registerInstrument("microphone_bass_choir", 20, 0.825f, true, true);
+        registerInstrument("microphone_not_miku", 20, 0.912f, true, true);
+        registerInstrument("microphone_not_teto", 20, 0.99f, true, true);
+        registerInstrument("microphone_not_teto_sneaky", 20, 0.989f, true, true);
+        registerInstrument("microphone_cat", 13, 0.452f, false, false);
+        registerInstrument("microphone_dog", 13, 0.617f, false, false);
+        registerInstrument("microphone_meatball_man", 20, 0.393f, true, true);
 
-        registerInstrument("gw2_bass", 13, 0.821f, false, true);
-        registerInstrument("gw2_bell", 13, 0.806f, false, true);
-        registerInstrument("gw2_harp", 20, 0.547f, false, true);
-        registerInstrument("gw2_lute", 20, 0.498f, false, true);
-        registerInstrument("gw2_minstrel", 20, 0.635f, false, true);
-        registerInstrument("gw2_pell", 20, 0.813f, false, true);
-        registerInstrument("gw2_frame_drum", 9, 0.614f, false, true);
-        registerInstrument("gw2_horn", 20, 0.518f, true, true);
-        registerInstrument("gw2_flute", 13, 0.639f, true, true);
-        registerInstrument("gw2_verdarach", 20, 0.577f, true, true);
-        registerInstrument("gw2_organ", 20, 0.486f, true, true);
-        registerInstrument("gw2_quaggan_organ", 20, 0.781f, true, true);
+        registerInstrument("gw2_bass", 13, 0.996f, false, true);
+        registerInstrument("gw2_bell", 13, 0.725f, false, true);
+        registerInstrument("gw2_harp", 20, 0.722f, false, true);
+        registerInstrument("gw2_lute", 20, 0.647f, false, true);
+        registerInstrument("gw2_minstrel", 20, 1f, false, true);
+        registerInstrument("gw2_pell", 20, 0.732f, false, true);
+        registerInstrument("gw2_frame_drum", 9, 0.553f, false, true);
+        registerInstrument("gw2_horn", 20, 0.881f, true, true);
+        registerInstrument("gw2_flute", 13, 0.999f, true, true);
+        registerInstrument("gw2_verdarach", 20, 0.623f, true, true);
+        registerInstrument("gw2_organ", 20, 0.729f, true, true);
+        registerInstrument("gw2_quaggan_organ", 20, 0.997f, true, true);
 
         registerNoteBlockSounds();
 
-        float glorious_drum_V = 0.794f;
+        float glorious_drum_V = 0.8f;
         add("glorious_drum_don", definition().with(trimmedSound("songcraft_instruments:glorious_drum/don", glorious_drum_V)));
         add("glorious_drum_ka", definition().with(trimmedSound("songcraft_instruments:glorious_drum/ka", glorious_drum_V)));
         add("glorious_drum_ka_stereo", definition().with(trimmedSound("songcraft_instruments:glorious_drum/ka.stereo", glorious_drum_V)));
 
 
-        float drumset_gw2_V = 0.427f;
+        float drumset_gw2_V = 0.461f;
         addSoundVariants("drumset_bass", "songcraft_instruments:drumset_gw2/0", drumset_gw2_V, true);
         addSoundVariants("drumset_bass2", "songcraft_instruments:drumset_gw2/0", drumset_gw2_V, true);
         addSoundVariants("drumset_snare", "songcraft_instruments:drumset_gw2/1", drumset_gw2_V, true);
@@ -241,7 +243,7 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
         addSoundVariants("drumset_hi-hat_open", "songcraft_instruments:drumset_gw2/10", drumset_gw2_V, true);
         addSoundVariants("drumset_hi-hat_foot", "songcraft_instruments:drumset_gw2/11", drumset_gw2_V, true);
 
-        float drumset_standard_V = 0.304f;
+        float drumset_standard_V = 0.438f;
         addSoundVariants("drumset_standard_bass", "songcraft_instruments:drumset_standard/0", drumset_standard_V, true);
         addSoundVariants("drumset_standard_bass2", "songcraft_instruments:drumset_standard/0", drumset_standard_V, true);
         addSoundVariants("drumset_standard_snare", "songcraft_instruments:drumset_standard/1", drumset_standard_V, true);
@@ -258,7 +260,7 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
         addSoundVariants("drumset_standard_hi-hat_open", "songcraft_instruments:drumset_standard/10", drumset_standard_V, true);
         addSoundVariants("drumset_standard_hi-hat_foot", "songcraft_instruments:drumset_standard/11", drumset_standard_V, true);
 
-        float drumset_power_V = 0.322f;
+        float drumset_power_V = 0.463f;
         addSoundVariants("drumset_power_bass", "songcraft_instruments:drumset_power/0", drumset_power_V, true);
         addSoundVariants("drumset_power_bass2", "songcraft_instruments:drumset_power/0", drumset_power_V, true);
         addSoundVariants("drumset_power_snare", "songcraft_instruments:drumset_power/1", drumset_power_V, true);
@@ -275,7 +277,7 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
         addSoundVariants("drumset_power_hi-hat_open", "songcraft_instruments:drumset_power/10", drumset_power_V, true);
         addSoundVariants("drumset_power_hi-hat_foot", "songcraft_instruments:drumset_power/11", drumset_power_V, true);
 
-        float drumset_orchestral_V = 0.302f;
+        float drumset_orchestral_V = 0.434f;
         addSoundVariants("drumset_orchestral_bass", "songcraft_instruments:drumset_orchestral/0", drumset_orchestral_V, true);
         addSoundVariants("drumset_orchestral_bass2", "songcraft_instruments:drumset_orchestral/0", drumset_orchestral_V, true);
         addSoundVariants("drumset_orchestral_snare", "songcraft_instruments:drumset_orchestral/1", drumset_orchestral_V, true);
@@ -292,7 +294,7 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
         addSoundVariants("drumset_orchestral_hi-hat_open", "songcraft_instruments:drumset_orchestral/10", drumset_orchestral_V, true);
         addSoundVariants("drumset_orchestral_hi-hat_foot", "songcraft_instruments:drumset_orchestral/11", drumset_orchestral_V, true);
 
-        float drumset_cozy_V = 0.5f;
+        float drumset_cozy_V = 0.6f;
         addSoundVariants("drumset_cozy_bass", "songcraft_instruments:drumset_cozy/0", drumset_cozy_V, true);
         addSoundVariants("drumset_cozy_bass2", "songcraft_instruments:drumset_cozy/0", drumset_cozy_V, true);
         addSoundVariants("drumset_cozy_snare", "songcraft_instruments:drumset_cozy/1", drumset_cozy_V, true);
@@ -422,9 +424,10 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
      * They can only be turned down, since the files are vanilla's.
      */
     private static final Map<String, Float> NOTE_BLOCK_VOLUMES = Map.ofEntries(
-        Map.entry("banjo", 0.369f), Map.entry("bit", 0.962f), Map.entry("cow_bell", 0.896f),
-        Map.entry("didgeridoo", 0.865f), Map.entry("flute", 0.981f), Map.entry("guitar", 0.503f),
-        Map.entry("iron_xylophone", 0.76f), Map.entry("pling", 0.6f), Map.entry("snare", 0.608f)
+        Map.entry("banjo", 0.59f), Map.entry("basedrum", 0.8f), Map.entry("bass", 0.9f),
+        Map.entry("bit", 0.962f), Map.entry("cow_bell", 0.538f), Map.entry("didgeridoo", 0.865f),
+        Map.entry("flute", 0.981f), Map.entry("guitar", 0.704f), Map.entry("iron_xylophone", 0.76f),
+        Map.entry("pling", 0.66f), Map.entry("snare", 0.608f)
     );
     /**
      * Semitones above C of each column of the note grid

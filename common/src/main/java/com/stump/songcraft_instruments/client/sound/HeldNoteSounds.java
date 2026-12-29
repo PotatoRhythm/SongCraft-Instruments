@@ -39,6 +39,19 @@ public abstract class HeldNoteSounds {
         >
         SOUND_INSTANCES = new HashMap<>();
 
+    /**
+     * Released notes that may still be ringing. They are no longer in {@link #SOUND_INSTANCES},
+     * but dampening should still reach them. Weak, so notes are forgotten once the sound engine drops them.
+     */
+    private static final Set<HeldNoteSoundInstance> FADING = Collections.newSetFromMap(new WeakHashMap<>());
+
+    static void addFading(final HeldNoteSoundInstance instance) {
+        FADING.add(instance);
+    }
+    static void removeFading(final HeldNoteSoundInstance instance) {
+        FADING.remove(instance);
+    }
+
 
     /**
      * Adds a new {@link HeldNoteSoundInstance} to the sounds map.
@@ -221,6 +234,11 @@ public abstract class HeldNoteSounds {
 
     public static void dampenAll(final InitiatorID initiatorId) {
         NearestCopyFilter.flush();
+        for (HeldNoteSoundInstance instance : new ArrayList<>(FADING)) {
+            if (instance.isFrom(initiatorId))
+                instance.dampen();
+        }
+
         final Map<HeldNoteSound, Map<Integer, List<HeldNoteSoundInstance>>> sounds =
                 SOUND_INSTANCES.get(initiatorId);
 

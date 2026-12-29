@@ -77,9 +77,9 @@ public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteS
     }
 
     /**
-     * Defines the length a note must be pressed in order
-     * to activate a full fade out (in seconds).
-     * Applies in linear time.
+     * Shorter notes than this (in seconds) fade out faster when released, the shorter the faster.
+     * Their release is then lengthened a little, so they already get their full fade out
+     * at about 0.7 of this time. 0 gives every note its full fade out.
      */
     public HeldNoteSoundRegistrar fullHoldFadeoutTime(float fullHoldFadeoutTime) {
         this.fullHoldFadeoutTime = fullHoldFadeoutTime;

@@ -400,9 +400,10 @@ public class SCSounds {
             .attackBuilder(extendedSoundBuilder(1, 28))
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
-            // About 1.5 s to fade out from full volume when released
-            .releaseFadeOut(FADE_TIME / 7.5f)
-            .fullHoldFadeoutTime(2)
+            // 1.6 s to fade out from full volume when released, however short the note was:
+            // speeding it up for short notes leaves only their pick, which sounds plucky when playing fast
+            .releaseFadeOut(FADE_TIME / 8)
+            .fullHoldFadeoutTime(0)
             .decays(7)
             .register(HOLD_DURATION),
 
@@ -797,9 +798,9 @@ public class SCSounds {
             .attackBuilder(SCSounds::twoOctaveSoundBuilder)
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
-            // About 1.5 s to fade out from full volume when released, like the distortion guitar
-            .releaseFadeOut(FADE_TIME / 7.5f)
-            .fullHoldFadeoutTime(2)
+            // Fades out like the distortion guitar when released
+            .releaseFadeOut(FADE_TIME / 8)
+            .fullHoldFadeoutTime(0)
             .decays(7)
             .register(HOLD_DURATION),
         FF14_CLEAN_GUITAR = hnsr(loc("ff14_clean_guitar")).baseNote(C2)
@@ -807,9 +808,9 @@ public class SCSounds {
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
-            // About 1.5 s to fade out from full volume when released, like the distortion guitar
-            .releaseFadeOut(FADE_TIME / 7.5f)
-            .fullHoldFadeoutTime(2)
+            // Fades out like the distortion guitar when released
+            .releaseFadeOut(FADE_TIME / 8)
+            .fullHoldFadeoutTime(0)
             .decays(7)
             .register(HOLD_DURATION),
         FF14_OVERDRIVEN_GUITAR = hnsr(loc("ff14_overdriven_guitar")).baseNote(C2)
@@ -817,9 +818,9 @@ public class SCSounds {
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
-            // About 1.5 s to fade out from full volume when released, like the distortion guitar
-            .releaseFadeOut(FADE_TIME / 7.5f)
-            .fullHoldFadeoutTime(2)
+            // Fades out like the distortion guitar when released
+            .releaseFadeOut(FADE_TIME / 8)
+            .fullHoldFadeoutTime(0)
             .decays(7)
             .register(HOLD_DURATION),
         FF14_POWER_CHORDS_GUITAR = hnsr(loc("ff14_power_chords_guitar")).baseNote(C1)
@@ -827,9 +828,9 @@ public class SCSounds {
             .attackBuilder(SCSounds::threeOctaveMonoSoundBuilder)
             .holdDelay(.03f)
             .chainedHoldDelay(-FADE_TIME * 2)
-            // About 1.5 s to fade out from full volume when released, like the distortion guitar
-            .releaseFadeOut(FADE_TIME / 7.5f)
-            .fullHoldFadeoutTime(2)
+            // Fades out like the distortion guitar when released
+            .releaseFadeOut(FADE_TIME / 8)
+            .fullHoldFadeoutTime(0)
             .decays(7)
             .register(HOLD_DURATION),
 

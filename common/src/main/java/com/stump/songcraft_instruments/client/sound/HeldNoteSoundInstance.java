@@ -22,6 +22,12 @@ import java.util.Set;
 
 public class HeldNoteSoundInstance extends AbstractTickableSoundInstance
         implements DampenableSoundInstance, WorldOriginSoundInstance {
+    /**
+     * How much longer the release of a short note is, compared to what {@link HeldNoteSound#fullHoldFadeoutTime} alone
+     * would make it. Notes held long enough for their full fade out are not affected.
+     */
+    private static final float QUICK_RELEASE_STRETCH = 1.44f;
+
     public final HeldNoteSound heldSoundContainer;
     public final HeldNoteSound.Phase phase;
     private int particleTimer = 10;
@@ -47,6 +53,10 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance
 
     private boolean released;
     private boolean dampened;
+    /**
+     * Whether this note was already released, and still ringing, when it was dampened
+     */
+    private boolean releasedBeforeDampen;
 
     /**
      * A positioned Mono sound this Stereo sound crossfades into with distance.
@@ -185,6 +195,7 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance
             return;
 
         this.released = true;
+        HeldNoteSounds.addFading(this);
 
         // Play release sound, if applicable.
         // Only a 'hold' sound type may play a release.
@@ -204,11 +215,20 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance
 
     @Override
     public void dampen() {
-        if (dampened || released)
+        if (dampened)
             return;
 
+        // A released note is still ringing, so it can be dampened too
+        releasedBeforeDampen = released;
         dampened = true;
         released = true;
+    }
+
+    /**
+     * @return Whether this note was played by the given initiator, or stands in for a copy that was
+     */
+    public boolean isFrom(final InitiatorID initiatorId) {
+        return this.initiatorId.equals(initiatorId) || mergedInitiators.contains(initiatorId);
     }
 
     /**
@@ -257,13 +277,20 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance
 
             // Lesser the significance of hold in the first FULL_HOLD_FADE_OUT_TIME ticks
             // Basically fade in the fade out
-            if ((phase == Phase.HOLD) && (fhft != 0)) {
-                if (overallTimeAlive < fhft) {
-                    fadeOutMultiplier = 1 / ((overallTimeAlive + 1) / fhft);
-                }
+            if (overallTimeAlive < fhft) {
+                fadeOutMultiplier = (phase == Phase.HOLD)
+                    ? Math.max(1, fhft / (overallTimeAlive + 1) / QUICK_RELEASE_STRETCH)
+                    : (1 / QUICK_RELEASE_STRETCH);
             }
 
-            volume -= heldSoundContainer.releaseFadeOut() * fadeOutMultiplier;
+            float fadeOut = heldSoundContainer.releaseFadeOut() * fadeOutMultiplier;
+            if (dampened) {
+                // Same length as non-held notes, but never slower than a release that already began
+                final float dampenFadeOut = startVolume / (NoteSoundInstance.FADE_TIME * 20);
+                fadeOut = releasedBeforeDampen ? Math.max(fadeOut, dampenFadeOut) : dampenFadeOut;
+            }
+
+            volume -= fadeOut;
             if (volume <= 0) {
                 stopHeld();
                 return;
@@ -340,6 +367,10 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance
             overallTimeAlive, released
         );
         next.addMergedInitiators(mergedInitiators);
+        next.dampened = dampened;
+        next.releasedBeforeDampen = releasedBeforeDampen;
+        if (released)
+            HeldNoteSounds.addFading(next);
         next.queueAndAddInstance();
     }
 
@@ -389,6 +420,7 @@ public class HeldNoteSoundInstance extends AbstractTickableSoundInstance
     public void stopHeld() {
         stop();
         removeSoundInstance();
+        HeldNoteSounds.removeFading(this);
     }
 
     private void spawnNoteParticle() {
