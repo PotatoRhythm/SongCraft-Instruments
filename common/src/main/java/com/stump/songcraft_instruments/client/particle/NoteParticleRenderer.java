@@ -34,11 +34,22 @@ public final class NoteParticleRenderer {
     }
 
     /**
-     * Forgets the particles removed by the engine, or left behind when it was cleared (e.g. on changing dimension).
-     * <p>Called every tick too, as nothing is rendered after leaving a world: the particles would keep it in memory
-     * while the next one loads.</p>
+     * Called at the end of every tick of the client, as nothing is rendered after leaving a world: the particles
+     * would keep it in memory while the next one loads.
+     * <p>Also forgets the particles the engine dropped without removing them, as it does when resources are reloaded:
+     * never ticked again, they would stay in place forever.</p>
      */
-    public static void removeGone() {
+    public static void onClientTick() {
+        removeGone();
+        // The engine doesn't tick particles while the game is paused
+        if (!Minecraft.getInstance().isPaused())
+            PARTICLES.removeIf(CustomNoteParticle::isDroppedByEngine);
+    }
+
+    /**
+     * Forgets the particles removed by the engine, or left behind in another level (e.g. on changing dimension)
+     */
+    private static void removeGone() {
         final Level level = Minecraft.getInstance().level;
         PARTICLES.removeIf((particle) -> !particle.isAlive() || (particle.getLevel() != level));
     }

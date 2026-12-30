@@ -9,7 +9,7 @@ import com.stump.songcraft_instruments.client.gui.instrument.partial.layout.Layo
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The Steel Drum's note grid, for the hang drums, hand pans and other tuned percussion.
+ * The Steel Drum's note grid, for the hang drums and hand pans.
  */
 public class SteelDrumScreen extends LayoutGridInstrumentScreen {
     public static final ResourceLocation INSTRUMENT_ID = new ResourceLocation(SCInstrumentMod.MODID, "steel_drum");

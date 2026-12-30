@@ -7,7 +7,11 @@ import net.minecraft.client.particle.TextureSheetParticle;
 
 public class CustomNoteParticle extends TextureSheetParticle {
 
+    /** How many ticks in a row the particle engine may miss before it's taken to have dropped the particle */
+    private static final int MAX_MISSED_TICKS = 3;
+
     private final SpriteSet sprites;
+    private int missedTicks;
 
     /**
      * dx = RGB (0xRRGGBB)
@@ -48,8 +52,17 @@ public class CustomNoteParticle extends TextureSheetParticle {
         return level;
     }
 
+    /**
+     * Counts a tick of the client, undone by the particle engine ticking the particle.
+     * @return Whether the engine no longer ticks the particle: it drops particles without removing them
+     */
+    boolean isDroppedByEngine() {
+        return ++missedTicks > MAX_MISSED_TICKS;
+    }
+
     @Override
     public void tick() {
+        missedTicks = 0;
         super.tick();
         this.setSpriteFromAge(sprites);
     }

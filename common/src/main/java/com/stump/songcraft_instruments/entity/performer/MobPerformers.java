@@ -205,7 +205,7 @@ public abstract class MobPerformers {
             held(SCSounds.FF14_DOUBLE_BASS));
         put(map, ModItems.STEEL_DRUM,
             notes(SCSounds.HEARTOPIA_HANG), notes(SCSounds.SKY_HANDPAN), notes(SCSounds.SKY_TRIUMPH_HANDPAN),
-            notes(SCSounds.WWM_7), notes(SCSounds.FF14_TIMPANI));
+            notes(SCSounds.WWM_7));
         put(map, ModItems.CONCERTINA,
             held(SCSounds.HEARTOPIA_CONCERTINA), held(SCSounds.SKY_HARMONICA), held(SCSounds.HEARTOPIA_BAGPIPES));
         put(map, ModItems.FLUTE,
@@ -219,7 +219,9 @@ public abstract class MobPerformers {
             notes(SCSounds.HEARTOPIA_CAJON), notes(SCSounds.HEARTOPIA_CONGA_BONGOS), notes(SCSounds.FF14_BONGO),
             notes(SCSounds.SKY_DRUM), notes(SCSounds.SKY_DUNDUN), notes(SCSounds.SKY_FORTUNE_DRUM),
             notes(SCSounds.FF14_MARCHING_DRUMS), notes(SCSounds.FF14_DRUM_KIT), notes(SCSounds.GW2_FRAME_DRUM),
-            notes(SCSounds.SKY_TR_909), notes(SCSounds.SKY_DANCE), notes(SCSounds.SKY_CYMBALS));
+            notes(SCSounds.SKY_TR_909), notes(SCSounds.SKY_DANCE), notes(SCSounds.SKY_CYMBALS),
+            // Last, since mobs save their sound type by its place in this list
+            notes(SCSounds.FF14_TIMPANI));
         put(map, ModItems.KALIMBA,
             notes(SCSounds.HEARTOPIA_KALIMBA), notes(SCSounds.SKY_KALIMBA), notes(SCSounds.SKY_XYLOPHONE));
         put(map, ModItems.OCARINA,

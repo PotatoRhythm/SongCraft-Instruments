@@ -30,6 +30,7 @@ public enum DrumSoundType implements LayoutSoundType {
     FF14_MARCHING_DRUMS(3, () -> new SoundOption(SCSounds.FF14_MARCHING_DRUMS)),
     FF14_DRUM_KIT(LayoutSoundType.PADS, () -> new SoundOption(SCSounds.FF14_DRUM_KIT),
         BASS, BASS, SLAP, SLAP, TONE, TONE, METAL, METAL),
+    FF14_TIMPANI(3, () -> new SoundOption(SCSounds.FF14_TIMPANI)),
     GW2_FRAME_DRUM(LayoutSoundType.PADS, () -> new SoundOption(SCSounds.GW2_FRAME_DRUM),
         SLAP, BASS, BASS, BASS, SLAP, TONE, TONE, TONE, TONE, TONE),
     SKY_TR_909(LayoutSoundType.PADS, () -> new SoundOption(SCSounds.SKY_TR_909),

@@ -12,7 +12,7 @@ import com.stump.songcraft_instruments.client.gui.instrument.partial.layout.Layo
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The Drum's note grid, for the Marching Drums (FF).
+ * The Drum's note grid, for the Marching Drums (FF) and Timpani (FF).
  * Its other drums and cymbals are played on pads: choosing one switches over to them.
  */
 public class DrumScreen extends LayoutGridInstrumentScreen {

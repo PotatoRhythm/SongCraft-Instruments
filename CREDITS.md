@@ -146,7 +146,6 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 - **Hang Drum (Hato)** — See [Heartopia](#heartopia) under Game Sounds.
 - **Hand Pan (Sky)**, **Triumph Hand Pan (Sky)** — See [Sky](#sky) under Game Sounds.
 - **Hang Drum (WWM)** — See [Where Winds Meet](#where-winds-meet) under Game Sounds.
-- **Timpani (FF)** — See [Final Fantasy XIV](#final-fantasy-xiv) under Game Sounds.
 
 ### Concertina
 
@@ -175,7 +174,7 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 - **Cajon (Hato)**, **Conga & Bongos (Hato)** — See [Heartopia](#heartopia) under Game Sounds.
 - **Bongo (FF)** — See [Final Fantasy XIV](#final-fantasy-xiv) under Game Sounds.
 - **Drum (Sky)**, **DunDun (Sky)**, **Fortune Drum (Sky)** — See [Sky](#sky) under Game Sounds.
-- **Marching Drums (FF)**, **Drum Kit (FF)** — See [Final Fantasy XIV](#final-fantasy-xiv) under Game Sounds.
+- **Marching Drums (FF)**, **Drum Kit (FF)**, **Timpani (FF)** — See [Final Fantasy XIV](#final-fantasy-xiv) under Game Sounds.
 - **TR-909 (Sky)**, **Dance (Sky)**, **Cymbals (Sky)** — See [Sky](#sky) under Game Sounds.
 
 ### Kalimba
@@ -312,10 +311,9 @@ SongCraft Instruments' code is also licensed under [GPL-3.0](https://www.gnu.org
 - Harp — Harp (FF14)
 - Cello — Cello (FF)
 - Double Bass — Double Bass (FF)
-- Steel Drum — Timpani (FF)
 - Flute — Flute (FF), Fife (FF), Oboe (FF), Clarinet (FF)
 - Xiao — Panpipes (FF), Horn (FF)
-- Drum — Bongo (FF), Marching Drums (FF), Drum Kit (FF)
+- Drum — Bongo (FF), Marching Drums (FF), Drum Kit (FF), Timpani (FF)
 
 ### Where Winds Meet
 

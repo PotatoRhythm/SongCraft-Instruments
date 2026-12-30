@@ -81,13 +81,19 @@ In `songcraft_instruments-server.toml`. On Forge and NeoForge, it's in the world
 - `import_daily_limit_kb` (default `10240`) — How much new record data each player can import per 24 hours. Operators are exempt. -1 for no limit
 - `looper_per_player` (default `10`) — The most loopers one player can have placed. Operators are exempt. -1 for no limit
 
+## Requirements
+- Minecraft 1.20.1 on Forge, NeoForge or Fabric. NeoForge uses the Forge jar
+- [GeckoLib](https://modrinth.com/mod/geckolib) 4.4 or newer
+- On Fabric, also [Fabric API](https://modrinth.com/mod/fabric-api)
+
 ## Build / Run
-- Compatible with Minecraft 1.20.1 on Forge, NeoForge and Fabric. NeoForge uses the Forge jar
-- Requires [GeckoLib](https://modrinth.com/mod/geckolib) 4.4 or newer, and on Fabric also [Fabric API](https://modrinth.com/mod/fabric-api)
-- Use Gradle wrapper: `./gradlew build`. The jars are made in `forge/build/libs` and `fabric/build/libs`
-- To start the game: `./gradlew :forge:runClient` or `./gradlew :fabric:runClient`
-- The code and resources are in three modules: `common` has everything the loaders share, while `forge` and `fabric` have what each of them needs of its own
-- In `common`, only the client loads what's in the `client` package. Everything outside of it also runs on servers, so it can't use any client classes. `./gradlew build` checks this
+Run these from the project's folder:
+
+| | Forge / NeoForge | Fabric |
+|---|---|---|
+| **Build the jars** | `./gradlew build` | `./gradlew build` |
+| **Find the jar in** | `forge/build/libs` | `fabric/build/libs` |
+| **Start the game** | `./gradlew :forge:runClient` | `./gradlew :fabric:runClient` |
 
 ## Credits
 - Original [Genshin Instruments](https://github.com/StavWasPlayZ/Genshin-Instruments) mod by StavWasPlayZ

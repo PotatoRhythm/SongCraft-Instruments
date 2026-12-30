@@ -723,7 +723,8 @@ public final class AllayBand {
     /**
      * @return The sound type of the instrument to play the track with: the current one if it can,
      * or else the first that has all of the track's hits, or else the first that can; null if none can.
-     * Drums play along with the rest of their kit.
+     * Drums play along with the rest of their kit, and don't turn to a melody just because one of their sound types
+     * could play it (see {@link #strays}).
      */
     private static @Nullable Choice choose(final MobInstrument instrument, final int current, final Track track) {
         final List<SoundSet> soundSets = instrument.soundSets();
@@ -734,9 +735,19 @@ public final class AllayBand {
         for (final boolean exactOnly : new boolean[] {true, false})
             for (int i = 0; i < soundSets.size(); i++)
                 for (final List<SoundSet> kit : kitsOf(instrument, i))
-                    if (canPlay(kit, track, exactOnly))
+                    if (canPlay(kit, track, exactOnly) && !strays(instrument, soundSets.get(i), track))
                         return new Choice(i, kit);
         return null;
+    }
+
+    /**
+     * @return Whether turning to the given sound type for the track would have a drum play a melody it wasn't recorded with.
+     * The Drum's Timpani is pitched: allays only play other melodies with it if it's the sound type they already play.
+     */
+    private static boolean strays(final MobInstrument instrument, final SoundSet sounds, final Track track) {
+        return (track.kind() == Kind.PITCHED)
+            && (BandSounds.kind(instrument.soundSets().get(0).location()) == Kind.DRUM)
+            && !track.soundTypes().contains(sounds.location().toString());
     }
 
     /**

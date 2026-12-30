@@ -94,7 +94,7 @@ public final class ClientHooks {
         LooperOverlayInjector.onClientTick();
         NoteDancingParrots.onClientTick();
         NoteSoundInstances.onClientTick();
-        NoteParticleRenderer.removeGone();
+        NoteParticleRenderer.onClientTick();
     }
 
     /** At the start of every frame */
