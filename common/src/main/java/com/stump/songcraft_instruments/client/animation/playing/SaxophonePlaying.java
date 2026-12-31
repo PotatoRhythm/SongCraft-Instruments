@@ -13,6 +13,7 @@ import com.stump.songcraft_instruments.item.ModItems;
 import com.stump.songcraft_instruments.networking.packet.instrument.util.HeldSoundPhase;
 import com.stump.songcraft_instruments.sound.held.HeldNoteSound;
 import com.stump.songcraft_instruments.util.DampedSpring;
+import com.stump.songcraft_instruments.util.NaturalNotes;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -87,8 +88,6 @@ public class SaxophonePlaying {
     /** How long players keep moving after their last note ends */
     private static final double KEEP_MOVING_TIME = 0.75;
 
-    /** The semitones of the 7 natural notes of an octave, as laid out on a note grid row */
-    private static final int[] NATURAL_NOTE_PITCHES = {0, 2, 4, 5, 7, 9, 11};
     /** The semitones a saxophone's note grid spans when its voice can't be told */
     private static final int DEFAULT_GRID_SEMITONES = 3 * 12;
 
@@ -151,7 +150,7 @@ public class SaxophonePlaying {
             final HeldNoteSound[] sounds = type.getSoundArr().get().getHeldSounds();
 
             if ((sounds != null) && (sounds.length > 0) && sounds[0].baseSoundLocation().equals(sound.baseSoundLocation()))
-                return sounds.length / NATURAL_NOTE_PITCHES.length * 12;
+                return sounds.length / NaturalNotes.COUNT * 12;
         }
 
         return DEFAULT_GRID_SEMITONES;
@@ -160,9 +159,7 @@ public class SaxophonePlaying {
     private static void startNote(final Playing playing, final InstrumentPlayedEvent<?> event, final int soundIndex,
                                   final int gridSemitones) {
         final double now = now();
-        final int row = soundIndex / NATURAL_NOTE_PITCHES.length;
-        final int semitone = row * 12 + NATURAL_NOTE_PITCHES[soundIndex % NATURAL_NOTE_PITCHES.length]
-            + event.soundMeta().pitch();
+        final int semitone = NaturalNotes.semitoneOf(soundIndex) + event.soundMeta().pitch();
 
         // Bring the motion up to the note first, so that it starts from where the player is now
         update(playing, now);

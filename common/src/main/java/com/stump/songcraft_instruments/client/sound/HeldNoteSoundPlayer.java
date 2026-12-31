@@ -51,27 +51,17 @@ public abstract class HeldNoteSoundPlayer {
 
         final InitiatorID _initiatorID = InitiatorID.getEither(level, initiatorId, oInitiatorId);
 
-        if (initiatorId.isPresent()) {
-            final Entity initiator = level.getEntity(initiatorId.get());
+        // Null as well once the entity holding the note is gone, such as a mob that died mid-note
+        final @Nullable Entity initiator = initiatorId.map(level::getEntity).orElse(null);
 
-            // A note can be released after the entity holding it is gone, such as a mob that died mid-note
-            if (initiator != null)
-                ModEvents.post(
-                    new HeldNoteSoundPlayedEvent(initiator, note, meta, phase, _initiatorID)
-                );
-
-            final boolean serverAudioEnabled = ModClientConfigs.SERVER_AUDIO.get();
-            if (!serverAudioEnabled) {
-                // Do not play for oneself.
-                if (localPlayer.equals(initiator))
-                    return;
-            }
-        }
-
-        ModEvents.post(
-            new HeldNoteSoundPlayedEvent(level, note, meta, phase, _initiatorID)
+        ModEvents.post(initiator == null
+            ? new HeldNoteSoundPlayedEvent(level, note, meta, phase, _initiatorID)
+            : new HeldNoteSoundPlayedEvent(initiator, note, meta, phase, _initiatorID)
         );
 
+        // Do not play for oneself
+        if (!ModClientConfigs.SERVER_AUDIO.get() && localPlayer.equals(initiator))
+            return;
 
         switch (phase) {
             case ATTACK -> attack(note, _initiatorID, meta);

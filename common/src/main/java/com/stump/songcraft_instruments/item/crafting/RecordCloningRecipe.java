@@ -82,10 +82,6 @@ public class RecordCloningRecipe extends CustomRecipe {
                     return Optional.empty();
 
                 burnedRecord = stack;
-
-                if (!writableRecord.isEmpty()) {
-                    return Optional.of(new ItemStack[] {writableRecord, burnedRecord});
-                }
             } else {
                 // Only other item must be a writable record
                 // Only one record may be present
@@ -93,14 +89,13 @@ public class RecordCloningRecipe extends CustomRecipe {
                     return Optional.empty();
 
                 writableRecord = stack;
-
-                if (!burnedRecord.isEmpty()) {
-                    return Optional.of(new ItemStack[] {writableRecord, burnedRecord});
-                }
             }
         }
 
-        return Optional.empty();
+        // Only once the whole grid was checked, for nothing else in it to be used up
+        return (writableRecord.isEmpty() || burnedRecord.isEmpty())
+            ? Optional.empty()
+            : Optional.of(new ItemStack[] {writableRecord, burnedRecord});
     }
 
 

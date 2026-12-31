@@ -24,7 +24,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -114,7 +116,8 @@ public class KeyboardStandBlock extends AbstractInstrumentBlock implements Simpl
 
         ItemStack stack = player.getItemInHand(hand);
 
-        InteractionResult dyeResult = tryApplyDye(level, pos, player, hand);
+        // An empty stand has nothing to dye
+        InteractionResult dyeResult = state.getValue(HAS_KEYBOARD) ? tryApplyDye(level, pos, player, hand) : null;
 
         if (dyeResult != null)
             return dyeResult;
@@ -131,6 +134,8 @@ public class KeyboardStandBlock extends AbstractInstrumentBlock implements Simpl
                     } else {
                         stand.setDyeColor(KeyboardBlockEntity.DEFAULT_DYE_COLOR);
                     }
+                    stand.setCustomName(stack.hasCustomHoverName() ? stack.getHoverName() : null);
+
                     // Face the player placing the keyboard, along the stand's front or back only
                     final Direction front = state.getValue(FACING);
                     final Vec3 toPlayer = player.position().subtract(Vec3.atCenterOf(pos));
@@ -186,6 +191,8 @@ public class KeyboardStandBlock extends AbstractInstrumentBlock implements Simpl
                 if (!level.isClientSide && be != null) {
                     LooperUtil.disconnectBlockInstrument(level, be);
                     SpeakerUtil.unpairAll(level, be);
+                    if (be instanceof KeyboardStandBlockEntity stand)
+                        stand.setCustomName(null);
                 }
 
                 level.setBlock(pos, state.setValue(HAS_KEYBOARD, false), 3);
@@ -205,6 +212,8 @@ public class KeyboardStandBlock extends AbstractInstrumentBlock implements Simpl
 
         if (be instanceof KeyboardStandBlockEntity stand) {
             keyboard.getOrCreateTag().putInt("DyeColor", stand.getDyeColor());
+            if (stand.hasCustomName())
+                keyboard.setHoverName(stand.getCustomName());
         }
 
         Block.popResource(level, pos, keyboard);
@@ -243,6 +252,16 @@ public class KeyboardStandBlock extends AbstractInstrumentBlock implements Simpl
         return defaultBlockState()
             .setValue(FACING, pContext.getHorizontalDirection().getOpposite())
             .setValue(WATERLOGGED, pContext.getLevel().getFluidState(pContext.getClickedPos()).getType() == Fluids.WATER);
+    }
+
+    // Keep facing the right way when structures are rotated or mirrored
+    @Override
+    public BlockState rotate(BlockState pState, Rotation pRotation) {
+        return pState.setValue(FACING, pRotation.rotate(pState.getValue(FACING)));
+    }
+    @Override
+    public BlockState mirror(BlockState pState, Mirror pMirror) {
+        return pState.rotate(pMirror.getRotation(pState.getValue(FACING)));
     }
 
     @Override

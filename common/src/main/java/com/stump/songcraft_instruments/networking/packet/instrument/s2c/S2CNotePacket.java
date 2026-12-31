@@ -55,6 +55,13 @@ public abstract class S2CNotePacket<T> implements IModPacket {
         meta.write(buf);
     }
 
+    /**
+     * @return Whether the packet starts a note, rather than ends one
+     */
+    public boolean startsNote() {
+        return true;
+    }
+
     protected abstract T readSound(FriendlyByteBuf buf);
     protected abstract void writeSound(FriendlyByteBuf buf);
 }

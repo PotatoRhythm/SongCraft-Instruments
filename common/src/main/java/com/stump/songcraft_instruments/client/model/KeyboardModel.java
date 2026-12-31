@@ -1,26 +1,12 @@
 package com.stump.songcraft_instruments.client.model;
 
-import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.block.blockentity.KeyboardBlockEntity;
-import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.model.GeoModel;
 
-public class KeyboardModel extends GeoModel<KeyboardBlockEntity> {
+public class KeyboardModel extends InstrumentModel<KeyboardBlockEntity> {
 
-    @Override
-    public ResourceLocation getModelResource(KeyboardBlockEntity animatable) {
-        return new ResourceLocation(SCInstrumentMod.MODID, "geo/keyboard.geo.json");
-    }
-
-    @Override
-    public ResourceLocation getTextureResource(KeyboardBlockEntity animatable) {
-        return new ResourceLocation(SCInstrumentMod.MODID, "textures/block/keyboard.png");
-    }
-
-    @Override
-    public ResourceLocation getAnimationResource(KeyboardBlockEntity animatable) {
-        return new ResourceLocation(SCInstrumentMod.MODID, "animations/keyboard.animation.json");
+    public KeyboardModel() {
+        super("keyboard", "block");
     }
 
     @Override

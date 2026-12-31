@@ -44,7 +44,11 @@ public final class FabricClientPlatform implements IClientPlatform {
 
     @Override
     public void pushGuiLayer(final Screen screen) {
-        GuiLayers.push(screen);
+        // With no screen beneath it, the mouse is still the game's; only setScreen lets go of it
+        if (Minecraft.getInstance().screen == null)
+            Minecraft.getInstance().setScreen(screen);
+        else
+            GuiLayers.push(screen);
     }
     @Override
     public void popGuiLayer() {

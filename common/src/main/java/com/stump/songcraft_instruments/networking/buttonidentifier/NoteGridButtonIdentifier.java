@@ -2,6 +2,8 @@ package com.stump.songcraft_instruments.networking.buttonidentifier;
 
 import net.minecraft.network.FriendlyByteBuf;
 
+import java.util.Objects;
+
 public class NoteGridButtonIdentifier extends NoteButtonIdentifier {
 
     public final int column, row;
@@ -28,6 +30,11 @@ public class NoteGridButtonIdentifier extends NoteButtonIdentifier {
     }
     private boolean gridMatch(final NoteGridButtonIdentifier other) {
         return (column == other.column) && (row == other.row);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(column, row);
     }
 
 }

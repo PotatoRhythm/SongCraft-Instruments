@@ -1,6 +1,5 @@
 package com.stump.songcraft_instruments.networking.buttonidentifier;
 
-import com.mojang.logging.LogUtils;
 import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.function.Function;
@@ -28,6 +27,11 @@ public abstract class NoteButtonIdentifier {
             && matches(_other)
         );
     }
+    /**
+     * Must be the same for identifiers that {@link #matches match}
+     */
+    @Override
+    public abstract int hashCode();
 
     public static NoteButtonIdentifier readFromNetwork(FriendlyByteBuf buf) {
 
@@ -35,8 +39,8 @@ public abstract class NoteButtonIdentifier {
             return NoteButtonIdentifiers.getIdentifier(buf.readUtf())
                 .getDeclaredConstructor(FriendlyByteBuf.class).newInstance(buf);
         } catch (Exception e) {
-            LogUtils.getLogger().error("Error initializing button identifier", e);
-            return null;
+            // Logged along with the packet it is a part of, which can't be read without it
+            throw new IllegalArgumentException("Error initializing button identifier", e);
         }
     }
 
@@ -62,7 +66,10 @@ public abstract class NoteButtonIdentifier {
         @SuppressWarnings("unchecked")
         public static <T extends NoteButtonIdentifier> boolean forceMatch(NoteButtonIdentifier other,
                 Function<T, Boolean> matchFunction) {
-                    
+            // Not every button has an identifier
+            if (other == null)
+                return false;
+
             try {
                 return matchFunction.apply((T)other);
             } catch (ClassCastException e) {

@@ -27,4 +27,9 @@ public class DrumsetNoteIdentifier extends NoteButtonIdentifier {
     private boolean drumMatch(final DrumsetNoteIdentifier other) {
         return index == other.index;
     }
+
+    @Override
+    public int hashCode() {
+        return index;
+    }
 }

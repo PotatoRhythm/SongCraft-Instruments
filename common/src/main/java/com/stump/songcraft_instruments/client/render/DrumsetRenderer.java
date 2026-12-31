@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stump.songcraft_instruments.block.blockentity.DrumsetBlockEntity;
 import com.stump.songcraft_instruments.client.model.DrumsetAnimator;
-import com.stump.songcraft_instruments.client.model.DrumsetModel;
+import com.stump.songcraft_instruments.client.model.InstrumentModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -19,7 +19,7 @@ public class DrumsetRenderer extends AbstractDyeableBlockRenderer<DrumsetBlockEn
     private final DrumsetAnimator animator = new DrumsetAnimator();
 
     public DrumsetRenderer(BlockEntityRendererProvider.Context context) {
-        super(new DrumsetModel());
+        super(new InstrumentModel<>("drumset", "block"));
     }
 
     @Override

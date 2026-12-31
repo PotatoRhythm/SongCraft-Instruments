@@ -46,6 +46,11 @@ public class S2CHeldNoteSoundPacket extends S2CNotePacket<HeldNoteSound> {
     }
 
     @Override
+    public boolean startsNote() {
+        return phase == HeldSoundPhase.ATTACK;
+    }
+
+    @Override
     protected void writeSound(FriendlyByteBuf buf) {
         sound.writeToNetwork(buf);
     }

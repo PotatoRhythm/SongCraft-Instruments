@@ -81,7 +81,7 @@ public final class NoteParticleRenderer {
         for (final CustomNoteParticle particle : PARTICLES) {
             if (!frustum.isVisible(particle.getBoundingBox()))
                 continue;
-            particle.render(buffer, camera, partialTick);
+            particle.renderNote(buffer, camera, partialTick);
         }
 
         ParticleRenderType.PARTICLE_SHEET_OPAQUE.end(tesselator);

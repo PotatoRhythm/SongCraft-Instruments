@@ -108,7 +108,7 @@ public class LooperBoat extends Boat implements CarriedBlockVehicle, HasCustomIn
 
     @Override
     public Item getDropItem() {
-        return ModItems.LOOPER_BOATS.get(getVariant()).get();
+        return ModItems.getBoat(ModItems.LOOPER_BOATS, getVariant());
     }
 
     @Override

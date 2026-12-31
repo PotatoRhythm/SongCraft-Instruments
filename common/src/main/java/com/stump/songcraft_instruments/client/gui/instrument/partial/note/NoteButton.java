@@ -420,8 +420,12 @@ public abstract class NoteButton extends AbstractButton {
     public boolean equals(Object obj) {
         return (this == obj) || (
             (obj instanceof NoteButton btn)
-            && getIdentifier().matches(btn.getIdentifier())
+            && (getIdentifier() != null) && getIdentifier().matches(btn.getIdentifier())
         );
+    }
+    @Override
+    public int hashCode() {
+        return (getIdentifier() == null) ? super.hashCode() : getIdentifier().hashCode();
     }
 
 }

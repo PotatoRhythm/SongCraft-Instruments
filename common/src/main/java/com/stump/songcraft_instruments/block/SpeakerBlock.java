@@ -72,8 +72,11 @@ public class SpeakerBlock extends Block implements EntityBlock {
     @Override
     public void setPlacedBy(Level pLevel, BlockPos pPos, BlockState pState, @Nullable LivingEntity pPlacer, ItemStack pStack) {
         super.setPlacedBy(pLevel, pPos, pState, pPlacer, pStack);
-        if (!pLevel.isClientSide && pLevel.getBlockEntity(pPos) instanceof SpeakerBlockEntity sbe)
+        if (!pLevel.isClientSide && pLevel.getBlockEntity(pPos) instanceof SpeakerBlockEntity sbe) {
             sbe.speaker().resetPairings();
+            if (pStack.hasCustomHoverName())
+                sbe.setCustomName(pStack.getHoverName());
+        }
     }
 
     @Override

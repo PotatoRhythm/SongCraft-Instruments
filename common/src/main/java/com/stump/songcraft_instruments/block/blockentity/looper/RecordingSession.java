@@ -447,6 +447,7 @@ public class RecordingSession {
         if (synced == null || !synced.getBlockState().getValue(LooperBlock.PLAYING))
             return;
 
+        synced.playback().stopAndClearHeldSounds();
         synced.setTicks(0);
         synced.getLevel().setBlockAndUpdate(synced.getBlockPos(), synced.setPlaying(false, synced.getBlockState()));
     }

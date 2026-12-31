@@ -4,11 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.stump.songcraft_instruments.capability.InstrumentOpenProvider;
 import com.stump.songcraft_instruments.client.animation.PlayerAnimations;
 import com.stump.songcraft_instruments.client.animation.PlayerRender;
+import com.stump.songcraft_instruments.client.animation.pose.ArmPoses;
 import com.stump.songcraft_instruments.client.animation.pose.ModArmPose;
 import com.stump.songcraft_instruments.client.gui.instrument.gw2bass.Gw2BassScreen;
 import com.stump.songcraft_instruments.event.NoteSoundPlayedEvent;
 import com.stump.songcraft_instruments.item.ModItems;
-import net.minecraft.client.Minecraft;
+import com.stump.songcraft_instruments.util.NaturalNotes;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -131,8 +132,6 @@ public class Gw2BassPlaying {
     /** How long players keep grooving after their last note */
     private static final double KEEP_GROOVING_TIME = 3.2;
 
-    /** The semitones of the 7 natural notes of an octave, as laid out on a note grid row */
-    private static final int[] NATURAL_NOTE_PITCHES = {0, 2, 4, 5, 7, 9, 11};
     /** The semitones the bass's note grid spans */
     private static final int GRID_SEMITONES = 2 * 12;
 
@@ -198,9 +197,7 @@ public class Gw2BassPlaying {
             followRhythm(playing, sinceLastNote);
         playing.lastNoteAt = now;
 
-        final int index = event.sound().index;
-        final int semitone = index / NATURAL_NOTE_PITCHES.length * 12
-            + NATURAL_NOTE_PITCHES[index % NATURAL_NOTE_PITCHES.length] + event.soundMeta().pitch();
+        final int semitone = NaturalNotes.semitoneOf(event.sound().index) + event.soundMeta().pitch();
 
         playing.fretFrom = playing.fret;
         playing.fretTo = Mth.clamp(semitone / (GRID_SEMITONES - 1f), 0, 1);
@@ -351,9 +348,7 @@ public class Gw2BassPlaying {
         posedEntity = entity;
 
         // Vanilla sways both arms gently once they're posed, which would rock the bass into the fretting hand
-        final float age = entity.tickCount + Minecraft.getInstance().getFrameTime();
-        cancelIdleSway(model.rightArm, age, 1);
-        cancelIdleSway(model.leftArm, age, -1);
+        ArmPoses.cancelIdleSway(model, entity);
 
         if (playing == null)
             return;
@@ -366,16 +361,6 @@ public class Gw2BassPlaying {
         // The roll is set rather than added onto, as nothing resets it between frames
         model.head.zRot = -towardsNeck * HEAD_TILT * playing.engaged;
         COCK.rolled(model);
-    }
-
-    /**
-     * Takes away ahead of time the idle sway vanilla adds onto a posed arm
-     * (see {@link net.minecraft.client.model.AnimationUtils#bobModelPart}), so that the arm ends up where it was posed
-     * @param side 1 for the right arm, -1 for the left
-     */
-    private static void cancelIdleSway(final ModelPart arm, final float age, final float side) {
-        arm.zRot -= side * (Mth.cos(age * 0.09f) * 0.05f + 0.05f);
-        arm.xRot -= side * Mth.sin(age * 0.067f) * 0.05f;
     }
 
     /**

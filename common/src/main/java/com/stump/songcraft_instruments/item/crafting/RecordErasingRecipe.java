@@ -45,7 +45,8 @@ public class RecordErasingRecipe extends CustomRecipe {
             ItemStack stack = container.getItem(i);
 
             if (stack.is(Items.SPONGE)) {
-                remainingItems.set(i, stack.copy());
+                // Only one sponge of the stack is taken by crafting
+                remainingItems.set(i, stack.copyWithCount(1));
             }
         }
 

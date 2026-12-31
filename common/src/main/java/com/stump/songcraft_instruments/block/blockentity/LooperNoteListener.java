@@ -77,11 +77,15 @@ public class LooperNoteListener {
         if (!looperBE.isWritable() || looperBE.writer().isCapped(level))
             return Optional.empty();
 
-        // Out of range participants remain in the session, but are not recorded.
-        // Except for the end of a note they started within range, or it would never end on the record
-        final boolean endsRecordedNote = (released != null) && looperBE.writer().isHolding(released);
-        if (!looperBE.session().isInRecordRange(player) && !endsRecordedNote)
+        if (released != null) {
+            // Only the end of a recorded note is recorded: that of one started before the recording must not start it.
+            // It is even when out of range by then, or the note would never end on the record
+            if (!looperBE.writer().isHolding(released))
+                return Optional.empty();
+        } else if (!looperBE.session().isInRecordRange(player)) {
+            // Out of range participants remain in the session, but are not recorded
             return Optional.empty();
+        }
 
         return looperBE.session().acceptGroupNote() ? groupLooper : Optional.empty();
     }

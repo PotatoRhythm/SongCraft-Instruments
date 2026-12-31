@@ -380,6 +380,10 @@ public class LooperOverlayInjector {
     }
 
     public static void onKeyboardPress(final int keyCode, final int scanCode) {
+        // Only on the instrument itself, not while typing in the chat or on another screen over it
+        if (screen == null || Minecraft.getInstance().screen != screen)
+            return;
+
         if (InstrumentKeyMappings.RECORD.get().matches(keyCode, scanCode)) {
 
             if (recordBtn != null) {
@@ -396,6 +400,8 @@ public class LooperOverlayInjector {
 
         isRecording = false;
         LooperOverlayInjector.screen = null;
+        recordBtn = null;
+        restartBtn = null;
         // Keep the group session's state, to be shown on the next instrument opened
         if (groupLooperPos == null) {
             connections = List.of();

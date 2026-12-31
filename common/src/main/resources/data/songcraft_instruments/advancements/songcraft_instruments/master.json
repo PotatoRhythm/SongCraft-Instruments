@@ -27,7 +27,8 @@
                     {"items": ["songcraft_instruments:floral_zither"]},
                     {"items": ["songcraft_instruments:glorious_drum"]},
                     {"items": ["songcraft_instruments:ukulele"]},
-                    {"items": ["songcraft_instruments:djem_djem_drum"]}
+                    {"items": ["songcraft_instruments:djem_djem_drum"]},
+                    {"items": ["songcraft_instruments:nightwind_horn"]}
                 ]
             }
         }

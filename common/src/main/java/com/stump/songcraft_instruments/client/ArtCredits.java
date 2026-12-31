@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -27,7 +28,7 @@ public class ArtCredits {
         MODEL, SPRITE;
 
         String translationKey() {
-            return "tooltip." + SCInstrumentMod.MODID + ".credit." + name().toLowerCase();
+            return "tooltip." + SCInstrumentMod.MODID + ".credit." + name().toLowerCase(Locale.ROOT);
         }
     }
 

@@ -9,6 +9,7 @@ import com.stump.songcraft_instruments.client.midi.MidiOverflowResult;
 import com.stump.songcraft_instruments.client.midi.PressedMIDINote;
 import com.stump.songcraft_instruments.sound.NoteSound;
 import com.stump.songcraft_instruments.util.LabelUtil;
+import com.stump.songcraft_instruments.util.NaturalNotes;
 import org.jetbrains.annotations.Nullable;
 
 public class GridInstrumentMidiReceiver extends InstrumentMidiReceiver {
@@ -207,13 +208,9 @@ public class GridInstrumentMidiReceiver extends InstrumentMidiReceiver {
     }
 
     private int getSampleChromaticPitch(int index) {
-        final int[] naturalNotePitches = {
-                0, 2, 4, 5, 7, 9, 11
-        };
-
         final int column = index % gridInstrument().columns();
         final int row = index / gridInstrument().columns() - gridInstrument().getLowerSampleRows();
 
-        return row * 12 + naturalNotePitches[column];
+        return row * 12 + NaturalNotes.semitoneOf(column);
     }
 }

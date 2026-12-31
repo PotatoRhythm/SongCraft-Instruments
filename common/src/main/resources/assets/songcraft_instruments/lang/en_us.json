@@ -563,7 +563,6 @@
     "songcraft_instruments.advancements.main.japanese.description": "Play on all Asian instruments",
 
 
-    "commands.songcraft_instruments.screcord.failed.not_holding": "Hold a record in your main hand or off hand",
     "commands.songcraft_instruments.screcord.failed.not_burned": "The held record is empty",
     "commands.songcraft_instruments.screcord.failed.not_empty": "Hold an Empty Record to import onto",
     "commands.songcraft_instruments.screcord.failed.missing": "The held record's recording isn't in this world",
@@ -591,7 +590,7 @@
     "commands.songcraft_instruments.screcord.files.header": "Your record files (in %s):",
     "commands.songcraft_instruments.screcord.files.none": "You have no record files in %s",
     "commands.songcraft_instruments.screcord.cleanup.none": "Every recording has been seen in the last %s days",
-    "commands.songcraft_instruments.screcord.cleanup.preview": "%s recordings (%s KB) have not been seen in %s days. Run /screcord cleanup %s confirm to delete them",
+    "commands.songcraft_instruments.screcord.cleanup.preview": "%s recordings (%s KB) have not been seen in %s days. Records that mods keep in files of their own, like in some backpacks and storage networks, can't be checked. Run /screcord cleanup %s confirm to delete them",
     "commands.songcraft_instruments.screcord.cleanup.done": "Deleted %s recordings (%s KB)",
     "commands.songcraft_instruments.screcord.stats": "This world has %s recordings using %s KB",
 

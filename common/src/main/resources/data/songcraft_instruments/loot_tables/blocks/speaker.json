@@ -12,7 +12,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "songcraft_instruments:speaker"
+          "name": "songcraft_instruments:speaker",
+          "functions": [
+            {
+              "function": "minecraft:copy_name",
+              "source": "block_entity"
+            }
+          ]
         }
       ],
       "rolls": 1.0

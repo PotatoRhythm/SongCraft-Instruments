@@ -12,7 +12,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "songcraft_instruments:looper"
+          "name": "songcraft_instruments:looper",
+          "functions": [
+            {
+              "function": "minecraft:copy_name",
+              "source": "block_entity"
+            }
+          ]
         }
       ],
       "rolls": 1.0

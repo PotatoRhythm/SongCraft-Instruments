@@ -60,7 +60,11 @@ public final class ForgeClientPlatform implements IClientPlatform {
 
     @Override
     public void pushGuiLayer(final Screen screen) {
-        Minecraft.getInstance().pushGuiLayer(screen);
+        // With no screen beneath it, the mouse is still the game's; only setScreen lets go of it
+        if (Minecraft.getInstance().screen == null)
+            Minecraft.getInstance().setScreen(screen);
+        else
+            Minecraft.getInstance().pushGuiLayer(screen);
     }
     @Override
     public void popGuiLayer() {

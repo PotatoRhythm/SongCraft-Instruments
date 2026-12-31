@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 
 public enum PipaSoundType implements LayoutSoundType {
     REGULAR(3, () -> new SoundOption(SCSounds.PIPA_REGULAR)),
-    TREMOLO(3, () -> new SoundOption(SCSounds.PIPA_TERMOLO)),
+    TREMOLO(3, () -> new SoundOption(SCSounds.PIPA_TREMOLO)),
     SKY_PIPA(2, () -> new SoundOption(SCSounds.SKY_PIPA)),
     WWM_PIPA(3, () -> new SoundOption(SCSounds.WWM_3));
 

@@ -6,10 +6,13 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -21,13 +24,16 @@ import java.util.function.Consumer;
  * Notes when records are seen, so that {@code /screcord cleanup} only deletes recordings nobody has come across in a while.
  * <p>
  * A record is seen when it is in a loaded looper, in an online player's inventory or ender chest (including inside
- * shulker boxes and backpacks), in a block entity of a chunk loaded from disk, or held by an entity as it is loaded.
+ * shulker boxes and backpacks), in a block entity of a chunk loaded from disk, or held or carried by an entity as it is loaded.
  * Records left untouched in chunks nobody visits are not seen, nor are those of players who stay offline
- * (though cleanup checks offline players' saved inventories itself).
+ * (though cleanup checks offline players' saved inventories itself). Neither are those in items whose contents a mod
+ * keeps in files of its own, as some backpacks and storage networks do.
  */
 public final class RecordingSightings {
     private static final int PLAYER_SCAN_INTERVAL = 5 * 60 * 20;
     private static final int MAX_DEPTH = 64;
+    /** The first slot of a donkey's or llama's chest, as used by {@code /item}'s {@code horse.0} */
+    private static final int HORSE_CHEST_SLOT = 500;
 
     /**
      * Recordings seen off the server thread, as chunks may be read elsewhere
@@ -114,6 +120,16 @@ public final class RecordingSightings {
             container.getItemStacks().forEach((stack) -> findRecordings(stack, PENDING::add));
         } else if (entity instanceof LivingEntity living && !(entity instanceof ServerPlayer)) {
             living.getAllSlots().forEach((stack) -> findRecordings(stack, PENDING::add));
+
+            // What it carries: a donkey's or llama's chest, or an allay's or villager's own inventory
+            if (entity instanceof AbstractChestedHorse horse && horse.hasChest()) {
+                for (int i = 0; i < horse.getInventoryColumns() * 3; i++)
+                    findRecordings(horse.getSlot(HORSE_CHEST_SLOT + i).get(), PENDING::add);
+            } else if (entity instanceof InventoryCarrier carrier) {
+                final SimpleContainer inventory = carrier.getInventory();
+                for (int i = 0; i < inventory.getContainerSize(); i++)
+                    findRecordings(inventory.getItem(i), PENDING::add);
+            }
         }
     }
 }

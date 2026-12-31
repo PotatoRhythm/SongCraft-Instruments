@@ -144,6 +144,14 @@ public abstract class GridInstrumentScreen extends InstrumentScreen implements I
         return super.keyReleased(keyCode, scanCode, modifiers);
     }
 
+    @Override
+    protected void releaseNotes() {
+        // These keep track of their keys, which would otherwise count as still down on returning here
+        octaveController.releaseAll();
+        heartopiaController.releaseAll();
+        super.releaseNotes();
+    }
+
     /* ============================================================
      *  Note Buttons
      * ============================================================ */

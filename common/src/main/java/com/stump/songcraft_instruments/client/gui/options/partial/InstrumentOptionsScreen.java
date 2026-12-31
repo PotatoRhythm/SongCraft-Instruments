@@ -162,6 +162,8 @@ public abstract class InstrumentOptionsScreen extends AbstractInstrumentOptionsS
                 )
                 .width(getSmallButtonWidth())
                 .build();
+        // The editor needs a player, which there isn't in the config opened from the title screen
+        particleColorEditorBtn.active = (minecraft.player != null);
 
         rowHelper.addChild(particleColorEditorBtn);
 

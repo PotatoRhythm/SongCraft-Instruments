@@ -1,5 +1,7 @@
 package com.stump.songcraft_instruments.client.animation.parts;
 
+import com.stump.songcraft_instruments.util.NaturalNotes;
+
 /**
  * <p>Where a player's trombone slide is, as driven by the notes they play.</p>
  * Each note moves the slide to the position a real tenor trombone plays it in. The slide stays there
@@ -13,9 +15,6 @@ public class TromboneSlide {
     private static final int GRID_C_ABOVE_BB2 = 2;
     /** The furthest slide position, 7th, as semitones below the open note */
     private static final int LAST_POSITION = 6;
-
-    /** The semitones of the 7 natural notes of an octave, as laid out on a note grid row */
-    private static final int[] NATURAL_NOTE_PITCHES = {0, 2, 4, 5, 7, 9, 11};
 
     // All timings are in seconds
 
@@ -40,9 +39,7 @@ public class TromboneSlide {
      * @return How far out the slide plays the given note: 0 in 1st position and 1 in 7th
      */
     public static double extensionOf(final int soundIndex, final int pitch) {
-        final int row = soundIndex / NATURAL_NOTE_PITCHES.length;
-        final int column = soundIndex % NATURAL_NOTE_PITCHES.length;
-        final int aboveBb2 = GRID_C_ABOVE_BB2 + row * 12 + NATURAL_NOTE_PITCHES[column] + pitch;
+        final int aboveBb2 = GRID_C_ABOVE_BB2 + NaturalNotes.semitoneOf(soundIndex) + pitch;
 
         // Play each note on the nearest open note above it, pulling the slide out a semitone per position
         for (final int partial : PARTIALS) {

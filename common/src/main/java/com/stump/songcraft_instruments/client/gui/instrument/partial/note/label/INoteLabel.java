@@ -45,7 +45,7 @@ public interface INoteLabel {
         return Component.literal((symbol != null)
             ? symbol
             // Otherwise, the QWERTY key is the last letter of the key name
-            : String.valueOf(keyName.charAt(keyName.length() - 1)).toUpperCase()
+            : String.valueOf(keyName.charAt(keyName.length() - 1)).toUpperCase(Locale.ROOT)
         );
     }
 

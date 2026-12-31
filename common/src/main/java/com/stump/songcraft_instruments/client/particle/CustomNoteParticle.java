@@ -1,5 +1,7 @@
 package com.stump.songcraft_instruments.client.particle;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
@@ -65,6 +67,20 @@ public class CustomNoteParticle extends TextureSheetParticle {
         missedTicks = 0;
         super.tick();
         this.setSpriteFromAge(sprites);
+    }
+
+    /**
+     * Does nothing, as {@link NoteParticleRenderer} renders these with {@link #renderNote}.
+     * <p>The game itself never gets here ({@link #getRenderType}), but other mods may make the particle engine render
+     * every type of particle. Porting Lib does, which Create on Fabric includes: its buffer isn't started for this type,
+     * so rendering to it would crash the game.</p>
+     */
+    @Override
+    public void render(VertexConsumer buffer, Camera camera, float partialTick) {
+    }
+
+    void renderNote(VertexConsumer buffer, Camera camera, float partialTick) {
+        super.render(buffer, camera, partialTick);
     }
 
     /**

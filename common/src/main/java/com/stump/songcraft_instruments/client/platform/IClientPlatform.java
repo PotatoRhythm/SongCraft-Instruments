@@ -39,7 +39,7 @@ public interface IClientPlatform {
 
 
     /**
-     * Opens a screen over the current one, which stays open and is drawn beneath it
+     * Opens a screen over the current one, if there is one, which stays open and is drawn beneath it
      */
     void pushGuiLayer(Screen screen);
     /**

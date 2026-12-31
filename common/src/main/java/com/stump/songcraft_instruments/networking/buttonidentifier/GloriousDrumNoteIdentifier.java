@@ -2,6 +2,8 @@ package com.stump.songcraft_instruments.networking.buttonidentifier;
 
 import net.minecraft.network.FriendlyByteBuf;
 
+import java.util.Objects;
+
 public class GloriousDrumNoteIdentifier extends NoteButtonIdentifier {
 
     public final GloriousDrumButtonType noteType;
@@ -29,6 +31,11 @@ public class GloriousDrumNoteIdentifier extends NoteButtonIdentifier {
     }
     private boolean drumMatch(final GloriousDrumNoteIdentifier other) {
         return (noteType == other.noteType) && (isRight == other.isRight);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(noteType, isRight);
     }
 
     

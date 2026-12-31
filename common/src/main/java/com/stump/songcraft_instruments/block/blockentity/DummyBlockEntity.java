@@ -1,42 +1,18 @@
 package com.stump.songcraft_instruments.block.blockentity;
 
 import com.stump.songcraft_instruments.block.partial.InstrumentBlockEntity;
+import com.stump.songcraft_instruments.block.partial.MultiblockInstrumentBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * A part of a {@link MultiblockInstrumentBlock} other than its controller, which it finds by the instrument's layout
+ * (see {@link MultiblockInstrumentBlock#getController}). It keeps no position of it, which would point to the wrong place
+ * once the instrument is moved or copied.
+ */
 public class DummyBlockEntity extends InstrumentBlockEntity {
-
-    private BlockPos controllerPos;
 
     public DummyBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DUMMY.get(), pos, state);
-    }
-
-    public BlockPos getControllerPos() {
-        return controllerPos;
-    }
-
-    public void setControllerPos(BlockPos pos) {
-        controllerPos = pos;
-        setChanged();
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
-
-        if (controllerPos != null) {
-            tag.putLong("Controller", controllerPos.asLong());
-        }
-    }
-
-    @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
-
-        if (tag.contains("Controller")) {
-            controllerPos = BlockPos.of(tag.getLong("Controller"));
-        }
     }
 }

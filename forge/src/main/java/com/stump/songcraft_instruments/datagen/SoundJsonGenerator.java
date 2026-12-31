@@ -1,6 +1,7 @@
 package com.stump.songcraft_instruments.datagen;
 
 import com.stump.songcraft_instruments.sound.NoteSound;
+import com.stump.songcraft_instruments.util.NaturalNotes;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -228,90 +229,11 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
         add("glorious_drum_ka_stereo", definition().with(trimmedSound("songcraft_instruments:glorious_drum/ka.stereo", glorious_drum_V)));
 
 
-        float drumset_gw2_V = 0.664f;
-        addSoundVariants("drumset_bass", "songcraft_instruments:drumset_gw2/0", drumset_gw2_V, true);
-        addSoundVariants("drumset_bass2", "songcraft_instruments:drumset_gw2/0", drumset_gw2_V, true);
-        addSoundVariants("drumset_snare", "songcraft_instruments:drumset_gw2/1", drumset_gw2_V, true);
-        addSoundVariants("drumset_snare2", "songcraft_instruments:drumset_gw2/1", drumset_gw2_V, true);
-        addSoundVariants("drumset_cross_stick", "songcraft_instruments:drumset_gw2/2", drumset_gw2_V, true);
-        addSoundVariants("drumset_ghost", "songcraft_instruments:drumset_gw2/3", drumset_gw2_V, true);
-        addSoundVariants("drumset_ghost2", "songcraft_instruments:drumset_gw2/3", drumset_gw2_V, true);
-        addSoundVariants("drumset_high_tom", "songcraft_instruments:drumset_gw2/4", drumset_gw2_V, true);
-        addSoundVariants("drumset_mid_tom", "songcraft_instruments:drumset_gw2/5", drumset_gw2_V, true);
-        addSoundVariants("drumset_low_tom", "songcraft_instruments:drumset_gw2/6", drumset_gw2_V, true);
-        addSoundVariants("drumset_crash_cymbal", "songcraft_instruments:drumset_gw2/7", drumset_gw2_V, true);
-        addSoundVariants("drumset_ride_cymbal", "songcraft_instruments:drumset_gw2/8", drumset_gw2_V, true);
-        addSoundVariants("drumset_hi-hat_closed", "songcraft_instruments:drumset_gw2/9", drumset_gw2_V, true);
-        addSoundVariants("drumset_hi-hat_open", "songcraft_instruments:drumset_gw2/10", drumset_gw2_V, true);
-        addSoundVariants("drumset_hi-hat_foot", "songcraft_instruments:drumset_gw2/11", drumset_gw2_V, true);
-
-        float drumset_standard_V = 0.631f;
-        addSoundVariants("drumset_standard_bass", "songcraft_instruments:drumset_standard/0", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_bass2", "songcraft_instruments:drumset_standard/0", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_snare", "songcraft_instruments:drumset_standard/1", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_snare2", "songcraft_instruments:drumset_standard/1", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_cross_stick", "songcraft_instruments:drumset_standard/2", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_ghost", "songcraft_instruments:drumset_standard/3", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_ghost2", "songcraft_instruments:drumset_standard/3", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_high_tom", "songcraft_instruments:drumset_standard/4", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_mid_tom", "songcraft_instruments:drumset_standard/5", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_low_tom", "songcraft_instruments:drumset_standard/6", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_crash_cymbal", "songcraft_instruments:drumset_standard/7", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_ride_cymbal", "songcraft_instruments:drumset_standard/8", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_hi-hat_closed", "songcraft_instruments:drumset_standard/9", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_hi-hat_open", "songcraft_instruments:drumset_standard/10", drumset_standard_V, true);
-        addSoundVariants("drumset_standard_hi-hat_foot", "songcraft_instruments:drumset_standard/11", drumset_standard_V, true);
-
-        float drumset_power_V = 0.667f;
-        addSoundVariants("drumset_power_bass", "songcraft_instruments:drumset_power/0", drumset_power_V, true);
-        addSoundVariants("drumset_power_bass2", "songcraft_instruments:drumset_power/0", drumset_power_V, true);
-        addSoundVariants("drumset_power_snare", "songcraft_instruments:drumset_power/1", drumset_power_V, true);
-        addSoundVariants("drumset_power_snare2", "songcraft_instruments:drumset_power/1", drumset_power_V, true);
-        addSoundVariants("drumset_power_cross_stick", "songcraft_instruments:drumset_power/2", drumset_power_V, true);
-        addSoundVariants("drumset_power_ghost", "songcraft_instruments:drumset_power/3", drumset_power_V, true);
-        addSoundVariants("drumset_power_ghost2", "songcraft_instruments:drumset_power/3", drumset_power_V, true);
-        addSoundVariants("drumset_power_high_tom", "songcraft_instruments:drumset_power/4", drumset_power_V, true);
-        addSoundVariants("drumset_power_mid_tom", "songcraft_instruments:drumset_power/5", drumset_power_V, true);
-        addSoundVariants("drumset_power_low_tom", "songcraft_instruments:drumset_power/6", drumset_power_V, true);
-        addSoundVariants("drumset_power_crash_cymbal", "songcraft_instruments:drumset_power/7", drumset_power_V, true);
-        addSoundVariants("drumset_power_ride_cymbal", "songcraft_instruments:drumset_power/8", drumset_power_V, true);
-        addSoundVariants("drumset_power_hi-hat_closed", "songcraft_instruments:drumset_power/9", drumset_power_V, true);
-        addSoundVariants("drumset_power_hi-hat_open", "songcraft_instruments:drumset_power/10", drumset_power_V, true);
-        addSoundVariants("drumset_power_hi-hat_foot", "songcraft_instruments:drumset_power/11", drumset_power_V, true);
-
-        float drumset_orchestral_V = 0.625f;
-        addSoundVariants("drumset_orchestral_bass", "songcraft_instruments:drumset_orchestral/0", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_bass2", "songcraft_instruments:drumset_orchestral/0", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_snare", "songcraft_instruments:drumset_orchestral/1", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_snare2", "songcraft_instruments:drumset_orchestral/1", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_cross_stick", "songcraft_instruments:drumset_orchestral/2", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_ghost", "songcraft_instruments:drumset_orchestral/3", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_ghost2", "songcraft_instruments:drumset_orchestral/3", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_high_tom", "songcraft_instruments:drumset_orchestral/4", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_mid_tom", "songcraft_instruments:drumset_orchestral/5", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_low_tom", "songcraft_instruments:drumset_orchestral/6", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_crash_cymbal", "songcraft_instruments:drumset_orchestral/7", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_ride_cymbal", "songcraft_instruments:drumset_orchestral/8", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_hi-hat_closed", "songcraft_instruments:drumset_orchestral/9", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_hi-hat_open", "songcraft_instruments:drumset_orchestral/10", drumset_orchestral_V, true);
-        addSoundVariants("drumset_orchestral_hi-hat_foot", "songcraft_instruments:drumset_orchestral/11", drumset_orchestral_V, true);
-
-        float drumset_cozy_V = 0.864f;
-        addSoundVariants("drumset_cozy_bass", "songcraft_instruments:drumset_cozy/0", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_bass2", "songcraft_instruments:drumset_cozy/0", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_snare", "songcraft_instruments:drumset_cozy/1", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_snare2", "songcraft_instruments:drumset_cozy/1", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_cross_stick", "songcraft_instruments:drumset_cozy/2", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_ghost", "songcraft_instruments:drumset_cozy/3", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_ghost2", "songcraft_instruments:drumset_cozy/3", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_high_tom", "songcraft_instruments:drumset_cozy/4", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_mid_tom", "songcraft_instruments:drumset_cozy/5", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_low_tom", "songcraft_instruments:drumset_cozy/6", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_crash_cymbal", "songcraft_instruments:drumset_cozy/7", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_ride_cymbal", "songcraft_instruments:drumset_cozy/8", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_hi-hat_closed", "songcraft_instruments:drumset_cozy/9", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_hi-hat_open", "songcraft_instruments:drumset_cozy/10", drumset_cozy_V, true);
-        addSoundVariants("drumset_cozy_hi-hat_foot", "songcraft_instruments:drumset_cozy/11", drumset_cozy_V, true);
+        addDrumset("drumset_gw2", "drumset_", 0.664f);
+        addDrumset("drumset_standard", "drumset_standard_", 0.631f);
+        addDrumset("drumset_power", "drumset_power_", 0.667f);
+        addDrumset("drumset_orchestral", "drumset_orchestral_", 0.625f);
+        addDrumset("drumset_cozy", "drumset_cozy_", 0.864f);
     }
 
     private static final int MONO_DISTANCE = NoteSound.MONO_DISTANCE;
@@ -431,9 +353,23 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
         Map.entry("snare", 0.876f)
     );
     /**
-     * Semitones above C of each column of the note grid
+     * The pads each file of a drum set plays, by the file's number. Some are on two pads
      */
-    private static final int[] GRID_SEMITONES = {0, 2, 4, 5, 7, 9, 11};
+    private static final String[][] DRUMSET_PADS = {
+        {"bass", "bass2"}, {"snare", "snare2"}, {"cross_stick"}, {"ghost", "ghost2"},
+        {"high_tom"}, {"mid_tom"}, {"low_tom"},
+        {"crash_cymbal"}, {"ride_cymbal"}, {"hi-hat_closed"}, {"hi-hat_open"}, {"hi-hat_foot"}
+    };
+
+    /**
+     * @param folder The folder of the drum set's files
+     * @param padPrefix What the names of its pads' sounds start with
+     */
+    private void addDrumset(final String folder, final String padPrefix, final float volume) {
+        for (int file = 0; file < DRUMSET_PADS.length; file++)
+            for (final String pad : DRUMSET_PADS[file])
+                addSoundVariants(padPrefix + pad, "songcraft_instruments:" + folder + "/" + file, volume, true);
+    }
 
     /**
      * Registers a 3 octave grid starting on C for every tunable note block sound, by pitching the vanilla sound files.
@@ -443,7 +379,7 @@ public class SoundJsonGenerator extends SoundDefinitionsProvider {
     private void registerNoteBlockSounds() {
         for (final String[] noteBlockSound : NOTE_BLOCK_SOUND_FILES) {
             for (int i = 0; i < 21; i++) {
-                final int semitones = (i / 7) * 12 + GRID_SEMITONES[i % 7] - 18;
+                final int semitones = NaturalNotes.semitoneOf(i) - 18;
 
                 add("note_block_" + noteBlockSound[0] + "_note_" + i, definition().with(
                         sound("minecraft:note/" + noteBlockSound[1])

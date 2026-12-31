@@ -189,6 +189,14 @@ public class ModItems {
     ;
 
     /**
+     * Forge lets other mods add their own types to {@link Boat.Type}, which these boats have no models or names for
+     */
+    private static final List<Boat.Type> VANILLA_BOATS = List.of(
+        Boat.Type.OAK, Boat.Type.SPRUCE, Boat.Type.BIRCH, Boat.Type.JUNGLE, Boat.Type.ACACIA,
+        Boat.Type.CHERRY, Boat.Type.DARK_OAK, Boat.Type.MANGROVE, Boat.Type.BAMBOO
+    );
+
+    /**
      * Boats carrying a looper or speaker, one for each type of boat (a raft for bamboo), like the chest boats
      */
     public static final Map<Boat.Type, RegistryEntry<Item>>
@@ -197,7 +205,7 @@ public class ModItems {
 
     private static Map<Boat.Type, RegistryEntry<Item>> registerBoats(final String carried, final ModBoatItem.BoatFactory factory) {
         final Map<Boat.Type, RegistryEntry<Item>> boats = new EnumMap<>(Boat.Type.class);
-        for (final Boat.Type type : Boat.Type.values()) {
+        for (final Boat.Type type : VANILLA_BOATS) {
             final String name = type.getName() + "_" + carried + ((type == Boat.Type.BAMBOO) ? "_raft" : "_boat");
             boats.put(type, register(name,
                 () -> new ModBoatItem(type, factory, new Properties().stacksTo(1)),
@@ -205,6 +213,14 @@ public class ModItems {
             ));
         }
         return boats;
+    }
+
+    /**
+     * @param boats Either {@link #LOOPER_BOATS} or {@link #SPEAKER_BOATS}
+     * @return The boat item of the given type. The oak one for a type added by another mod.
+     */
+    public static Item getBoat(final Map<Boat.Type, RegistryEntry<Item>> boats, final Boat.Type type) {
+        return boats.getOrDefault(type, boats.get(Boat.Type.OAK)).get();
     }
 
     /**

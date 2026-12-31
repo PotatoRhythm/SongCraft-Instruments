@@ -2,9 +2,10 @@ package com.stump.songcraft_instruments.client.gui.instrument.gloriousdrum;
 
 import com.stump.songcraft_instruments.client.config.ModClientConfigs;
 import com.stump.songcraft_instruments.client.gui.instrument.partial.note.label.INoteLabel;
-import com.stump.songcraft_instruments.client.gui.options.partial.InstrumentOptionsScreen;
+import com.stump.songcraft_instruments.client.gui.options.partial.LabelOptionsScreen;
+import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
 
-public class GloriousDrumOptionsScreen extends InstrumentOptionsScreen {
+public class GloriousDrumOptionsScreen extends LabelOptionsScreen<GloriousDrumNoteLabel> {
 
     public GloriousDrumOptionsScreen(AratakisGreatAndGloriousDrumScreen screen) {
         super(screen);
@@ -12,24 +13,16 @@ public class GloriousDrumOptionsScreen extends InstrumentOptionsScreen {
     
 
     @Override
-    protected void saveLabel(INoteLabel newLabel) {
-        if (newLabel instanceof GloriousDrumNoteLabel label) {
-            ModClientConfigs.GLORIOUS_DRUM_LABEL_TYPE.set(label);
-        }
-    }
-
-    @Override
     public INoteLabel[] getLabels() {
         return GloriousDrumNoteLabel.availableVals();
     }
     @Override
-    public GloriousDrumNoteLabel getCurrentLabel() {
-        return ModClientConfigs.GLORIOUS_DRUM_LABEL_TYPE.get();
+    protected EnumValue<GloriousDrumNoteLabel> labelConfig() {
+        return ModClientConfigs.GLORIOUS_DRUM_LABEL_TYPE;
     }
 
     @Override
     protected GloriousDrumMidiOptionsScreen midiOptionsScreen() {
         return new GloriousDrumMidiOptionsScreen(MIDI_OPTIONS, this, instrumentScreen);
     }
-    
 }

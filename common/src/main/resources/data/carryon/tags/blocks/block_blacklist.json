@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "songcraft_instruments:drumset",
+    "songcraft_instruments:keyboard",
+    "songcraft_instruments:koto",
+    "songcraft_instruments:microphone_stand"
+  ]
+}

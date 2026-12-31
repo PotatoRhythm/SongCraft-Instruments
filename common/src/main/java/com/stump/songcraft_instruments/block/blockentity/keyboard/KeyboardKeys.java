@@ -2,6 +2,7 @@ package com.stump.songcraft_instruments.block.blockentity.keyboard;
 
 import com.stump.songcraft_instruments.sound.held.HeldNoteID;
 
+import com.stump.songcraft_instruments.util.NaturalNotes;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -18,9 +19,6 @@ import java.util.Set;
 public class KeyboardKeys {
     public static final int OCTAVES = 3, KEYS_PER_OCTAVE = 12;
     public static final int KEY_COUNT = OCTAVES * KEYS_PER_OCTAVE;
-
-    /** The semitones of the 7 natural notes of an octave, as laid out on a note grid row */
-    private static final int[] NATURAL_NOTE_PITCHES = {0, 2, 4, 5, 7, 9, 11};
 
     // All timings are in seconds
 
@@ -75,9 +73,7 @@ public class KeyboardKeys {
      * play the key of the same note in the nearest octave.
      */
     public static int keyOf(final int soundIndex, final int pitch) {
-        final int row = Math.floorDiv(soundIndex, NATURAL_NOTE_PITCHES.length);
-        final int column = Math.floorMod(soundIndex, NATURAL_NOTE_PITCHES.length);
-        final int semitone = row * KEYS_PER_OCTAVE + NATURAL_NOTE_PITCHES[column] + pitch;
+        final int semitone = NaturalNotes.semitoneOf(soundIndex) + pitch;
 
         final int octave = Math.max(0, Math.min(OCTAVES - 1, Math.floorDiv(semitone, KEYS_PER_OCTAVE)));
         return octave * KEYS_PER_OCTAVE + Math.floorMod(semitone, KEYS_PER_OCTAVE);
@@ -87,7 +83,7 @@ public class KeyboardKeys {
      * @return Whether the given key is a black key
      */
     public static boolean isBlackKey(final int key) {
-        return Arrays.binarySearch(NATURAL_NOTE_PITCHES, key % KEYS_PER_OCTAVE) < 0;
+        return !NaturalNotes.isNatural(key);
     }
 
 

@@ -1,9 +1,12 @@
 package com.stump.songcraft_instruments.block.partial;
 
+import com.stump.songcraft_instruments.block.blockentity.BlockNames;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -15,7 +18,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-public class InstrumentBlockEntity extends BlockEntity {
+public class InstrumentBlockEntity extends BlockEntity implements Nameable {
 
     public Set<UUID> users = new HashSet<UUID>();
 
@@ -25,6 +28,7 @@ public class InstrumentBlockEntity extends BlockEntity {
     }
 
     private int dyeColor;
+    private @Nullable Component customName;
 
     /** The colour Dyeable bones show until the instrument is dyed. White leaves the texture as painted. */
     public int getDefaultDyeColor() {
@@ -48,11 +52,29 @@ public class InstrumentBlockEntity extends BlockEntity {
         }
     }
 
+    //#region The name given to the instrument on an anvil, for it to keep when it is broken
+
+    @Override
+    public Component getName() {
+        return (customName != null) ? customName : getBlockState().getBlock().getName();
+    }
+    @Override
+    public @Nullable Component getCustomName() {
+        return customName;
+    }
+    public void setCustomName(@Nullable Component name) {
+        customName = name;
+        setChanged();
+    }
+
+    //#endregion
+
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
 
         tag.putInt("DyeColor", dyeColor);
+        BlockNames.save(tag, customName);
     }
 
     @Override
@@ -60,6 +82,7 @@ public class InstrumentBlockEntity extends BlockEntity {
         super.load(tag);
 
         dyeColor = tag.contains("DyeColor") ? tag.getInt("DyeColor") : getDefaultDyeColor();
+        customName = BlockNames.load(tag);
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.stump.songcraft_instruments.sound.SCSounds;
 import com.stump.songcraft_instruments.sound.held.HeldNoteSound;
 import com.stump.songcraft_instruments.sound.registrar.HeldNoteSoundRegistrar;
 import com.stump.songcraft_instruments.sound.registrar.NoteSoundRegistrar;
+import com.stump.songcraft_instruments.util.NaturalNotes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -75,9 +76,7 @@ final class BandSounds {
 
     //#region Sound types
 
-    private static final int ROW_NOTES = 7;
-    /** The semitones of the natural notes of a grid row above its C */
-    private static final int[] NATURAL_NOTES = {0, 2, 4, 5, 7, 9, 11};
+    private static final int ROW_NOTES = NaturalNotes.COUNT;
 
     /** The hits of each drum's sounds, by sound index */
     private static @Nullable Map<ResourceLocation, DrumRole[]> drumRoles;
@@ -231,9 +230,7 @@ final class BandSounds {
 
     /** @return The MIDI note the sample sounds at: its natural note on the grid, from the grid's base note */
     static int sampleNote(final NoteSound sound) {
-        final int gridIndex = sound.gridIndex();
-        return sound.gridBaseNote + Math.floorDiv(gridIndex, ROW_NOTES) * 12
-            + NATURAL_NOTES[Math.floorMod(gridIndex, ROW_NOTES)];
+        return sound.gridBaseNote + NaturalNotes.semitoneOf(sound.gridIndex());
     }
 
     /** The first of the ukulele's chord samples, which sit atop its sound array where a 3rd octave would */

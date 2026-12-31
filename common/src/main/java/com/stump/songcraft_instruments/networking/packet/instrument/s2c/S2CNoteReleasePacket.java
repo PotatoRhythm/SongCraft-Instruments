@@ -2,11 +2,13 @@ package com.stump.songcraft_instruments.networking.packet.instrument.s2c;
 
 import com.stump.songcraft_instruments.networking.IModPacket;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
+import com.stump.songcraft_instruments.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.stump.songcraft_instruments.platform.network.PacketDirection;
 import com.stump.songcraft_instruments.sound.NoteSound;
 import com.stump.songcraft_instruments.sound.held.InitiatorID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Optional;
 
@@ -52,10 +54,11 @@ public class S2CNoteReleasePacket implements IModPacket {
     }
 
     /**
-     * Notes are started within the play distance, but released for everyone in the level:
-     * a player who heard a note start may have since moved out of range. Those not playing it ignore the release.
+     * Releases a note for {@link InstrumentPacketUtil#releaseListeners everyone in the level}
      */
     public static void sendToLevel(final S2CNoteReleasePacket packet, final ServerLevel level) {
-        level.players().forEach((player) -> SCPacketHandler.sendToClient(packet, player));
+        InstrumentPacketUtil.releaseListeners(level).forEach((player) ->
+            SCPacketHandler.sendToClient(packet, (ServerPlayer) player)
+        );
     }
 }

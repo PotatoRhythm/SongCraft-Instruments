@@ -27,6 +27,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -78,17 +80,29 @@ public class LooperBlock extends Block implements EntityBlock {
         return defaultBlockState().setValue(FACING, pContext.getHorizontalDirection().getOpposite());
     }
 
+    // Keep facing the right way when structures are rotated or mirrored
+    @Override
+    public BlockState rotate(BlockState pState, Rotation pRotation) {
+        return pState.setValue(FACING, pRotation.rotate(pState.getValue(FACING)));
+    }
+    @Override
+    public BlockState mirror(BlockState pState, Mirror pMirror) {
+        return pState.rotate(pMirror.getRotation(pState.getValue(FACING)));
+    }
+
     @Override
     public void setPlacedBy(Level pLevel, BlockPos pPos, BlockState pState, @Nullable LivingEntity pPlacer, ItemStack pStack) {
         if (!pLevel.isClientSide && pPlacer instanceof Player player)
             LooperOwners.get(pLevel.getServer()).addBlock(GlobalPos.of(pLevel.dimension(), pPos), player.getUUID());
 
-        final boolean hasFootage = pLevel
+        final LooperBlockEntity lbe = pLevel
             .getBlockEntity(pPos, ModBlockEntities.LOOPER.get())
-            .orElseThrow()
-            .hasFootage();
+            .orElseThrow();
 
-        if (hasFootage) {
+        if (pStack.hasCustomHoverName())
+            lbe.setCustomName(pStack.getHoverName());
+
+        if (lbe.hasFootage()) {
             pLevel.setBlockAndUpdate(pPos, pState
                 .setValue(RECORD_IN, true)
                 .setValue(PLAYING, true)
@@ -367,6 +381,8 @@ public class LooperBlock extends Block implements EntityBlock {
             // We must be sure that it wasn't just some random block update messing up
             // with the toggle.
             if (!wasRedstoneTriggered) {
+                // Starts over; a note it was paused on is not to be picked back up
+                lbe.playback().stopAndClearHeldSounds();
                 lbe.setTicks(0);
 
                 BlockState newState = pState;

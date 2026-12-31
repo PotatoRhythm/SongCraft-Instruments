@@ -3,7 +3,7 @@ package com.stump.songcraft_instruments.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stump.songcraft_instruments.client.animation.playing.Gw2BassPlaying;
-import com.stump.songcraft_instruments.client.model.Gw2BassItemModel;
+import com.stump.songcraft_instruments.client.model.InstrumentModel;
 import com.stump.songcraft_instruments.item.Gw2BassItem;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -31,7 +31,7 @@ public class Gw2BassItemRenderer extends GeoItemRenderer<Gw2BassItem> {
     private boolean renderingString;
 
     public Gw2BassItemRenderer() {
-        super(new Gw2BassItemModel());
+        super(new InstrumentModel<>("gw2_bass", "item"));
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.stump.songcraft_instruments.client.sound;
 
 import com.mojang.blaze3d.audio.SoundBuffer;
 import com.stump.songcraft_instruments.SCInstrumentMod;
+import com.stump.songcraft_instruments.util.NaturalNotes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import org.lwjgl.BufferUtils;
@@ -11,6 +12,7 @@ import java.nio.ByteBuffer;
 import java.nio.ShortBuffer;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -45,7 +47,6 @@ public final class GeneratedSynthSounds {
     /** The MIDI note of note 0, C1. Notes are the natural notes up from it */
     private static final int FIRST_NOTE = 24;
     public static final int NOTE_COUNT = 50;
-    private static final int[] NATURAL_SEMITONES = {0, 2, 4, 5, 7, 9, 11};
 
     /**
      * The wave tables a note's voices are read from hold one period of the wave,
@@ -137,7 +138,7 @@ public final class GeneratedSynthSounds {
                 for (int note = 0; note < NOTE_COUNT; note++)
                     for (final String suffix : new String[] {"", ".stereo"}) {
                         final ResourceLocation location = new ResourceLocation(SCInstrumentMod.MODID,
-                            "sounds/generated/synth_" + wave.name().toLowerCase() + "/" + part + "/" + note + suffix + ".ogg");
+                            "sounds/generated/synth_" + wave.name().toLowerCase(Locale.ROOT) + "/" + part + "/" + note + suffix + ".ogg");
                         locations.add(location);
 
                         // A resource pack's own file is used instead, if it has one
@@ -163,12 +164,12 @@ public final class GeneratedSynthSounds {
         if (!matcher.matches())
             throw new IllegalArgumentException("Not a generated synth sound: " + location);
 
-        final Wave wave = Wave.valueOf(matcher.group(1).toUpperCase());
+        final Wave wave = Wave.valueOf(matcher.group(1).toUpperCase(Locale.ROOT));
         final boolean attack = matcher.group(2).equals("attack");
         final int note = Integer.parseInt(matcher.group(3));
         final boolean stereo = matcher.group(4) != null;
 
-        final int midiNote = FIRST_NOTE + (note / 7) * 12 + NATURAL_SEMITONES[note % 7];
+        final int midiNote = FIRST_NOTE + NaturalNotes.semitoneOf(note);
         final double frequency = 440 * Math.pow(2, (midiNote - 69) / 12d);
         final String file = matcher.group(2) + "/" + note + (stereo ? ".stereo" : "");
         final double amplitude = Math.pow(10, (wave.rms + wave.gainDb(file)) / 20);

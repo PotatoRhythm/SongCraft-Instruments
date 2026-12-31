@@ -10,6 +10,7 @@ import com.stump.songcraft_instruments.client.midi.PressedMIDINote;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class GridHeartopiaController {
@@ -138,6 +139,13 @@ public class GridHeartopiaController {
     // ---------------------------------------------------
     // KEY RELEASE
     // ---------------------------------------------------
+
+    /**
+     * Lets go of every key that is down, as their releases go to another screen from now on
+     */
+    public void releaseAll() {
+        List.copyOf(pressedNotes.keySet()).forEach(this::handleKeyRelease);
+    }
 
     public boolean handleKeyRelease(int keyCode) {
 

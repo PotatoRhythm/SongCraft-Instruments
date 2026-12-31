@@ -1,7 +1,9 @@
 package com.stump.songcraft_instruments.item;
 
+import com.stump.songcraft_instruments.event.HeldNoteSoundPlayedEvent;
 import com.stump.songcraft_instruments.event.InstrumentPlayedEvent;
 import com.stump.songcraft_instruments.networking.OpenInstrumentPacketSender;
+import com.stump.songcraft_instruments.networking.packet.instrument.util.HeldSoundPhase;
 import com.stump.songcraft_instruments.networking.packet.instrument.util.InstrumentPacketUtil;
 import com.stump.songcraft_instruments.util.CommonUtil;
 import net.minecraft.network.chat.Component;
@@ -79,6 +81,9 @@ public class AccessoryInstrumentItem extends InstrumentItem {
     // Call AccessoryInstrumentItem#onAccessoryUsed
     public static void onInstrumentPlayedEvent(final InstrumentPlayedEvent<?> event) {
         if (event.level().isClientSide)
+            return;
+        // Letting go of a held note is not another use
+        if (event instanceof HeldNoteSoundPlayedEvent heldEvent && heldEvent.phase == HeldSoundPhase.RELEASE)
             return;
 
         //TODO make for entities in general.

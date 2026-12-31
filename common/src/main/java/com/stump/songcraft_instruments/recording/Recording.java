@@ -34,7 +34,7 @@ public final class Recording {
     public static final int
         DAMPEN_LENGTH = 3, REGULAR_LENGTH = 9, HELD_LENGTH = 10, RELEASE_LENGTH = REGULAR_LENGTH;
 
-    // Note types, matching the ordinals of WritableNoteType.
+    // Note types. Saved in recordings, so these can't change.
     // A release stops one regular note of its performer early, matched by sound and pitch
     public static final int TYPE_REGULAR = 0, TYPE_HELD = 1, TYPE_DAMPEN = 2, TYPE_RELEASE = 3;
     public static final int PHASE_ATTACK = 0, PHASE_RELEASE = 1;

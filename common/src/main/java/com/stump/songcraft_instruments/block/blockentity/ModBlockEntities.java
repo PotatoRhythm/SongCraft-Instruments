@@ -66,6 +66,7 @@ public class ModBlockEntities {
                             DummyBlockEntity::new,
                             ModBlocks.DRUMSET.get(),
                             ModBlocks.KEYBOARD.get(),
-                            ModBlocks.KOTO.get()
+                            ModBlocks.KOTO.get(),
+                            ModBlocks.MICROPHONE_STAND.get()
                     ).build(null));
 }

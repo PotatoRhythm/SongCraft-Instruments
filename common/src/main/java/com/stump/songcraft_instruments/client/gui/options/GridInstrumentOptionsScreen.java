@@ -19,6 +19,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
+import java.util.Locale;
+
 public class GridInstrumentOptionsScreen extends InstrumentOptionsScreen {
 
     public GridInstrumentOptionsScreen(final GridInstrumentScreen screen) {
@@ -74,7 +76,7 @@ public class GridInstrumentOptionsScreen extends InstrumentOptionsScreen {
     @Override
     protected void initControlSection(GridLayout grid, RowHelper rowHelper) {
         CycleButton<ControlModeType> controlModeButton = CycleButton.<ControlModeType>builder(mode ->
-                        Component.translatable("button.songcraft_instruments.control_mode." + mode.name().toLowerCase())
+                        Component.translatable("button.songcraft_instruments.control_mode." + mode.name().toLowerCase(Locale.ROOT))
                 )
                 .withValues(ControlModeType.values())
                 .withInitialValue(ModClientConfigs.CONTROL_MODE.get()) // optional persistent config

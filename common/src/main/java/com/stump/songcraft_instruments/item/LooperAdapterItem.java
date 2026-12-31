@@ -57,6 +57,12 @@ public class LooperAdapterItem extends Item {
                 SCInstrumentMod.modTag(pContext.getItemInHand()), "looperAdapter");
         final Player player = pContext.getPlayer();
 
+        // Forget what was selected if it is gone since (or in another dimension), for this click to select anew
+        if (!(getSelected(level, adapterTag, LOOPER_POS_TAG) instanceof LooperBlockEntity))
+            adapterTag.remove(LOOPER_POS_TAG);
+        if (!(getSelected(level, adapterTag, BLOCK_INSTRUMENT_POS_TAG) instanceof InstrumentBlockEntity))
+            adapterTag.remove(BLOCK_INSTRUMENT_POS_TAG);
+
         boolean pairSucceed;
         if (block instanceof AbstractInstrumentBlock)
             pairSucceed = handleInstrumentBlock(pos, adapterTag, player);
@@ -66,6 +72,12 @@ public class LooperAdapterItem extends Item {
             return InteractionResult.FAIL;
 
         return pairSucceed ? InteractionResult.SUCCESS : InteractionResult.CONSUME_PARTIAL;
+    }
+
+    private static @Nullable BlockEntity getSelected(Level level, CompoundTag adapterTag, String posTag) {
+        return adapterTag.contains(posTag, Tag.TAG_COMPOUND)
+            ? level.getBlockEntity(NbtUtils.readBlockPos(adapterTag.getCompound(posTag)))
+            : null;
     }
 
     private static boolean handleInstrumentBlock(BlockPos blockPos, CompoundTag adapterTag, Player player) {

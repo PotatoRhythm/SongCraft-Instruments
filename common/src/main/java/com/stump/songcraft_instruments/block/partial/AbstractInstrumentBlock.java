@@ -124,6 +124,10 @@ public abstract class AbstractInstrumentBlock extends BaseEntityBlock {
                 DyeColor dyeColor = dye.getDyeColor();
                 int rgb = InstrumentDyeColors.getColor(dyeColor);
 
+                // Already that colour; keep the dye
+                if (instrument.getDyeColor() == rgb)
+                    return InteractionResult.CONSUME;
+
                 instrument.setDyeColor(rgb);
 
                 if (!player.getAbilities().instabuild) {

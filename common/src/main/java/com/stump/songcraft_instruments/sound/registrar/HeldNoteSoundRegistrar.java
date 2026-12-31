@@ -97,16 +97,6 @@ public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteS
         return getThis();
     }
 
-    /**
-     * Builds both Attack and Hold phase's note sounds
-     */
-    public HeldNoteSoundRegistrar buildSoundsForAll(final Function<NoteSoundRegistrar, NoteSound[]> builder) {
-        return getThis()
-            .attackBuilder(builder)
-            .holdBuilder(builder)
-            .releaseBuilder(builder);
-    }
-
     public HeldNoteSoundRegistrar attackBuilder(final Function<NoteSoundRegistrar, NoteSound[]> builder) {
         this.attack = applyBuilder(builder, "_attack");
         return getThis();
@@ -139,7 +129,7 @@ public class HeldNoteSoundRegistrar extends AbstractNoteSoundRegistrar<HeldNoteS
      * @param holdDuration The duration of the held sound in seconds
      */
     public HeldNoteSound[] register(final float holdDuration) {
-        assert !validateLengths() : "Invalid lengths of sounds provided to HeldNoteSoundRegistrar!"
+        assert validateLengths() : "Invalid lengths of sounds provided to HeldNoteSoundRegistrar!"
             + "\nAll sounds must be of equal lengths.";
 
         final HeldNoteSound[] noteSounds = new HeldNoteSound[sounds()];

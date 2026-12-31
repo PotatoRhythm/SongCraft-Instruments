@@ -2,7 +2,7 @@ package com.stump.songcraft_instruments.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.stump.songcraft_instruments.client.model.Gw2VerdarachItemModel;
+import com.stump.songcraft_instruments.client.model.InstrumentModel;
 import com.stump.songcraft_instruments.item.Gw2VerdarachItem;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -12,7 +12,7 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 public class Gw2VerdarachItemRenderer extends GeoItemRenderer<Gw2VerdarachItem> {
 
     public Gw2VerdarachItemRenderer() {
-        super(new Gw2VerdarachItemModel());
+        super(new InstrumentModel<>("gw2_verdarach", "item"));
     }
 
     @Override

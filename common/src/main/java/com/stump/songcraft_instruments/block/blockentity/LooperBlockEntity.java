@@ -27,9 +27,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +50,7 @@ import java.util.List;
  * The looper's record slot, block state and timeline. Recording, connections, note writing and playback
  * are each handled by their own part: {@link #session()}, {@link #connections()}, {@link #writer()} and {@link #playback()}.
  */
-public class LooperBlockEntity extends BlockEntity implements ContainerSingleItem, LooperPlayback.Host {
+public class LooperBlockEntity extends BlockEntity implements ContainerSingleItem, LooperPlayback.Host, Nameable {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static final String
@@ -81,6 +83,8 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
      */
     private CompoundTag looperData = new CompoundTag();
     private int ticks;
+
+    private @Nullable Component customName;
 
     private ItemStack recordIn = ItemStack.EMPTY;
     /**
@@ -279,6 +283,7 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
         connections.load();
         session.load();
         volumeControls.setVolume(pTag.contains(VOLUME_TAG, Tag.TAG_INT) ? pTag.getInt(VOLUME_TAG) : LooperVolumeControls.MAX_VOLUME);
+        customName = BlockNames.load(pTag);
     }
 
     /**
@@ -311,7 +316,25 @@ public class LooperBlockEntity extends BlockEntity implements ContainerSingleIte
         if (draft != null && !draft.isEmpty())
             pTag.putByteArray(DRAFT_TAG, RecordingCodec.encode(draft.build(-1)));
         pTag.putInt(VOLUME_TAG, volumeControls.getVolume());
+        BlockNames.save(pTag, customName);
     }
+
+    //#region The name given to the looper on an anvil, for it to keep when it is broken
+
+    @Override
+    public Component getName() {
+        return (customName != null) ? customName : getBlockState().getBlock().getName();
+    }
+    @Override
+    public @Nullable Component getCustomName() {
+        return customName;
+    }
+    public void setCustomName(final @Nullable Component name) {
+        customName = name;
+        setChanged();
+    }
+
+    //#endregion
 
     //#region Volume
 

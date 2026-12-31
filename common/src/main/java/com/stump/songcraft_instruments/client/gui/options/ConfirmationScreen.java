@@ -1,5 +1,6 @@
 package com.stump.songcraft_instruments.client.gui.options;
 
+import com.stump.songcraft_instruments.client.gui.options.partial.PopupPanel;
 import com.stump.songcraft_instruments.client.platform.ClientServices;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -71,14 +72,7 @@ public class ConfirmationScreen extends Screen {
     public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0x40000000);
 
-        g.fill(panelX - 4, panelY - 4,
-                panelX + PANEL_WIDTH + 4, panelY + PANEL_HEIGHT + 4, 0xFFB0AFB0);
-        g.fill(panelX - 3, panelY - 3,
-                panelX + PANEL_WIDTH + 3, panelY + PANEL_HEIGHT + 3, 0xFF9A999A);
-        g.fill(panelX - 1, panelY - 1,
-                panelX + PANEL_WIDTH + 1, panelY + PANEL_HEIGHT + 1, 0xFF262626);
-        g.fill(panelX, panelY,
-                panelX + PANEL_WIDTH, panelY + PANEL_HEIGHT, 0xFF2D2D2D);
+        PopupPanel.render(g, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
 
         int textWidth = font.width(message);
 

@@ -178,7 +178,7 @@ public abstract class MobPerformers {
             notes(SCSounds.GUITAR), notes(SCSounds.GUITAR_STEEL), notes(SCSounds.SKY_GUITAR), notes(SCSounds.SKY_TOY_UKULELE),
             notes(SCSounds.HEARTOPIA_LUTE), notes(SCSounds.FF14_LUTE), notes(SCSounds.GW2_LUTE));
         put(map, ModItems.PIPA,
-            notes(SCSounds.PIPA_REGULAR), notes(SCSounds.PIPA_TERMOLO), notes(SCSounds.SKY_PIPA), notes(SCSounds.WWM_3));
+            notes(SCSounds.PIPA_REGULAR), notes(SCSounds.PIPA_TREMOLO), notes(SCSounds.SKY_PIPA), notes(SCSounds.WWM_3));
         put(map, ModItems.SHAMISEN, notes(SCSounds.SHAMISEN));
         // The hidden easter egg voices are left out, so mobs don't give them away
         put(map, ModItems.MICROPHONE,

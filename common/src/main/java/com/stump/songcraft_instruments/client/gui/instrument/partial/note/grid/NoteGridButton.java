@@ -12,6 +12,7 @@ import com.stump.songcraft_instruments.networking.buttonidentifier.NoteGridButto
 import com.stump.songcraft_instruments.sound.NoteSound;
 import com.stump.songcraft_instruments.sound.held.HeldNoteSound;
 import com.stump.songcraft_instruments.util.LabelUtil;
+import com.stump.songcraft_instruments.util.NaturalNotes;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
@@ -166,21 +167,17 @@ public class NoteGridButton extends NoteButton {
         return column + row * gridInstrument().columns();
     }
 
-    private static final int[] NATURAL_NOTE_PITCHES = {
-            0, 2, 4, 5, 7, 9, 11
-    };
-
     /**
      * @return Whether this note has a {@link #getChromaticPitch() chromatic pitch};
      * notes past the 7 natural notes of a row, as on the Note Block Instrument, do not
      */
     public boolean hasChromaticPitch() {
-        return column < NATURAL_NOTE_PITCHES.length;
+        return column < NaturalNotes.COUNT;
     }
 
     public int getChromaticPitch() {
         int soundRow = NoteGrid.getFlippedRow(row, gridInstrument().rows());
-        return soundRow * 12 + NATURAL_NOTE_PITCHES[column];
+        return soundRow * 12 + NaturalNotes.semitoneOf(column);
     }
 
     private record TransposedSound(NoteSound sound, int pitch) {}
@@ -248,7 +245,7 @@ public class NoteGridButton extends NoteButton {
         final int column = index % gridInstrument().columns();
         final int row = index / gridInstrument().columns() - gridInstrument().getLowerSampleRows();
 
-        return row * 12 + NATURAL_NOTE_PITCHES[column];
+        return row * 12 + NaturalNotes.semitoneOf(column);
     }
 
     @Override
@@ -262,6 +259,10 @@ public class NoteGridButton extends NoteButton {
      * @param semitones How many semitones above this note to play
      */
     public boolean play(final int semitones) {
+        // Already down, as when its key repeats. What it is playing must be kept, for that to be released
+        if (isLocked())
+            return false;
+
         final TransposedSound transposedSound = getTransposedSound(semitones);
 
         if (this instanceof HeldGridNoteButton heldButton) {

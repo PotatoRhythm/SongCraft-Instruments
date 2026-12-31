@@ -6,7 +6,7 @@ import com.stump.songcraft_instruments.block.blockentity.DrumsetBlockEntity;
 import com.stump.songcraft_instruments.block.blockentity.drumset.DrumsetMotion;
 import com.stump.songcraft_instruments.client.animation.parts.HeldBlockInstruments;
 import com.stump.songcraft_instruments.client.model.DrumsetAnimator;
-import com.stump.songcraft_instruments.client.model.DrumsetItemModel;
+import com.stump.songcraft_instruments.client.model.InstrumentModel;
 import com.stump.songcraft_instruments.item.DrumsetBlockItem;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -25,7 +25,7 @@ public class DrumsetItemRenderer
     private boolean animating;
 
     public DrumsetItemRenderer() {
-        super(new DrumsetItemModel());
+        super(new InstrumentModel<>("drumset", "block"));
     }
 
     @Override

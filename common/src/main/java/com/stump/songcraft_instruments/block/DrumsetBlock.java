@@ -12,9 +12,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -69,10 +69,11 @@ public class DrumsetBlock extends MultiblockInstrumentBlock {
             return FULL;
         }
 
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof DummyBlockEntity dummy)) return FULL;
+        // Never loads the chunk of a neighbouring part
+        if (level instanceof LevelReader reader && !reader.hasChunksAt(pos.offset(-1, -1, -1), pos.offset(1, 0, 1)))
+            return FULL;
 
-        BlockPos controller = dummy.getControllerPos();
+        BlockPos controller = findController(level, pos, state);
         if (controller == null) return FULL;
 
         BlockPos local = pos.subtract(controller);

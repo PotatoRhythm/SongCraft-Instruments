@@ -85,7 +85,7 @@ public class SpeakerBoat extends Boat implements CarriedBlockVehicle, SpeakerVeh
 
     @Override
     public Item getDropItem() {
-        return ModItems.SPEAKER_BOATS.get(getVariant()).get();
+        return ModItems.getBoat(ModItems.SPEAKER_BOATS, getVariant());
     }
 
     @Override

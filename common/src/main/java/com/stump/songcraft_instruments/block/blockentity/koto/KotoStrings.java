@@ -1,5 +1,7 @@
 package com.stump.songcraft_instruments.block.blockentity.koto;
 
+import com.stump.songcraft_instruments.util.NaturalNotes;
+
 import java.util.Arrays;
 
 /**
@@ -11,8 +13,6 @@ import java.util.Arrays;
 public class KotoStrings {
     public static final int STRING_COUNT = 5;
 
-    /** The semitones of the 7 natural notes of an octave, as laid out on a note grid row */
-    private static final int[] NATURAL_NOTE_PITCHES = {0, 2, 4, 5, 7, 9, 11};
     /** The semitones the note grid spans */
     private static final int GRID_SEMITONES = 3 * 12;
 
@@ -44,9 +44,7 @@ public class KotoStrings {
      * The grid's range is split evenly between the strings.
      */
     public static int stringOf(final int soundIndex, final int pitch) {
-        final int row = soundIndex / NATURAL_NOTE_PITCHES.length;
-        final int column = soundIndex % NATURAL_NOTE_PITCHES.length;
-        final int semitone = row * 12 + NATURAL_NOTE_PITCHES[column] + pitch;
+        final int semitone = NaturalNotes.semitoneOf(soundIndex) + pitch;
 
         return Math.max(0, Math.min(STRING_COUNT - 1, Math.floorDiv(semitone * STRING_COUNT, GRID_SEMITONES)));
     }

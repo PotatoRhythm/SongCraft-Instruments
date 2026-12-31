@@ -13,6 +13,7 @@ import net.minecraft.client.KeyMapping;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -101,6 +102,13 @@ public class GridOctaveSwapController {
     // ---------------------------------------------------
     // KEY RELEASE
     // ---------------------------------------------------
+
+    /**
+     * Lets go of every key that is down, as their releases go to another screen from now on
+     */
+    public void releaseAll() {
+        List.copyOf(pressedNotes.keySet()).forEach(this::handleKeyRelease);
+    }
 
     public void handleKeyRelease(int keyCode) {
         final PressedMIDINote prevNoteBtn = pressedNotes.get(keyCode);

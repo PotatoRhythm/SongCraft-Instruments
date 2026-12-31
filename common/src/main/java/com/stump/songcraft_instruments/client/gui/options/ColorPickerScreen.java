@@ -1,6 +1,8 @@
 package com.stump.songcraft_instruments.client.gui.options;
 
+import com.stump.songcraft_instruments.client.gui.options.partial.PopupPanel;
 import com.stump.songcraft_instruments.client.platform.ClientServices;
+import com.stump.songcraft_instruments.util.ParticleColorUtil;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -113,7 +115,7 @@ public class ColorPickerScreen extends Screen {
         hueField.setValue(String.valueOf((int) hue));
         satField.setValue(String.valueOf((int) saturation));
         valField.setValue(String.valueOf((int) value));
-        hexField.setValue(colorToHex(getCurrentColor()));
+        hexField.setValue(ParticleColorUtil.colorToHex(getCurrentColor()));
 
         hueField.setResponder(text -> {
             try {
@@ -138,7 +140,7 @@ public class ColorPickerScreen extends Screen {
 
         hexField.setResponder(text -> {
             if (hexField.isFocused()) {
-                Integer rgb = parseHexColor(text);
+                Integer rgb = ParticleColorUtil.parseHexColor(text);
 
                 if (rgb == null) return;
 
@@ -182,14 +184,7 @@ public class ColorPickerScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(panelX - 4, panelY - 4,
-                panelX + PANEL_WIDTH + 4, panelY + PANEL_HEIGHT + 4, 0xFFB0AFB0);
-        g.fill(panelX - 3, panelY - 3,
-                panelX + PANEL_WIDTH + 3, panelY + PANEL_HEIGHT + 3, 0xFF9A999A);
-        g.fill(panelX - 1, panelY - 1,
-                panelX + PANEL_WIDTH + 1, panelY + PANEL_HEIGHT + 1, 0xFF262626);
-        g.fill(panelX, panelY,
-                panelX + PANEL_WIDTH, panelY + PANEL_HEIGHT, 0xFF2D2D2D);
+        PopupPanel.render(g, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
 
         g.drawString(font, Component.translatable("gui.songcraft_instruments.color_editor.hue"), panelX + SLIDER_X, panelY + 5, 0xFFFFFF);
         g.drawString(font, Component.translatable("gui.songcraft_instruments.color_editor.saturation"), panelX + SLIDER_X, panelY + 30, 0xFFFFFF);
@@ -298,7 +293,7 @@ public class ColorPickerScreen extends Screen {
                 valField.setValue(String.valueOf((int) value));
             }
             if (!hexField.isFocused()) {
-                hexField.setValue(colorToHex(getCurrentColor()));
+                hexField.setValue(ParticleColorUtil.colorToHex(getCurrentColor()));
                 hexField.setCursorPosition(0);
                 hexField.setHighlightPos(0);
             }
@@ -340,45 +335,18 @@ public class ColorPickerScreen extends Screen {
         VALUE
     }
 
-    private String colorToHex(int color) {
-        return String.format("#%06X", color & 0xFFFFFF);
-    }
-
-    private Integer parseHexColor(String text) {
-        if (text == null) {
-            return null;
-        }
-
-        text = text.trim();
-
-        if (text.startsWith("#")) {
-            text = text.substring(1);
-        } else if (text.startsWith("0x") || text.startsWith("0X")) {
-            text = text.substring(2);
-        }
-
-        if (!text.matches("[0-9A-Fa-f]{6}")) {
-            return null;
-        }
-        try {
-            return Integer.parseInt(text, 16);
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
     @Override
     public void tick() {
         super.tick();
         if (hexField != null && !hexField.isFocused()) {
-            Integer rgb = parseHexColor(hexField.getValue());
+            Integer rgb = ParticleColorUtil.parseHexColor(hexField.getValue());
             if (rgb == null) {
-                hexField.setValue(colorToHex(getCurrentColor()));
+                hexField.setValue(ParticleColorUtil.colorToHex(getCurrentColor()));
                 hexField.setCursorPosition(0);
                 hexField.setHighlightPos(0);
             } else {
                 String normalized =
-                        colorToHex(0xFF000000 | rgb);
+                        ParticleColorUtil.colorToHex(0xFF000000 | rgb);
                 if (!hexField.getValue().equals(normalized)) {
                     hexField.setValue(normalized);
                     hexField.setCursorPosition(0);

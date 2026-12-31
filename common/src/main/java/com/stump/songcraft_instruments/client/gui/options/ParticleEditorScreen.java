@@ -16,7 +16,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 public class ParticleEditorScreen extends Screen {
     private final Screen lastScreen;
@@ -60,8 +62,10 @@ public class ParticleEditorScreen extends Screen {
 
     private Button shareButton;
     private int clipboardMessageTicks = 0;
-    private Button saveButton;
     private Button doneButton;
+
+    /** Whether the fields are being filled in, as opposed to changed by the player */
+    private boolean fillingFields = false;
 
     public ParticleEditorScreen(Screen lastScreen) {
         super(TITLE);
@@ -130,6 +134,7 @@ public class ParticleEditorScreen extends Screen {
         int nameFieldHeight = 14;
         nameField = createEditBox(nameField, rightPanelX + panelPaddingX, currentY,
                 rightPanelWidth - panelPaddingX * 2, nameFieldHeight, Component.translatable("gui.songcraft_instruments.color_editor.name"));
+        nameField.setResponder(name -> saveChanges());
         addRenderableWidget(nameField);
         currentY += nameFieldHeight + padding;
 
@@ -152,6 +157,7 @@ public class ParticleEditorScreen extends Screen {
                     Integer rgb = ParticleColorUtil.parseHexColor(text);
                     if (rgb != null) {
                         colorValues[index] = 0xFF000000 | rgb;
+                        saveChanges();
                     }
                 });
 
@@ -164,11 +170,8 @@ public class ParticleEditorScreen extends Screen {
 
                 if (!colorField.isFocused()) {
                     String expected = ParticleColorUtil.colorToHex(colorValues[i]);
-                    if (!colorField.getValue().equals(expected)) {
-                        colorField.setValue(expected);
-                        colorField.setCursorPosition(0);
-                        colorField.setHighlightPos(0);
-                    }
+                    if (!colorField.getValue().equals(expected))
+                        fillColorField(i, expected);
                 }
             }
 
@@ -206,7 +209,6 @@ public class ParticleEditorScreen extends Screen {
         int newSetWidth = 55;
         int deleteWidth = 15;
         int doneWidth = 42;
-        int saveWidth = 42;
         int shareWidth = 45;
         int padding = 5;
 
@@ -214,8 +216,7 @@ public class ParticleEditorScreen extends Screen {
         int newSetX = bottomPanelX + 6;
         int deleteX = newSetX + newSetWidth + 5;
         int doneX = bottomPanelX + bottomPanelWidth - doneWidth - 4;
-        int saveX = doneX - saveWidth - padding;
-        int shareX = saveX - shareWidth - padding;
+        int shareX = doneX - shareWidth - padding;
 
         newSetButton = createButton(newSetButton, Component.translatable("gui.songcraft_instruments.color_editor.new_set"), newSetX, buttonY,
                 newSetWidth, buttonHeight, btn -> onNewSet());
@@ -223,15 +224,12 @@ public class ParticleEditorScreen extends Screen {
                 deleteWidth, buttonHeight, btn -> onDelete());
         shareButton = createButton(shareButton,Component.translatable("gui.songcraft_instruments.color_editor.share"),shareX,buttonY,
                 shareWidth, buttonHeight, btn -> onShare());
-        saveButton = createButton(saveButton, Component.translatable("gui.songcraft_instruments.color_editor.save"), saveX, buttonY,
-                saveWidth, buttonHeight, btn -> onSave());
         doneButton = createButton(doneButton, Component.translatable("gui.songcraft_instruments.color_editor.done"), doneX, buttonY,
-                doneWidth, buttonHeight, btn -> onDone());
+                doneWidth, buttonHeight, btn -> onClose());
 
         addRenderableWidget(newSetButton);
         addRenderableWidget(deleteSetButton);
         addRenderableWidget(shareButton);
-        addRenderableWidget(saveButton);
         addRenderableWidget(doneButton);
     }
 
@@ -329,30 +327,14 @@ public class ParticleEditorScreen extends Screen {
         }
         g.disableScissor();
 
-        int contentHeight = getLeftContentHeight();
-        int maxScroll = getMaxLeftScroll();
-
-        int trackX = leftPanelX + leftPanelWidth - 5;
-        int trackY = leftPanelY + 24;
-        int trackHeight = leftPanelHeight - 36;
+        int trackX = getScrollbarTrackX();
+        int trackY = getScrollbarTrackY();
+        int trackHeight = getScrollbarTrackHeight();
 
         g.fill(trackX, trackY - 2, trackX + 1, trackY + trackHeight + 2, 0xFFC3C3C3);
 
-        int thumbHeight;
-
-        if (maxScroll <= 0) {
-            thumbHeight = trackHeight;
-        } else {
-            thumbHeight = Math.max(12, (trackHeight * trackHeight) / contentHeight);
-        }
-
-        int thumbY;
-
-        if (maxScroll <= 0) {
-            thumbY = trackY;
-        } else {
-            thumbY = trackY + ((trackHeight - thumbHeight) * leftPanelScroll / maxScroll);
-        }
+        int thumbY = getScrollbarThumbY();
+        int thumbHeight = getScrollbarThumbHeight();
 
         g.fill(trackX - 1, thumbY, trackX - 1 + 3, thumbY + thumbHeight, 0xFF616161);
         g.fill(trackX, thumbY + 1, trackX + 1, thumbY + thumbHeight - 1, 0xFF6F6F6F);
@@ -525,7 +507,12 @@ public class ParticleEditorScreen extends Screen {
         clipboardMessageTicks = 60;
     }
 
-    private void onSave() {
+    /**
+     * Saves what the player changed to the selected set, or as a new one if there are none
+     */
+    private void saveChanges() {
+        if (fillingFields) return;
+
         List<ColorSet> sets = ColorSetManager.getSets();
         int selectedSetIndex = ColorSetManager.getActiveSet();
 
@@ -533,6 +520,7 @@ public class ParticleEditorScreen extends Screen {
         ColorSet newSet = new ColorSet(nameField.getValue().trim(), colors);
 
         if (selectedSetIndex >= 0 && selectedSetIndex < sets.size()) {
+            if (isSameSet(sets.get(selectedSetIndex), newSet)) return;
             sets.set(selectedSetIndex, newSet);
         } else {
             sets.add(newSet);
@@ -543,9 +531,25 @@ public class ParticleEditorScreen extends Screen {
         ColorSetManager.save();
     }
 
-    private void onDone() {
-        onSave();
-        onClose();
+    private static boolean isSameSet(ColorSet a, ColorSet b) {
+        return Objects.equals(a.getName(), b.getName())
+                && Arrays.equals(opaque(a.getColors()), opaque(b.getColors()));
+    }
+    private static int[] opaque(int[] colors) {
+        return Arrays.stream(colors).map(ParticleColorUtil::rgbToARGB).toArray();
+    }
+
+    /**
+     * Fills in a color's field, from its start, without that counting as a change by the player
+     */
+    private void fillColorField(int index, String text) {
+        boolean wasFilling = fillingFields;
+        fillingFields = true;
+        colorFields[index].setValue(text);
+        fillingFields = wasFilling;
+
+        colorFields[index].setCursorPosition(0);
+        colorFields[index].setHighlightPos(0);
     }
 
     @Override
@@ -564,18 +568,13 @@ public class ParticleEditorScreen extends Screen {
                 Integer rgb = ParticleColorUtil.parseHexColor(colorFields[i].getValue());
 
                 if (rgb == null) {
-                    colorFields[i].setValue(ParticleColorUtil.colorToHex(colorValues[i]));
-                    colorFields[i].setCursorPosition(0);
-                    colorFields[i].setHighlightPos(0);
+                    fillColorField(i, ParticleColorUtil.colorToHex(colorValues[i]));
                 } else {
                     colorValues[i] = 0xFF000000 | rgb;
 
                     String normalized = ParticleColorUtil.colorToHex(colorValues[i]);
-                    if (!colorFields[i].getValue().equals(normalized)) {
-                        colorFields[i].setValue(normalized);
-                        colorFields[i].setCursorPosition(0);
-                        colorFields[i].setHighlightPos(0);
-                    }
+                    if (!colorFields[i].getValue().equals(normalized))
+                        fillColorField(i, normalized);
                 }
             }
         }
@@ -609,7 +608,10 @@ public class ParticleEditorScreen extends Screen {
                     && mouseY >= clickTop
                     && mouseY <= clickBottom) {
 
-                loadColorSet(i);
+                if (i != ColorSetManager.getActiveSet()) {
+                    loadColorSet(i);
+                    ColorSetManager.save();
+                }
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 return true;
             }
@@ -798,6 +800,8 @@ public class ParticleEditorScreen extends Screen {
 
         // single source of truth
         ColorSetManager.setActiveSet(index);
+
+        fillingFields = true;
         nameField.setValue(set.getName());
 
         int[] colors = set.getColors();
@@ -808,11 +812,13 @@ public class ParticleEditorScreen extends Screen {
                 colorFields[i].setValue(ParticleColorUtil.colorToHex(colorValues[i]));
             }
         }
+        fillingFields = false;
     }
 
     private void loadEmptyState() {
         ColorSetManager.setActiveSet(-1);
 
+        fillingFields = true;
         nameField.setValue("Custom Set");
 
         for (int i = 0; i < colorValues.length; i++) {
@@ -821,26 +827,26 @@ public class ParticleEditorScreen extends Screen {
                 colorFields[i].setValue("#FFFFFF");
             }
         }
+        fillingFields = false;
     }
 
     private void openColorPicker(int colorIndex) {
         ClientServices.CLIENT.pushGuiLayer(
                 new ColorPickerScreen(
                         colorValues[colorIndex],
-                        previewColor -> {
-                            colorValues[colorIndex] = previewColor;
-                            if (colorFields[colorIndex] != null) {
-                                colorFields[colorIndex].setValue(ParticleColorUtil.colorToHex(previewColor));
-                            }
-                        },
+                        previewColor -> showColor(colorIndex, previewColor),
                         confirmedColor -> {
-                            colorValues[colorIndex] = confirmedColor;
-                            if (colorFields[colorIndex] != null) {
-                                colorFields[colorIndex].setValue(ParticleColorUtil.colorToHex(confirmedColor));
-                            }
+                            showColor(colorIndex, confirmedColor);
+                            saveChanges();
                         }
                 )
         );
+    }
+
+    private void showColor(int index, int color) {
+        colorValues[index] = color;
+        if (colorFields[index] != null)
+            fillColorField(index, ParticleColorUtil.colorToHex(color));
     }
 
     private String getTruncatedSetName(String name) {

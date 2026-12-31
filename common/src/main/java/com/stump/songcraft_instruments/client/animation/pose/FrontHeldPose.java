@@ -1,13 +1,11 @@
 package com.stump.songcraft_instruments.client.animation.pose;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.SkeletonModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -48,8 +46,8 @@ public abstract class FrontHeldPose {
 
         // The hands' positions are from the holding shoulder, which the other shoulder mirrors
         final Vector3f shoulder = new Vector3f(holdingPart.x, holdingPart.y, holdingPart.z);
-        aim(holdingPart, mirrored(new Vector3f(holdingHand), right).add(shoulder));
-        aim(otherPart, mirrored(new Vector3f(otherHand), right).add(shoulder));
+        ArmPoses.aim(holdingPart, ArmPoses.mirrored(new Vector3f(holdingHand), right).add(shoulder));
+        ArmPoses.aim(otherPart, ArmPoses.mirrored(new Vector3f(otherHand), right).add(shoulder));
 
         // Vanilla raises the arms of a crouching player only after this, and the instrument stays with the shoulder
         if (model.crouching) {
@@ -58,9 +56,7 @@ public abstract class FrontHeldPose {
         }
 
         // Vanilla sways both arms gently once they're posed, which would move the hands off the instrument
-        final float age = entity.tickCount + Minecraft.getInstance().getFrameTime();
-        cancelIdleSway(model.rightArm, age, 1);
-        cancelIdleSway(model.leftArm, age, -1);
+        ArmPoses.cancelIdleSway(model, entity);
     }
 
     /**
@@ -92,31 +88,5 @@ public abstract class FrontHeldPose {
         // which would likewise move the instrument towards the other hand
         if (model instanceof SkeletonModel<?>)
             poseStack.translate((right ? -1 : 1) * SKELETON_HAND_INSET / 16f, 0, 0);
-    }
-
-
-    /** Points the given arm from its shoulder towards the given point */
-    private static void aim(final ModelPart arm, final Vector3f target) {
-        final Vector3f direction = target.sub(arm.x, arm.y, arm.z).normalize();
-        arm.xRot = (float) Math.asin(Mth.clamp(direction.z, -1, 1));
-        arm.yRot = 0;
-        arm.zRot = (float) Mth.atan2(-direction.x, direction.y);
-    }
-
-    /** The given position held in the given hand: as is for the right, mirrored for the left */
-    private static Vector3f mirrored(final Vector3f position, final boolean right) {
-        if (!right)
-            position.x = -position.x;
-        return position;
-    }
-
-    /**
-     * Takes away ahead of time the idle sway vanilla adds onto a posed arm
-     * (see {@link net.minecraft.client.model.AnimationUtils#bobModelPart}), so that the arm ends up where it was posed
-     * @param side 1 for the right arm, -1 for the left
-     */
-    private static void cancelIdleSway(final ModelPart arm, final float age, final float side) {
-        arm.zRot -= side * (Mth.cos(age * 0.09f) * 0.05f + 0.05f);
-        arm.xRot -= side * Mth.sin(age * 0.067f) * 0.05f;
     }
 }

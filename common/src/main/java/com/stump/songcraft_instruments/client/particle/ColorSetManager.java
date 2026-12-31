@@ -2,9 +2,11 @@ package com.stump.songcraft_instruments.client.particle;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.mojang.logging.LogUtils;
 import com.stump.songcraft_instruments.networking.SCPacketHandler;
 import com.stump.songcraft_instruments.networking.packet.instrument.c2s.C2SActiveColorSetPacket;
 import com.stump.songcraft_instruments.particle.ColorSet;
+import com.stump.songcraft_instruments.util.NaturalNotes;
 import com.stump.songcraft_instruments.util.ParticleColorUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -15,9 +17,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
 
 public final class ColorSetManager {
 
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static ColorSetData data;
 
@@ -81,18 +85,11 @@ public final class ColorSetManager {
         final double MIN_NOTE = -12;
         final double MAX_NOTE = 48;
 
-        int semitoneIndex = getSemitoneFromButton(buttonIndex) + transpose;
+        int semitoneIndex = NaturalNotes.semitoneOf(buttonIndex) + transpose;
         double t = (semitoneIndex - MIN_NOTE) / (MAX_NOTE - MIN_NOTE);
         t = Mth.clamp(t, 0.0, 1.0);
 
         return ParticleColorUtil.getGradientColor((float) t, set.getColors());
-    }
-
-    private static final int[] SCALE_PATTERN = {0, 2, 4, 5, 7, 9, 11};
-    private static int getSemitoneFromButton(int index) {
-        int octave = Math.floorDiv(index, 7);
-        int step = Math.floorMod(index, 7);
-        return SCALE_PATTERN[step] + (octave * 12);
     }
 
     public static void save() {
@@ -104,7 +101,8 @@ public final class ColorSetManager {
                 GSON.toJson(data, writer);
             }
         } catch (Exception e) {
-            throw new RuntimeException("Failed to save color sets.", e);
+            // Saved with every change; not worth crashing the game for
+            LOGGER.error("Failed to save color sets.", e);
         }
     }
 

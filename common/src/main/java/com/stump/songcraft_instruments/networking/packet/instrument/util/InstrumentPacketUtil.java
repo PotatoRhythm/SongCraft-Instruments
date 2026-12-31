@@ -80,6 +80,10 @@ public class InstrumentPacketUtil {
             SCPacketHandler.sendToClient(packet, (ServerPlayer)listener);
 
 
+        // The end of a note is nothing new to hear
+        if (!packet.startsNote())
+            return packet;
+
         // Trigger an instrument game event
         // This is done so that sculk sensors can pick up the instrument's sound
         initiator.level().gameEvent(
@@ -137,6 +141,10 @@ public class InstrumentPacketUtil {
             SCPacketHandler.sendToClient(packet, (ServerPlayer)listener);
 
 
+        // The end of a note is nothing new to hear
+        if (!packet.startsNote())
+            return packet;
+
         final BlockState bs = level.getBlockState(soundMeta.pos());
         // The sound may have been coming from a block
         if (bs != Blocks.AIR.defaultBlockState())
@@ -162,6 +170,20 @@ public class InstrumentPacketUtil {
         return CommonUtil.getPlayersInArea(level,
             new AABB(pos).inflate(PLAY_DISTANCE)
         );
+    }
+    /**
+     * Notes are started within the play distance, but released for everyone in the level:
+     * a player who heard a note start may have since moved out of range, or died, and would otherwise keep hearing it.
+     * Those who don't ignore its release.
+     * @return Everyone in the level. Unlike {@link Level#players()}, includes those on the death screen
+     */
+    public static List<? extends Player> releaseListeners(Level level) {
+        if (level.getServer() == null)
+            return level.players();
+
+        return level.getServer().getPlayerList().getPlayers().stream()
+            .filter((player) -> player.level() == level)
+            .toList();
     }
 
     //#endregion

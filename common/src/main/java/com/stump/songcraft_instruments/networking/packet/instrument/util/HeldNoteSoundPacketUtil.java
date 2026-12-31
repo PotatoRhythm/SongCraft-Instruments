@@ -75,13 +75,12 @@ public class HeldNoteSoundPacketUtil {
     }
 
     /**
-     * Held notes are started within {@link InstrumentPacketUtil#PLAY_DISTANCE}, but released for everyone in the level:
-     * a player who heard a note start may have since moved out of range, and would otherwise keep holding it.
-     * Those who don't hold the note ignore its release.
+     * Held notes are started within {@link InstrumentPacketUtil#PLAY_DISTANCE},
+     * but released for {@link InstrumentPacketUtil#releaseListeners everyone in the level}
      */
     private static List<? extends Player> listeners(Level level, BlockPos pos, HeldSoundPhase phase) {
         return (phase == HeldSoundPhase.RELEASE)
-            ? level.players()
+            ? InstrumentPacketUtil.releaseListeners(level)
             : InstrumentPacketUtil.noteListeners(level, pos);
     }
 

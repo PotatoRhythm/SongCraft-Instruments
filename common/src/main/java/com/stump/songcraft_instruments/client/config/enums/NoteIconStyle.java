@@ -1,5 +1,7 @@
 package com.stump.songcraft_instruments.client.config.enums;
 
+import java.util.Locale;
+
 /**
  * The style of the buttons and note symbols drawn on grid instruments.
  */
@@ -14,6 +16,6 @@ public enum NoteIconStyle {
     JIANPU;
 
     public String getKey() {
-        return "button.songcraft_instruments.note_icon_style." + name().toLowerCase();
+        return "button.songcraft_instruments.note_icon_style." + name().toLowerCase(Locale.ROOT);
     }
 }

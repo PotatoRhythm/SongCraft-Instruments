@@ -719,6 +719,7 @@ public abstract class InstrumentScreen extends Screen {
     private boolean isOptionsScreenActive;
 
     public void onOptionsOpen() {
+        releaseNotes();
         setFocused(null);
         ClientServices.CLIENT.pushGuiLayer(optionsScreen);
         isOptionsScreenActive = true;
@@ -729,6 +730,17 @@ public abstract class InstrumentScreen extends Screen {
 
 
     /**
+     * Lets go of every note that is down, as another screen opens on top: it gets the key releases from then on
+     */
+    protected void releaseNotes() {
+        // Only the notes that are down: releasing a held note button plays its release animation
+        notesIterable().forEach((note) -> {
+            if (note.isLocked() || ((note instanceof IHoldableNoteButton held) && held.isHeld()))
+                note.release();
+        });
+    }
+
+    /**
      * Opens the chat on top of this instrument, keeping the instrument open.
      * The chat returns here once a message is sent or it is escaped.
      */
@@ -737,12 +749,7 @@ public abstract class InstrumentScreen extends Screen {
         if (minecraft.screen != this)
             return;
 
-        // Key releases will go to the chat from now on, so let go of everything held.
-        // Only the notes that are down: releasing a held note button plays its release animation
-        notesIterable().forEach((note) -> {
-            if (note.isLocked() || ((note instanceof IHoldableNoteButton held) && held.isHeld()))
-                note.release();
-        });
+        releaseNotes();
         setFocused(null);
         if (isTransposed())
             resetTransposition();

@@ -1,7 +1,6 @@
 package com.stump.songcraft_instruments.client.animation.pose;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -64,9 +63,7 @@ public abstract class MouthHeldPose {
         }
 
         // Vanilla sways both arms gently once they're posed, which would move the hands off the instrument
-        final float age = entity.tickCount + Minecraft.getInstance().getFrameTime();
-        cancelIdleSway(model.rightArm, age, 1);
-        cancelIdleSway(model.leftArm, age, -1);
+        ArmPoses.cancelIdleSway(model, entity);
     }
 
 
@@ -162,15 +159,5 @@ public abstract class MouthHeldPose {
             (float) -Math.asin(Mth.clamp(rotation.m02, -1, 1)),
             (float) Mth.atan2(rotation.m01, rotation.m00)
         );
-    }
-
-    /**
-     * Takes away ahead of time the idle sway vanilla adds onto a posed arm
-     * (see {@link net.minecraft.client.model.AnimationUtils#bobModelPart}), so that the arm ends up where it was posed
-     * @param side 1 for the right arm, -1 for the left
-     */
-    private static void cancelIdleSway(final ModelPart arm, final float age, final float side) {
-        arm.zRot -= side * (Mth.cos(age * 0.09f) * 0.05f + 0.05f);
-        arm.xRot -= side * Mth.sin(age * 0.067f) * 0.05f;
     }
 }
