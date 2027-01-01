@@ -20,6 +20,13 @@ public class InstrumentScreenRegistry {
         instrumentMap.forEach(InstrumentScreenRegistry::register);
     }
 
+    /**
+     * @return Whether there is an instrument with the given ID, which is that of its item as well
+     */
+    public static boolean isRegistered(final ResourceLocation instrumentID) {
+        return INSTRUMENT_SCREENS.containsKey(instrumentID);
+    }
+
     public static void setScreenByID(final ResourceLocation instrumentID) {
         try {
             Minecraft.getInstance().setScreen(instantiateById(instrumentID));

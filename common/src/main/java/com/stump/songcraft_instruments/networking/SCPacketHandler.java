@@ -39,13 +39,15 @@ public class SCPacketHandler {
         LooperPlayStatePacket.class, LooperConnectionsPacket.class, LooperRestartPacket.class,
         // Record files
         S2CRecordFilePartPacket.class, C2SRecordFilePartPacket.class,
-        S2CRecordImportRequestPacket.class, S2CRecordFilesListPacket.class
+        S2CRecordImportRequestPacket.class, S2CRecordFilesListPacket.class,
+        // How others have set up their instruments
+        C2SInstrumentSettingsPacket.class, S2CInstrumentSettingsPacket.class
     });
 
     /**
      * Has to match between the server and the client
      */
-    public static final String PROTOCOL_VERSION = "1.3.0";
+    public static final String PROTOCOL_VERSION = "1.4.0";
 
     private static final Map<Class<? extends IModPacket>, Consumer<IModPacket>> CLIENT_HANDLERS = new HashMap<>();
 

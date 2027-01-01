@@ -13,6 +13,7 @@ import com.stump.songcraft_instruments.client.animation.parts.TromboneSlides;
 import com.stump.songcraft_instruments.client.animation.playing.Gw2BassPlaying;
 import com.stump.songcraft_instruments.client.animation.playing.SaxophonePlaying;
 import com.stump.songcraft_instruments.client.animation.playing.VerdarachPlaying;
+import com.stump.songcraft_instruments.client.gui.InstrumentSettingsOverlay;
 import com.stump.songcraft_instruments.client.gui.instrument.LooperOverlayInjector;
 import com.stump.songcraft_instruments.client.mob.AllayHandover;
 import com.stump.songcraft_instruments.client.mob.FoxCarriedInstruments;
@@ -92,6 +93,8 @@ public final class ClientHooks {
     /** At the end of every tick of the client, whether or not it's in a world */
     public static void onClientTickEnd() {
         LooperOverlayInjector.onClientTick();
+        OwnInstrumentSettings.onClientTick();
+        InstrumentSettingsOverlay.onClientTick();
         NoteDancingParrots.onClientTick();
         NoteSoundInstances.onClientTick();
         NoteParticleRenderer.onClientTick();
@@ -112,6 +115,7 @@ public final class ClientHooks {
         TromboneSlides.onLevelUnload();
         VerdarachPlaying.onLevelUnload();
         ClientEvents.onLevelUnload();
+        OwnInstrumentSettings.onLevelUnload();
         MicrophoneEasterEggs.onLevelUnload();
         NearestCopyFilter.discard();
     }
@@ -216,6 +220,11 @@ public final class ClientHooks {
     public static void onBlockEntitiesRendered(final PoseStack poseStack, final Camera camera, final Frustum frustum,
                                                final float partialTick) {
         NoteParticleRenderer.render(poseStack, camera, frustum, partialTick);
+    }
+
+    /** Once the HUD was drawn, to draw over it */
+    public static void onHudRendered(final GuiGraphics gui) {
+        InstrumentSettingsOverlay.render(gui);
     }
 
     /**

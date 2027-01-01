@@ -3,6 +3,7 @@ package com.stump.songcraft_instruments.capability;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -20,6 +21,9 @@ public class RecordingCapability {
     private int[] particleColors = new int[0];
     // The player's instrument volume in percent, as sent by their client, or -1 if unknown. Not saved.
     private int volume = -1;
+    // How the player has set up the instrument they last played, as sent by their client, or null if unknown.
+    // Known to the clients that see them as well. Not saved.
+    private @Nullable InstrumentSettings instrumentSettings = null;
 
     public void setConnection(final BlockPos connectedLooperPos, final UUID connectionId) {
         this.connectedLooperPos = connectedLooperPos;
@@ -46,11 +50,19 @@ public class RecordingCapability {
         this.volume = volume;
     }
 
+    public @Nullable InstrumentSettings getInstrumentSettings() {
+        return instrumentSettings;
+    }
+    public void setInstrumentSettings(final @Nullable InstrumentSettings instrumentSettings) {
+        this.instrumentSettings = instrumentSettings;
+    }
+
     public void copyFrom(final RecordingCapability other) {
         connectedLooperPos = other.connectedLooperPos;
         connectionId = other.connectionId;
         particleColors = other.particleColors;
         volume = other.volume;
+        instrumentSettings = other.instrumentSettings;
     }
 
     public void saveNBTData(final CompoundTag nbt) {

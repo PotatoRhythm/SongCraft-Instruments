@@ -924,12 +924,21 @@ public abstract class InstrumentScreen extends Screen {
     }
 
     /**
+     * @return The translation key of the name of the only sound of an instrument without {@link #soundTypeOption sound types},
+     * or null if it has no name for its sound in the translation files
+     */
+    public static @Nullable String getOnlySoundKey(final ResourceLocation instrumentId) {
+        final String key = "button." + instrumentId.getNamespace() + "." + instrumentId.getPath() + ".sound";
+        return I18n.exists(key) ? key : null;
+    }
+
+    /**
      * @return A label naming this instrument's only sound, in place of a sound type button,
      * or null if it has no name for its sound in the translation files
      */
     private @Nullable SoundLabel createSoundLabel(final int width) {
-        final String key = "button." + getInstrumentId().getNamespace() + "." + getInstrumentId().getPath() + ".sound";
-        if (!I18n.exists(key))
+        final String key = getOnlySoundKey(getInstrumentId());
+        if (key == null)
             return null;
 
         final SoundLabel label = new SoundLabel(0, 0, width, optionsScreen.getButtonHeight(),

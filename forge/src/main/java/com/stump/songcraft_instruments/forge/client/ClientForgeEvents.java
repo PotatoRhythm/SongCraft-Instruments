@@ -5,6 +5,7 @@ import com.stump.songcraft_instruments.client.ClientHooks;
 import com.stump.songcraft_instruments.client.animation.PlayerRender;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderHighlightEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -120,6 +121,10 @@ public final class ClientForgeEvents {
     public static void onRenderOverlay(final RenderGuiOverlayEvent.Pre event) {
         if ((event.getOverlay() == VanillaGuiOverlay.CHAT_PANEL.type()) && ClientHooks.hidesHudChat())
             event.setCanceled(true);
+    }
+    @SubscribeEvent
+    public static void onHudRendered(final RenderGuiEvent.Post event) {
+        ClientHooks.onHudRendered(event.getGuiGraphics());
     }
     @SubscribeEvent
     public static void onRenderHighlight(final RenderHighlightEvent.Block event) {

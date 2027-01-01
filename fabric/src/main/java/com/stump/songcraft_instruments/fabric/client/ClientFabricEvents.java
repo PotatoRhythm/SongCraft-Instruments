@@ -4,6 +4,7 @@ import com.stump.songcraft_instruments.client.ClientHooks;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -27,6 +28,8 @@ public final class ClientFabricEvents {
             )
         );
         ItemTooltipCallback.EVENT.register((stack, context, tooltip) -> ClientHooks.onItemTooltip(stack, tooltip));
+
+        HudRenderCallback.EVENT.register((gui, partialTick) -> ClientHooks.onHudRendered(gui));
 
         // Also called when no block is looked at, right after the block entities were rendered
         WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, hit) -> {

@@ -130,7 +130,10 @@ public class GridInstrumentOptionsScreen extends InstrumentOptionsScreen {
         );
     }
 
-    private static String getTransposeDisplay(int transpose) {
+    /**
+     * @return The transposition with its sign, and the key it makes of C
+     */
+    public static String getTransposeDisplay(int transpose) {
         String sign = transpose > 0 ? "+" : "";
         String note = LabelUtil.getKeyName(transpose);
 

@@ -3,6 +3,7 @@ package com.stump.songcraft_instruments.capability;
 import com.stump.songcraft_instruments.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -38,6 +39,13 @@ public final class RecordingCapabilityProvider {
     }
     public static int getVolume(final Player player) {
         return getProp(player, RecordingCapability::getVolume, -1);
+    }
+
+    public static void setInstrumentSettings(final Player player, final InstrumentSettings settings) {
+        ifPresent(player, (cap) -> cap.setInstrumentSettings(settings));
+    }
+    public static @Nullable InstrumentSettings getInstrumentSettings(final Player player) {
+        return getProp(player, RecordingCapability::getInstrumentSettings, null);
     }
 
 

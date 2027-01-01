@@ -2,6 +2,7 @@ package com.stump.songcraft_instruments.client.networking;
 
 import com.stump.songcraft_instruments.SCInstrumentMod;
 import com.stump.songcraft_instruments.capability.InstrumentOpenProvider;
+import com.stump.songcraft_instruments.capability.RecordingCapabilityProvider;
 import com.stump.songcraft_instruments.client.config.ModClientConfigs;
 import com.stump.songcraft_instruments.client.gui.instrument.InstrumentScreenRegistry;
 import com.stump.songcraft_instruments.client.gui.instrument.LooperOverlayInjector;
@@ -44,6 +45,7 @@ public final class ClientPacketHandlers {
         // Instruments
         setClientHandler(OpenInstrumentPacket.class, (packet) -> InstrumentScreenRegistry.setScreenByID(packet.instrumentType));
         setClientHandler(NotifyInstrumentOpenPacket.class, ClientPacketHandlers::onInstrumentOpen);
+        setClientHandler(S2CInstrumentSettingsPacket.class, ClientPacketHandlers::onInstrumentSettings);
 
         // Notes
         setClientHandler(S2CNoteSoundPacket.class, (packet) ->
@@ -91,6 +93,11 @@ public final class ClientPacketHandlers {
         }
 
         ModEvents.post(new InstrumentOpenStateChangedEvent(packet.isOpen, player, packet.pos, packet.hand));
+    }
+
+    private static void onInstrumentSettings(final S2CInstrumentSettingsPacket packet) {
+        if ((MINECRAFT.level != null) && (MINECRAFT.level.getEntity(packet.playerId) instanceof Player player))
+            RecordingCapabilityProvider.setInstrumentSettings(player, packet.settings);
     }
 
     private static void onNoteRelease(final S2CNoteReleasePacket packet) {
