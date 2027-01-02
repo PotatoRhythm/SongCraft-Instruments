@@ -1,6 +1,7 @@
 {
     "required": false,
 	"package": "com.stump.songcraft_instruments.mixins.optional",
+	"plugin": "com.stump.songcraft_instruments.mixins.optional.OptionalMixinPlugin",
 	"compatibilityLevel": "JAVA_17",
 	"refmap": "mixins.songcraft_instruments.refmap.json",
 	"mixins": [
@@ -12,10 +13,13 @@
 	"client": [
         "ItemInHandLayerMixin",
         "HumanoidModelMixin",
+        "PlayerModelMixin",
         "LivingEntityRendererMixin",
         "RenderLayerMixin",
         "AllayModelMixin",
-        "AllayRendererMixin"
+        "AllayRendererMixin",
+        "BlurMixin",
+        "WatutMixin"
     ],
 	"minVersion": "0.8"
 }

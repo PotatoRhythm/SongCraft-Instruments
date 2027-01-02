@@ -1,5 +1,6 @@
 package com.stump.songcraft_instruments.client.gui.instrument.partial.note;
 
+import com.stump.songcraft_instruments.client.compat.watut.WatutCompat;
 import com.stump.songcraft_instruments.client.sound.NoteSoundPlayer;
 import com.mojang.logging.LogUtils;
 import com.stump.songcraft_instruments.capability.InstrumentOpenProvider;
@@ -301,6 +302,7 @@ public abstract class NoteButton extends AbstractButton {
 
         sendNotePlayPacket(sound, pitch);
         playNoteAnimation(false);
+        WatutCompat.onNotePlayed();
 
         lockInput();
         return true;

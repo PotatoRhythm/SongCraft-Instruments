@@ -666,6 +666,17 @@ public abstract class InstrumentScreen extends Screen {
     }
 
     /**
+     * Puts the pitch back to what it was before a note changed it for itself
+     * @param pitch What {@link #getPitch} was
+     * @param transposed What {@link #isTransposed} was
+     */
+    public void restorePitch(final int pitch, final boolean transposed) {
+        if (getPitch() != pitch)
+            setPitch(pitch);
+        pitchChanged = transposed;
+    }
+
+    /**
      * @return Whether this instrument's pitch is being transposed up/down as requested by the keybindings
      */
     public boolean isTransposed() {

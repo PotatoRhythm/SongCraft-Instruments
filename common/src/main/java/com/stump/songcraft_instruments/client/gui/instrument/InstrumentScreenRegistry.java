@@ -27,9 +27,20 @@ public class InstrumentScreenRegistry {
         return INSTRUMENT_SCREENS.containsKey(instrumentID);
     }
 
+    /**
+     * Opens the screen of the given instrument, unless it's open already: with lag, the server may be asked to open
+     * an instrument more than once before its screen shows up. Opening it anew would close it on the server.
+     */
     public static void setScreenByID(final ResourceLocation instrumentID) {
+        final Minecraft minecraft = Minecraft.getInstance();
+        final boolean isShowing = InstrumentScreen.getCurrentScreen(minecraft)
+            .filter((screen) -> screen.getInstrumentId().equals(instrumentID))
+            .isPresent();
+        if (isShowing)
+            return;
+
         try {
-            Minecraft.getInstance().setScreen(instantiateById(instrumentID));
+            minecraft.setScreen(instantiateById(instrumentID));
         } catch (Exception e) {
             SCInstrumentMod.LOGGER.error("Exception thrown trying to open an instrument screen " + instrumentID, e);
         }

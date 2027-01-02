@@ -81,6 +81,9 @@ public abstract class InstrumentMidiReceiver {
         final int prevVolume = instrument.volume;
         handleDynamicTouch(message[2]);
 
+        final int prevPitch = instrument.getPitch();
+        final boolean wasTransposed = instrument.isTransposed();
+
         // So we don't do transpositions on a sharpened scale
         instrument.resetTransposition();
 
@@ -122,6 +125,8 @@ public abstract class InstrumentMidiReceiver {
             }
         }
 
+        // Notes played by other means aren't to be sharpened along
+        instrument.restorePitch(prevPitch, wasTransposed);
         instrument.setVolume(prevVolume);
     }
 

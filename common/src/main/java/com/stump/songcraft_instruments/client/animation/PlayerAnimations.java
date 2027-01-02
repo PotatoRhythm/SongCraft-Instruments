@@ -2,7 +2,9 @@ package com.stump.songcraft_instruments.client.animation;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.stump.songcraft_instruments.capability.InstrumentOpenProvider;
 import com.stump.songcraft_instruments.client.animation.playing.VerdarachPlaying;
+import com.stump.songcraft_instruments.platform.Services;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,6 +24,8 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class PlayerAnimations {
     private PlayerAnimations() {}
+
+    private static final String ANIMATION_OVERHAUL_MOD_ID = "animation_overhaul";
 
 
     /**
@@ -74,6 +78,16 @@ public final class PlayerAnimations {
         DrummerMotion.moveHead(model, entity);
         MicrophoneSway.liftShoulders(model, entity);
         VerdarachPlaying.pose(model, entity);
+    }
+
+
+    /**
+     * @return Whether the given entity is to be kept in the pose it was given for playing an instrument.
+     * Animation Overhaul animates players' whole bodies all the time, even when they just stand still, arms included.
+     */
+    public static boolean keepsPlayingPose(final LivingEntity entity) {
+        return (entity instanceof Player player) && InstrumentOpenProvider.isOpen(player)
+            && Services.PLATFORM.isModLoaded(ANIMATION_OVERHAUL_MOD_ID);
     }
 
 

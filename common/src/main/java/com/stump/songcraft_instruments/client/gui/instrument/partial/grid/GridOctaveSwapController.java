@@ -60,6 +60,8 @@ public class GridOctaveSwapController {
             return;
         }
 
+        final int prevPitch = screen.getPitch();
+        final boolean wasTransposed = screen.isTransposed();
         screen.resetTransposition();
 
         final MidiOverflowResult overflowRes = midiReceiver.handleMidiOverflow(targetNote);
@@ -80,6 +82,9 @@ public class GridOctaveSwapController {
                 pressedNotes.put(keyCode, pressedNoteObj);
             }
         }
+
+        // Notes played by other means aren't to be sharpened along
+        screen.restorePitch(prevPitch, wasTransposed);
     }
 
     /**

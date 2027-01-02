@@ -2,6 +2,7 @@ package com.stump.songcraft_instruments.client.util;
 
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.stump.songcraft_instruments.client.compat.reactivemusic.ReactiveMusicCompat;
 import com.stump.songcraft_instruments.client.config.ModClientConfigs;
 import com.stump.songcraft_instruments.client.keymap.InstrumentKeyMappings;
 import com.stump.songcraft_instruments.mixins.required.MusicManagerAccessor;
@@ -28,19 +29,21 @@ public class ClientUtil {
 
 
     /**
-     * Stops Minecraft's music if the client desires it,
-     * {@code playDistSqr} < {@link ClientUtil#STOP_SOUND_DISTANCE}^2 and the music is {@link #isStoppableMusic stoppable}
+     * Stops the background music if the client desires it and {@code playDistSqr} < {@link ClientUtil#STOP_SOUND_DISTANCE}^2:
+     * Minecraft's if it is {@link #isStoppableMusic stoppable}, and that of {@link ReactiveMusicCompat Reactive Music}
      * @param playDistSqr The distance of the played sound from the player
      * @return Whether the music stopped
      */
     public static boolean stopMusicIfClose(final double playDistSqr) {
-        if (ModClientConfigs.STOP_MUSIC_ON_PLAY.get() && (playDistSqr < Mth.square(STOP_SOUND_DISTANCE))
-                && isStoppableMusic()) {
-            Minecraft.getInstance().getMusicManager().stopPlaying();
-            return true;
-        }
+        if (!ModClientConfigs.STOP_MUSIC_ON_PLAY.get() || (playDistSqr >= Mth.square(STOP_SOUND_DISTANCE)))
+            return false;
 
-        return false;
+        final boolean stoppedOther = ReactiveMusicCompat.stopMusic();
+        if (!isStoppableMusic())
+            return stoppedOther;
+
+        Minecraft.getInstance().getMusicManager().stopPlaying();
+        return true;
     }
 
     /**
